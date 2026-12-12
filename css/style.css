@@ -39,8 +39,8 @@ img { max-width: 100%; display: block; }
 /* ---------- 1. abertura ---------- */
 .hero { padding: 4.5rem var(--pad) clamp(2.5rem, 7vw, 5rem); }
 .hero__name {
-  /* "cuida" ocupa a largura útil: a palavra mede ~2.5em em peso 900 com -0.035em de tracking */
-  font-size: calc((100vw - 2 * var(--pad)) / 2.47);
+  /* "cuida" ocupa a largura útil: a palavra mede ~2.65em em Helvetica Bold com -0.035em de tracking */
+  font-size: calc((100vw - 2 * var(--pad)) / 2.66);
   font-weight: 900; line-height: .8; letter-spacing: -.035em;
   margin-left: -.02em; padding-top: .06em; white-space: nowrap; overflow: visible;
 }

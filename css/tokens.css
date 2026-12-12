@@ -22,7 +22,8 @@
   --sym-black: var(--cor-texto);
 
   /* tipografia */
-  --sans: "Neue Haas Grotesk", "Neue Haas Grotesk Display", "Inter Tight", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  /* Helvetica Neue / Helvetica nas máquinas que têm (Mac, iPhone, iPad); Arial onde não há. Inter Tight é só a última reserva. Neue Haas entra na frente quando os woff2 licenciados estiverem no projeto. */
+  --sans: "Neue Haas Grotesk Display", "Neue Haas Grotesk", "Helvetica Neue", Helvetica, Arial, "Inter Tight", system-ui, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 
   /* forma e espaço */
