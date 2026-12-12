@@ -35,7 +35,7 @@ Para ver local: `python3 -m http.server` na pasta e abrir http://localhost:8000.
 **Link.** Troque o `href` do `<a class="cta">`. Links ainda não confirmados têm `data-pendente="..."` e apontam para `#contato`; ao trocar o `href`, apague o atributo `data-pendente` e o comentário `{{link: ...}}` acima dele.
 Para achar tudo que falta: `grep -n "{{\|data-pendente" index.html`.
 
-**Cor de faixa.** No `data-tom` do `<article>` (`vermelho` ou `branco`; o pacote de cores de cada tom está em `css/tokens.css`). A identidade segue a da Mozi: só branco, vermelho `#C91C1C` e preto `#0A0A0A`, e **preto nunca é campo**, então as faixas alternam vermelho e branco (com contorno preto). `--duo` e `--duo-c` definem o duotone da foto: `multiply` (preto → vermelho) em faixa vermelha, `screen` (vermelho → branco) em faixa branca.
+**Cor de faixa.** No `data-tom` do `<article>` (`vermelho` ou `branco`; o pacote de cores de cada tom está em `css/tokens.css`). A identidade segue a da Mozi: só branco, vermelho `#A81616` e preto `#0A0A0A`, e **preto nunca é campo**, então as faixas alternam vermelho e branco (com contorno preto). `--duo` e `--duo-c` definem o duotone da foto: `multiply` (preto → vermelho) em faixa vermelha, `screen` (vermelho → branco) em faixa branca.
 
 **Foto da faixa.** Salve em `assets/img/` (JPG ou WebP, já comprimida, uns 800×1000, abaixo de 150 KB) e descomente o `<figure class="band__photo">` da faixa, preenchendo o `alt`. O duotone é aplicado por CSS; não precisa tratar a imagem. Fica tudo em `loading="lazy"`.
 
@@ -45,7 +45,7 @@ Para achar tudo que falta: `grep -n "{{\|data-pendente" index.html`.
 
 **Menu.** Hoje: iniciativas · implantação · contato. Método e sobre entram na fase 2; o comentário no `<header>` traz as duas linhas para acrescentar.
 
-**Coração com olho.** É o símbolo oficial da Mozi (coração em traço à mão com olho), extraído do brandbook v3 e limpo para ficar leve: `assets/simbolo.svg` (também é o favicon) e inline no `index.html` (`<svg id="heart">`). A pupila é o grupo `#iris` (o JS a move) e `#blinker` (pisca). As cores vêm das variáveis `--sym-red` e `--sym-black`, com fallback para `#C91C1C` e `#0A0A0A`. Para regerar `og.png` e `apple-touch-icon.png`: `node tools/build-images.js`.
+**Coração com olho.** É o símbolo oficial da Mozi (coração em traço à mão com olho), extraído do brandbook v3 e limpo para ficar leve: `assets/simbolo.svg` (também é o favicon) e inline no `index.html` (`<svg id="heart">`). A pupila é o grupo `#iris` (o JS a move) e `#blinker` (pisca). As cores vêm das variáveis `--sym-red` e `--sym-black`, com fallback para `#A81616` e `#0A0A0A`. Para regerar `og.png` e `apple-touch-icon.png`: `node tools/build-images.js`.
 
 ## Neue Haas Grotesk
 

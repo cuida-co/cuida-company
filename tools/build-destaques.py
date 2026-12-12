@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Gera as capas de destaque do @big.mozi (1080x1920 PNG) e uma folha de conferência com o recorte redondo do Instagram.
 
-Identidade da Mozi: campo vermelho #C91C1C ou branco (preto nunca é campo), símbolo coração com olho, uma palavra à mão (Biro Script, como imagem).
+Identidade da Mozi: campo vermelho #A81616 ou branco (preto nunca é campo), símbolo coração com olho, uma palavra à mão (Biro Script, como imagem).
 O nome do destaque aparece embaixo da capa no Instagram, então a capa leva só o símbolo e a palavra à mão.
 
 Uso:  python3 tools/build-destaques.py /caminho/Biro_Script_reduced.ttf   e depois   node tools/render-destaques.js
@@ -12,7 +12,7 @@ from biro import outline
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "social", "destaques")
-RED, INK = "#C91C1C", "#0A0A0A"
+RED, INK = "#A81616", "#0A0A0A"
 
 # (arquivo, palavra à mão, campo). Alternam vermelho e branco. Editar aqui para mudar a lista.
 DESTAQUES = [

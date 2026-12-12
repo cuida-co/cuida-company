@@ -6,7 +6,7 @@
 
 :root {
   /* ---------- 1. primitivos ---------- */
-  --paleta-vermelho: #C91C1C;
+  --paleta-vermelho: #A81616;
   --paleta-preto: #0A0A0A;
   --paleta-branco: #FFFFFF;
 
@@ -53,4 +53,14 @@
   --line: var(--cor-texto);
   --duo: screen;
   --duo-c: var(--cor-destaque);
+}
+
+/* TESTE, não usado na página: tom preto. A regra da Mozi diz que preto nunca é campo; este tom existe só para comparar.
+   Para testar uma faixa: trocar data-tom="vermelho" por data-tom="preto" no HTML. O vermelho some do bloco, então a faixa perde o destaque de cor. */
+[data-tom="preto"] {
+  --c: var(--cor-texto);
+  --fg: var(--cor-sobre-destaque);
+  --line: var(--cor-texto);
+  --duo: multiply;
+  --duo-c: var(--cor-texto);
 }

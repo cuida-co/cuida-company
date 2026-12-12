@@ -10,7 +10,7 @@ Precisa de:  pip install fonttools
 import sys
 from biro import outline
 
-RED = "#C91C1C"
+RED = "#A81616"
 
 def build(font_path, text, out):
     d, x, _ = outline(font_path, text)
