@@ -7,7 +7,7 @@
   /* ---------- coração com olho ---------- */
   var heart = document.getElementById("heart");
   var iris = document.getElementById("iris");
-  var eye = document.getElementById("blinker");
+  var eye = document.getElementById("olho");
 
   if (heart && iris && eye) {
     // alcance da pupila dentro do olho, em unidades do SVG (viewBox ~114). Ela é desenhada um pouco à direita e
@@ -53,6 +53,22 @@
         blink();
         window.setTimeout(function () { look(0, 0); }, 900);
       });
+
+      // desktop: pisca de vez em quando, em intervalos irregulares, e só enquanto o coração está na tela. Às vezes pisca duas vezes.
+      if (window.matchMedia("(hover: hover)").matches && "IntersectionObserver" in window) {
+        var onScreen = false, idleTimer = 0;
+        new IntersectionObserver(function (entries) { onScreen = entries[0].isIntersecting; }).observe(heart);
+        var idle = function () {
+          idleTimer = window.setTimeout(function () {
+            if (onScreen && !document.hidden) {
+              blink();
+              if (Math.random() < 0.25) window.setTimeout(blink, 420);
+            }
+            idle();
+          }, 3500 + Math.random() * 4500);
+        };
+        idle();
+      }
 
       // entrada (só onde não há cursor): ao aparecer, olha para um lado, para o outro, volta ao centro e pisca. Só uma vez.
       if ("IntersectionObserver" in window && window.matchMedia("(hover: none)").matches) {

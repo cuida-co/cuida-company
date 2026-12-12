@@ -96,9 +96,10 @@ img { max-width: 100%; display: block; }
 }
 .heart { width: 100%; height: auto; display: block; overflow: visible; touch-action: manipulation; }
 .heart__iris { transition: transform .35s var(--ease); }
-.heart__blink { transform-box: fill-box; transform-origin: center; }
-.heart__blink.is-blink { animation: blink .32s ease-in-out 1; }
-@keyframes blink { 50% { transform: scaleY(.1); } }
+/* piscar: o olho inteiro (pálpebras, cílios e pupila) fecha em direção à pálpebra de cima e abre de novo */
+.heart__eye { transform-box: view-box; transform-origin: 1796px 3897px; }   /* centro da pálpebra de cima, em unidades do desenho */
+.heart__eye.is-blink { animation: blink .3s cubic-bezier(.4, 0, .2, 1) 1; }
+@keyframes blink { 0%, 100% { transform: scaleY(1); } 42% { transform: scaleY(.04); } }
 
 /* ---------- 2. iniciativas ---------- */
 .ini { padding: 0 var(--pad) clamp(3rem, 8vw, 6rem); }
