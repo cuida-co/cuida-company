@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="cuida">
+  <!-- {{confirmar: arquivo do coração com olho em vetor}} — símbolo provisório, trocar pelo oficial -->
+  <path fill="#C91C1C" d="M50 92C20 70 5 52 5 33 5 18 16 7 30 7c9 0 16 5 20 12 4-7 11-12 20-12 14 0 25 11 25 26 0 19-15 37-45 59z"/>
+  <path fill="#fff" d="M22 44Q50 16 78 44Q50 72 22 44z"/>
+  <circle cx="50" cy="44" r="13" fill="#111"/>
+  <circle cx="55" cy="39" r="3.6" fill="#fff"/>
+</svg>

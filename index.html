@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>cuida — sistemas para criativos viverem em paz</title>
+  <meta name="description" content="Criamos sistemas para criativos viverem em paz, em conjunto com a sua espiritualidade. Sistemas, produtos e plataformas para quem cria sem equipe. Salvador, desde 2016.">
+  <meta name="theme-color" content="#C91C1C">
+
+  <!-- ENDEREÇO PROVISÓRIO: enquanto {{confirmar: domínio da Cuida}} não estiver definido, a página não deve ser indexada.
+       Remover esta linha no dia de publicar no domínio final. -->
+  <meta name="robots" content="noindex, nofollow">
+
+  <!-- Open Graph. og:image precisa de URL absoluta para os scrapers: quando o domínio sair,
+       trocar "assets/og.png" por https://DOMINIO/assets/og.png e acrescentar og:url e canonical. {{confirmar: domínio da Cuida}} -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:site_name" content="cuida">
+  <meta property="og:title" content="cuida — sistemas para criativos viverem em paz">
+  <meta property="og:description" content="Criamos sistemas para criativos viverem em paz, em conjunto com a sua espiritualidade. Sistemas, produtos e plataformas para quem cria sem equipe. Salvador, desde 2016.">
+  <meta property="og:image" content="assets/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A palavra cuida, em letras minúsculas gigantes, ao lado de um coração vermelho com um olho.">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+
+  <link rel="preload" href="assets/fonts/inter-tight-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+  <script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+  <a class="skip" href="#iniciativas">pular para as iniciativas</a>
+
+  <header class="top" id="topo">
+    <a class="top__brand" href="#topo" aria-label="cuida, voltar ao topo">cuida</a>
+    <!-- Menu completo: iniciativas · método · sobre · contato.
+         Fase 1 só tem iniciativas e contato. Quando método e sobre existirem (fase 2), acrescentar:
+         <li><a href="#metodo">método</a></li>  e  <li><a href="#sobre">sobre</a></li>  -->
+    <nav aria-label="principal">
+      <ul class="top__menu">
+        <li><a href="#iniciativas">iniciativas</a></li>
+        <li><a href="#contato">contato</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="conteudo">
+
+    <!-- 1. ABERTURA -->
+    <section class="hero" aria-labelledby="nome">
+      <h1 class="hero__name" id="nome">cuida</h1>
+
+      <div class="hero__row">
+        <div class="hero__text">
+          <p class="hero__phrase">Criamos sistemas para criativos viverem em paz, em conjunto com a sua espiritualidade.</p>
+          <p class="hero__read mono">Sistemas, produtos e plataformas para quem cria sem equipe. Salvador, desde 2016.</p>
+          <a class="hero__down mono" href="#iniciativas"><span aria-hidden="true">↓</span> iniciativas</a>
+        </div>
+
+        <div class="hero__heart" id="heart-wrap">
+          <!-- {{confirmar: arquivo do coração com olho em vetor}} — símbolo provisório, desenhado só para a interação funcionar. -->
+          <!-- {{confirmar: texto da nota manuscrita da abertura}} e {{confirmar: fonte ou arquivo da nota manuscrita}}
+               A nota entra aqui, uma só, como <p class="hero__note">…</p>. Sugestão de trabalho, só se aprovada: "passa o mouse, eu tô olhando". -->
+          <svg class="heart" id="heart" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+            <path class="heart__body" d="M50 92C20 70 5 52 5 33 5 18 16 7 30 7c9 0 16 5 20 12 4-7 11-12 20-12 14 0 25 11 25 26 0 19-15 37-45 59z"/>
+            <g class="heart__eye" id="eye">
+              <clipPath id="eye-clip"><path d="M22 44Q50 16 78 44Q50 72 22 44z"/></clipPath>
+              <path class="heart__white" d="M22 44Q50 16 78 44Q50 72 22 44z"/>
+              <g clip-path="url(#eye-clip)">
+                <g class="heart__iris" id="iris">
+                  <circle cx="50" cy="44" r="14" fill="#111"/>
+                  <circle cx="55" cy="39" r="3.8" fill="#fff"/>
+                </g>
+              </g>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. INICIATIVAS — acordeão de faixas -->
+    <section class="ini" id="iniciativas" aria-labelledby="h-ini">
+      <div class="ini__head">
+        <h2 class="mono" id="h-ini">iniciativas</h2>
+        <p class="mono">seis iniciativas, uma casa</p>
+      </div>
+
+      <!-- Como editar uma faixa: texto, link e cor estão no próprio bloco. Cor: --c (fundo) e --fg (texto).
+           --duo: "multiply" (preto → cor da faixa) ou "screen" (cor da faixa → branco), para o duotone da foto.
+           Foto: descomentar o <figure class="band__photo"> da faixa. Detalhes no README. -->
+      <div class="bands" id="bands">
+
+        <article class="band reveal" id="ether" style="--c:#C91C1C; --fg:#fff; --duo:multiply">
+          <h3 class="band__title"><span class="band__num mono" aria-hidden="true">01</span><span class="band__name">ether</span></h3>
+          <div class="band__panel" id="panel-ether">
+            <p class="band__fn">App de tarefa, rotina e metas num só lugar.</p>
+            <p class="band__more">Constância sem sermão. Dia em branco fica em branco, e voltar custa uma linha.</p>
+            <p class="band__meta mono">beta grátis até 07/01/2027</p>
+            <p class="band__ctas"><a class="cta" href="https://akasa-v1-app.vercel.app/">Entra<span class="sr"> — ether</span></a></p>
+          </div>
+          <!-- {{confirmar: foto da faixa Ether}}
+          <figure class="band__photo"><img src="assets/img/ether.jpg" alt="DESCREVER A FOTO" loading="lazy" width="800" height="1000"></figure> -->
+        </article>
+
+        <article class="band reveal" id="orbitas" style="--c:#111111; --fg:#fff; --duo:screen">
+          <h3 class="band__title"><span class="band__num mono" aria-hidden="true">02</span><span class="band__name">órbitas</span></h3>
+          <div class="band__panel" id="panel-orbitas">
+            <p class="band__fn">Sistema para astrólogas.</p>
+            <p class="band__more">A astróloga sobe a gravação da consulta e recebe a própria interpretação organizada, para revisar e entregar, com a marca dela na frente.</p>
+            <p class="band__ctas">
+              <!-- {{link: página ou contato do Órbitas para astrólogas}} — provisório: aponta para o contato da casa -->
+              <a class="cta" href="#contato" data-pendente="link: página ou contato do Órbitas para astrólogas">Vê se é sua cara<span class="sr"> — órbitas</span></a>
+            </p>
+          </div>
+          <!-- {{confirmar: foto da faixa Órbitas}} — sem dado de consulente, sem tela com dado real, sem nome de cliente sem autorização -->
+        </article>
+
+        <article class="band reveal" id="laroia" style="--c:#7A1010; --fg:#fff; --duo:multiply">
+          <h3 class="band__title"><span class="band__num mono" aria-hidden="true">03</span><span class="band__name">LARÔ.IA</span></h3>
+          <div class="band__panel" id="panel-laroia">
+            <p class="band__fn">Agentes de IA para escritório de arquitetura, engenharia e interiores.</p>
+            <p class="band__more">Em parceria com a Affectio. Diagnóstico gratuito como porta de entrada.</p>
+            <p class="band__ctas"><a class="cta" href="https://laro.ia.br/">Vê se é sua cara<span class="sr"> — LARÔ.IA</span></a></p>
+          </div>
+          <!-- {{confirmar: foto da faixa LARÔ.IA}} -->
+        </article>
+
+        <article class="band reveal" id="embalo" style="--c:#F1D9D6; --fg:#111; --duo:multiply">
+          <h3 class="band__title"><span class="band__num mono" aria-hidden="true">04</span><span class="band__name">embalo</span></h3>
+          <div class="band__panel" id="panel-embalo">
+            <p class="band__fn">Editais, prêmios e residências cruzados com o perfil do criativo.</p>
+            <p class="band__more">Trilhas curtas para o que falta.</p>
+            <p class="band__meta mono">em processo no BNDES Garagem 2026</p>
+            <p class="band__ctas">
+              <!-- {{link: página, lista de espera ou contato do Embalo}} — provisório: aponta para o contato da casa -->
+              <a class="cta" href="#contato" data-pendente="link: página, lista de espera ou contato do Embalo">Vê se é sua cara<span class="sr"> — embalo</span></a>
+            </p>
+          </div>
+          <!-- {{confirmar: foto da faixa Embalo}} -->
+        </article>
+
+        <article class="band reveal" id="editai" style="--c:#E8433F; --fg:#111; --duo:multiply">
+          <h3 class="band__title"><span class="band__num mono" aria-hidden="true">05</span><span class="band__name">edit ai e editzinho</span></h3>
+          <div class="band__panel" id="panel-editai">
+            <p class="band__fn">Edição de vídeo pelo Claude.</p>
+            <p class="band__more"><strong>Edit AI</strong>, edição completa, R$&nbsp;497.<br><strong>Editzinho</strong>, edição básica sem motion sob medida, R$&nbsp;197.</p>
+            <p class="band__meta mono">lançamento em 14/12/2026</p>
+            <p class="band__ctas">
+              <!-- {{link: página de venda do Edit AI}} e {{confirmar: destino provisório do Edit AI}} — provisório: aponta para o contato da casa.
+                   A página de venda precisa dizer o que cada tier NÃO faz. -->
+              <a class="cta" href="#contato" data-pendente="link: página de venda do Edit AI">Pega o seu<span class="sr"> — edit ai e editzinho</span></a>
+            </p>
+          </div>
+          <!-- {{confirmar: foto da faixa Edit AI}} -->
+        </article>
+
+        <article class="band reveal" id="kitcore" style="--c:#111111; --fg:#fff; --duo:screen">
+          <h3 class="band__title"><span class="band__num mono" aria-hidden="true">06</span><span class="band__name">kit core e criando em paz</span></h3>
+          <div class="band__panel" id="panel-kitcore">
+            <p class="band__fn">Produtos da Mozi.</p>
+            <p class="band__more"><strong>Kit Core</strong>, R$&nbsp;37,90.<br><strong>Criando em Paz</strong>, assinado pela Mozi.</p>
+            <p class="band__ctas">
+              <a class="cta" href="https://www.moziverso.com.br/kits/core">Pega o seu<span class="sr"> — kit core</span></a>
+              <!-- {{link: página do Criando em Paz}} — provisório: aponta para o contato da casa -->
+              <a class="cta" href="#contato" data-pendente="link: página do Criando em Paz">Pega o seu<span class="sr"> — criando em paz</span></a>
+            </p>
+          </div>
+          <!-- {{confirmar: foto da faixa Kit Core e Criando em Paz}} -->
+        </article>
+
+      </div>
+    </section>
+
+    <!-- FASE 2: método (#metodo), cases (#cases) e sobre (#sobre) entram aqui, entre as iniciativas e o rodapé. -->
+
+  </main>
+
+  <!-- 3. RODAPÉ-CONVERSÃO -->
+  <footer class="foot" id="contato">
+    <h2 class="foot__call reveal">vê se é sua cara</h2>
+
+    <!-- {{confirmar: e-mail}} — quando vier, trocar este <span> por:
+         <a class="foot__mail" href="mailto:EMAIL">EMAIL</a>
+         Sem formulário enquanto não houver destino definido para as respostas. -->
+    <p class="foot__mail-row">
+      <span class="foot__mail is-pendente" data-pendente="e-mail">{{confirmar: e-mail}}</span>
+    </p>
+
+    <div class="foot__grid mono">
+      <p class="foot__inst">
+        Cuida · Salvador/BA · desde 2016<br>
+        CNPJ <span data-pendente="CNPJ">{{CNPJ}}</span><br>
+        Operou como Nebu, hoje assina Cuida. Mesmo CNPJ, mesma casa.
+      </p>
+
+      <nav aria-label="iniciativas">
+        <ul class="foot__list">
+          <li><a href="#ether">Ether</a></li>
+          <li><a href="#orbitas">Órbitas</a></li>
+          <li><a href="#laroia">LARÔ.IA</a></li>
+          <li><a href="#embalo">Embalo</a></li>
+          <li><a href="#editai">Edit AI</a></li>
+          <li><a href="#kitcore">Kit Core</a></li>
+        </ul>
+      </nav>
+
+      <ul class="foot__list">
+        <li><a href="https://www.instagram.com/cuidacompany/" rel="noopener">Instagram @cuidacompany</a></li>
+        <li><a href="https://www.instagram.com/big.mozi/" rel="noopener">Instagram @big.mozi</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <script src="js/main.js" defer></script>
+</body>
+</html>
