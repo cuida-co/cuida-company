@@ -85,7 +85,15 @@ img { max-width: 100%; display: block; }
 .hero__down { justify-self: start; text-decoration: none; border-bottom: 2px solid var(--red); padding-bottom: .15rem; }
 .hero__down:hover { color: var(--red); }
 
-.hero__heart { width: clamp(8rem, 22vw, 20rem); }
+.hero__heart { width: clamp(8rem, 22vw, 20rem); position: relative; }
+.hero__note { display: none; }
+@media (hover: hover) and (min-width: 1400px) {
+  .hero__note {
+    display: block; position: absolute; right: calc(100% + .25rem); top: -3%;
+    width: clamp(15rem, 24vw, 25rem); height: auto; transform: rotate(-5deg); transform-origin: right center;
+    pointer-events: none;
+  }
+}
 .heart { width: 100%; height: auto; display: block; overflow: visible; touch-action: manipulation; }
 .heart__iris { transition: transform .35s var(--ease); }
 .heart__blink { transform-box: fill-box; transform-origin: center; }

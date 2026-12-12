@@ -7,8 +7,8 @@ HTML, CSS e JS puros, sem build, sem dependência, sem rastreador. Abre direto e
 index.html        conteúdo (texto, links, cores de faixa) e SEO/Open Graph
 css/style.css     apresentação
 js/main.js        coração com olho, acordeão, entrada de seção, cabeçalho
-assets/           simbolo.svg, favicon, og.png, apple-touch-icon, fontes (OFL, auto-hospedadas)
-tools/            fonte e script que geram og.png e apple-touch-icon
+assets/           nota-abertura.svg, simbolo.svg, favicon, og.png, apple-touch-icon, fontes (OFL, auto-hospedadas)
+tools/            scripts que geram og.png, apple-touch-icon e a nota manuscrita
 LACUNAS.md        o que ainda falta confirmar
 ```
 
@@ -37,6 +37,8 @@ Para achar tudo que falta: `grep -n "{{\|data-pendente" index.html`.
 
 O site já está preparado para ela, mas **os arquivos web ainda não estão no projeto** (não vieram na pasta do Drive; o brandbook da Mozi marca a licença como "a provar"). Enquanto isso, a reserva é Inter Tight.
 Para ativar: salvar os `woff2` licenciados em `assets/fonts/neue-haas/` com estes nomes, `NeueHaasGrotesk-Display-Bold.woff2` (títulos, peso 600 a 900) e `NeueHaasGrotesk-Text-Regular.woff2` (texto, peso 400), e descomentar o bloco "NEUE HAAS GROTESK" no topo do `css/style.css`. Depois ajuste a largura do "cuida" se preciso: o divisor em `.hero__name` (hoje 2.47) é a razão largura/altura da palavra na fonte de reserva, e a Neue Haas tem outras proporções, então a palavra pode não fechar exatamente a largura até recalibrar.
+**Biro Script (nota à mão).** Só como imagem, nunca como fonte web (ver `LACUNAS.md`). A nota da abertura só aparece com mouse e tela de pelo menos 1400 px, porque o texto fala de mouse e precisa de espaço ao lado do coração.
+
 Rótulos e dados usam JetBrains Mono (SIL OFL), como no brandbook.
 
 ## Antes de publicar no domínio final

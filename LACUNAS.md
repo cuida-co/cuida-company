@@ -15,12 +15,12 @@ Marcadores `{{confirmar}}` e `{{link}}` do briefing que ainda estão abertos. To
 ## Fonte e símbolo
 - [ ] **Neue Haas Grotesk, arquivos web (woff2) licenciados.** Você pediu a fonte, mas a pasta do Drive não traz o arquivo, e o brandbook da Mozi marca a licença como "a provar". O site está pronto para receber (README, "Neue Haas Grotesk"); até lá roda em Inter Tight.
 - [x] Símbolo: coração com olho oficial da Mozi, extraído do brandbook v3.
-- [ ] **Biro Script (nota manuscrita).** A fonte está na pasta, mas a licença da ingoFonts cobre instalação em até 5 computadores e uso "interno ou pessoal", sem distribuição. Embutir no site distribuiria o arquivo, então não embuti. Dá para usar a nota como imagem (texto desenhado em SVG/PNG), o que não depende da licença de fonte web, ou pedir uma licença web à ingoFonts.
+- [x] **Biro Script como imagem.** A nota da abertura é um SVG com os contornos das letras (`assets/nota-abertura.svg`, gerado por `tools/build-nota.py`); a fonte não vai no site nem no repositório, porque a licença da ingoFonts não cobre distribuição. A versão "reduced" da fonte só tem A–Z e a–z, então o "ô" e a vírgula foram desenhados por mim no script, no mesmo traço.
+- [ ] **Texto da nota: aprovar.** Está usando a sugestão de trabalho do briefing, "passa o mouse, eu tô olhando", que dizia "só usar se aprovada". Para trocar: `python3 tools/build-nota.py Biro_Script_reduced.ttf "novo texto" assets/nota-abertura.svg` e atualizar o `alt` no `index.html`.
 
 ## Imagens
 - [ ] **Foto de cada faixa** (6), em duotone: Ether, Órbitas (sem dado de consulente nem tela com dado real), LARÔ.IA, Embalo, Edit AI, Kit Core/Criando em Paz. Sem foto, a faixa é um bloco de cor.
 - [ ] Foto da abertura — não usei nenhuma; a abertura funciona sem foto.
-- [ ] **Nota manuscrita da abertura** (texto e fonte/arquivo). Não está na página. A sugestão "passa o mouse, eu tô olhando" só entra se aprovada.
 - [ ] Cores próprias das iniciativas. Seguindo a identidade da Mozi, as faixas só alternam vermelho e branco; se alguma iniciativa tiver cor decidida, entra só na faixa dela.
 
 ## Infraestrutura
