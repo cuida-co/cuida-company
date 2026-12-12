@@ -1,0 +1,21 @@
+/* cuida: @font-face. Só carrega arquivos; nenhum valor visual do site mora aqui. */
+
+/* NEUE HAAS GROTESK: descomentar quando os arquivos web licenciados estiverem em assets/fonts/neue-haas/ (formato woff2).
+@font-face { font-family: "Neue Haas Grotesk"; font-weight: 400; font-style: normal; font-display: swap;
+  src: url("../assets/fonts/neue-haas/NeueHaasGrotesk-Text-Regular.woff2") format("woff2"); }
+@font-face { font-family: "Neue Haas Grotesk"; font-weight: 600 900; font-style: normal; font-display: swap;
+  src: url("../assets/fonts/neue-haas/NeueHaasGrotesk-Display-Bold.woff2") format("woff2"); }
+*/
+
+/* reserva livre (SIL OFL) */
+@font-face { font-family: "Inter Tight"; font-weight: 400; font-style: normal; font-display: swap;
+  src: url("../assets/fonts/inter-tight-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter Tight"; font-weight: 800; font-style: normal; font-display: swap;
+  src: url("../assets/fonts/inter-tight-latin-800-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter Tight"; font-weight: 900; font-style: normal; font-display: swap;
+  src: url("../assets/fonts/inter-tight-latin-900-normal.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 400; font-style: normal; font-display: swap;
+  src: url("../assets/fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 600; font-style: normal; font-display: swap;
+  src: url("../assets/fonts/jetbrains-mono-latin-600-normal.woff2") format("woff2"); }
+

@@ -7,10 +7,19 @@ Marcadores `{{confirmar}}` e `{{link}}` do briefing que ainda estão abertos. To
 - [ ] **CNPJ** — rodapé mostra `{{CNPJ}}`.
 
 ## Links de próximo passo (hoje apontam para o contato do rodapé, `#contato`)
-- [ ] **Órbitas** — {{link: página ou contato do Órbitas para astrólogas}}
+- [x] **Órbitas** — confirmado: https://orbitas.app.br
 - [ ] **Embalo** — {{link: página, lista de espera ou contato do Embalo}}
 - [ ] **Edit AI e Editzinho** — {{link: página de venda do Edit AI}} (e {{confirmar: destino provisório do Edit AI}} se a página não existir no dia 14/12). A página de venda precisa dizer o que cada tier não faz.
 - [ ] **Criando em Paz** — {{link: página do Criando em Paz}} (o Kit Core já aponta para moziverso.com.br/kits/core)
+
+## Seção nova: setores, Implantação Cuida e aplicação (adendo)
+- [ ] **{{confirmar: preços e condições da Implantação Cuida antes de publicar}}** — R$ 1.500 (diagnóstico), R$ 8.500 (implantação), R$ 890/mês (sustentação), faixa até R$ 12.000, 4 semanas, pagamento em duas partes, 30 dias de correção, vaga por vez. Tudo é proposta do adendo, nada aprovado. Está em `js/dados.js`.
+- [ ] **{{confirmar: destino do formulário de aplicação}}** — e-mail, planilha ou CRM, e quem responde e em quanto tempo. Sem destino o formulário não envia nada e diz isso na tela.
+- [ ] **{{confirmar: autorizações de case}}** — nenhum case, número ou nome de cliente foi publicado; só entram com autorização por escrito.
+- [ ] **LARÔ.IA, descrição em conflito.** O adendo descreve como prospecção ("agentes de IA para encontrar quem abordar"); a faixa de iniciativas segue o briefing original ("agentes de IA para escritório de arquitetura, engenharia e interiores"). Usei o adendo no cartão de setor e deixei a faixa como estava. Qual vale?
+- [ ] **Captura de tela real de cada produto** para os cartões de setor (sem dado de cliente nem de consulente). Sem imagem, o cartão é um bloco de cor.
+- [ ] **Links:** "Pega o seu" do Edit AI (página de venda) e "Entra" do Embalo ainda apontam para `#contato`.
+- [ ] Revisar a frase de fecho "site sozinho, sem sistema, a gente não vende." (veio do adendo; pode virar a nota manuscrita da seção).
 
 ## Fonte e símbolo
 - [ ] **Neue Haas Grotesk, arquivos web (woff2) licenciados.** Você pediu a fonte, mas a pasta do Drive não traz o arquivo, e o brandbook da Mozi marca a licença como "a provar". O site está pronto para receber (README, "Neue Haas Grotesk"); até lá roda em Inter Tight.

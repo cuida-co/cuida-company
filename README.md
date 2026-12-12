@@ -4,13 +4,27 @@ Fase 1: uma página com abertura, iniciativas (acordeão de faixas) e rodapé-co
 HTML, CSS e JS puros, sem build, sem dependência, sem rastreador. Abre direto em qualquer hospedagem estática.
 
 ```
-index.html        conteúdo (texto, links, cores de faixa) e SEO/Open Graph
-css/style.css     apresentação
+index.html        ESTRUTURA e texto das faixas (HTML semântico, sem estilo inline), SEO/Open Graph
+css/tokens.css    TOKENS: todas as cores, medidas e tipografia (primitivos → semânticos → tons)
+css/style.css     COMPONENTES: layout e aparência, usando só tokens semânticos
+css/fontes.css    @font-face (só carrega arquivos de fonte)
+js/dados.js       CONTEÚDO EDITÁVEL da seção de setores, Implantação e aplicação (textos, preços, status, links, destino do formulário)
+js/implantacao.js monta essa seção a partir de dados.js (não editar para mudar texto)
 js/main.js        coração com olho, acordeão, entrada de seção, cabeçalho
 assets/           nota-abertura.svg, simbolo.svg, favicon, og.png, apple-touch-icon, fontes (OFL, auto-hospedadas)
 tools/            scripts que geram og.png, apple-touch-icon e a nota manuscrita
 LACUNAS.md        o que ainda falta confirmar
 ```
+
+## Camadas (regra do projeto: HTML, CSS e tokens separados)
+
+1. **HTML** só diz o que é cada coisa (classes de componente, `data-tom`). Nenhum `style=""`, nenhuma cor ou tamanho solto.
+2. **CSS** (`style.css`) desenha os componentes e só consome tokens semânticos (`var(--cor-destaque)`, `var(--raio)`...). Não há `#hex` nele.
+3. **Tokens** (`tokens.css`) são o único lugar onde cor e medida existem. Para mudar o vermelho do site inteiro: `--paleta-vermelho`. Para mudar o que é "destaque": `--cor-destaque`.
+4. **Variação** de um bloco (vermelho ou branco) é `data-tom="vermelho"` ou `data-tom="branco"`, definido em `tokens.css`. O JS só liga e desliga classes e atributos; o único valor de estilo escrito por JS é o deslocamento da pupila do olho, que é calculado em tempo real.
+5. **Conteúdo** que muda com frequência (preço, status, link, texto de cartão) fica em `js/dados.js`, fora do HTML e do CSS.
+
+Exceção consciente: os `.svg` em `assets/` são imagens independentes e não enxergam os tokens da página; o símbolo inline no `index.html` usa `--sym-red` e `--sym-black`, que vêm dos tokens.
 
 Para ver local: `python3 -m http.server` na pasta e abrir http://localhost:8000.
 
@@ -21,7 +35,7 @@ Para ver local: `python3 -m http.server` na pasta e abrir http://localhost:8000.
 **Link.** Troque o `href` do `<a class="cta">`. Links ainda não confirmados têm `data-pendente="..."` e apontam para `#contato`; ao trocar o `href`, apague o atributo `data-pendente` e o comentário `{{link: ...}}` acima dele.
 Para achar tudo que falta: `grep -n "{{\|data-pendente" index.html`.
 
-**Cor de faixa.** No `style` do `<article>`: `--c` fundo, `--fg` texto, `--line` contorno. A identidade segue a da Mozi: só branco, vermelho `#C91C1C` e preto `#0A0A0A`, e **preto nunca é campo**, então as faixas alternam vermelho e branco (com contorno preto). `--duo` e `--duo-c` definem o duotone da foto: `multiply` (preto → vermelho) em faixa vermelha, `screen` (vermelho → branco) em faixa branca.
+**Cor de faixa.** No `data-tom` do `<article>` (`vermelho` ou `branco`; o pacote de cores de cada tom está em `css/tokens.css`). A identidade segue a da Mozi: só branco, vermelho `#C91C1C` e preto `#0A0A0A`, e **preto nunca é campo**, então as faixas alternam vermelho e branco (com contorno preto). `--duo` e `--duo-c` definem o duotone da foto: `multiply` (preto → vermelho) em faixa vermelha, `screen` (vermelho → branco) em faixa branca.
 
 **Foto da faixa.** Salve em `assets/img/` (JPG ou WebP, já comprimida, uns 800×1000, abaixo de 150 KB) e descomente o `<figure class="band__photo">` da faixa, preenchendo o `alt`. O duotone é aplicado por CSS; não precisa tratar a imagem. Fica tudo em `loading="lazy"`.
 
@@ -29,7 +43,7 @@ Para achar tudo que falta: `grep -n "{{\|data-pendente" index.html`.
 
 **CNPJ.** Troque `{{CNPJ}}` no rodapé.
 
-**Menu.** Hoje: iniciativas · contato. Método e sobre entram na fase 2; o comentário no `<header>` traz as duas linhas para acrescentar.
+**Menu.** Hoje: iniciativas · implantação · contato. Método e sobre entram na fase 2; o comentário no `<header>` traz as duas linhas para acrescentar.
 
 **Coração com olho.** É o símbolo oficial da Mozi (coração em traço à mão com olho), extraído do brandbook v3 e limpo para ficar leve: `assets/simbolo.svg` (também é o favicon) e inline no `index.html` (`<svg id="heart">`). A pupila é o grupo `#iris` (o JS a move) e `#blinker` (pisca). As cores vêm das variáveis `--sym-red` e `--sym-black`, com fallback para `#C91C1C` e `#0A0A0A`. Para regerar `og.png` e `apple-touch-icon.png`: `node tools/build-images.js`.
 
@@ -54,3 +68,13 @@ Rótulos e dados usam JetBrains Mono (SIL OFL), como no brandbook.
 - **Acordeão.** Só vira acordeão com JS, largura ≥ 900px, dispositivo com hover e sem `prefers-reduced-motion`. Em qualquer outro caso (celular, tablet no toque, movimento reduzido, sem JS) as faixas ficam empilhadas, com nome, função e link sempre visíveis.
 - **Teclado.** No acordeão, cada título vira um `<button>` com `aria-expanded`; foco ou hover abre a faixa, Tab entra no link dela.
 - **Sem rastreador, sem formulário, sem cookie.**
+
+## Seção "pra quem a gente constrói", Implantação Cuida e aplicação
+
+Fica entre as iniciativas e o rodapé (`#setores`, `#implantacao`, `#aplicacao`). Tudo que é conteúdo está em **`js/dados.js`**:
+
+- `setores[]`: um por setor. Troque `status`, `problema`, `construido`, `ctasPrincipais[]` (texto e `destino`; links ainda não confirmados têm `pendente`), `imagem` e `alt` (captura de tela real do produto, sem dado de cliente), `tom`.
+- `oferta`: preços (`diagnostico`, `implantacao`, `sustentacao`, `faixaAlta`), `condicoes`, `entregaveis`, `exclusoes`, `linhaDoTempo`, `compromisso`, `avisoBotao`. **Os valores são proposta, ainda sem aprovação** (`{{confirmar: preços e condições da Implantação Cuida antes de publicar}}`). Mudou o número aqui, mudou em todo o site, inclusive nas faixas do formulário.
+- `aplicacao`: campos do formulário, mensagens e **`destino`**. Enquanto `destino.tipo` estiver vazio, o formulário valida mas **não envia nada** e avisa isso na tela (não finge sucesso). Para ligar: `{ tipo: "mailto", valor: "EMAIL" }` (abre o e-mail do visitante já preenchido) ou `{ tipo: "post", valor: "URL" }` (envia JSON por POST). Defina antes o que acontece com os dados (LGPD: o texto de privacidade do formulário já diz que são usados só para avaliar a aplicação).
+
+Texto do HTML dessa seção (títulos, "o que a Cuida constrói") está no `index.html`; a montagem dos cartões, da oferta e do formulário está em `js/implantacao.js`. Sem JS, a seção avisa e manda para o contato do rodapé.

@@ -1,0 +1,56 @@
+/* cuida: TOKENS. Único lugar com cor, medida e tipografia de marca.
+   Camada 1: primitivos (valores brutos da identidade da Mozi). Só este arquivo usa os primitivos.
+   Camada 2: semânticos (o que a cor FAZ: campo, texto, destaque). O CSS dos componentes usa só estes.
+   Camada 3: tons (data-tom="vermelho|branco"): pacote de cor de uma faixa ou bloco, escolhido no HTML sem estilo inline.
+   Regra Mozi: branco 55-65%, vermelho 20-25%, preto 10-20%. Preto é texto e traço, nunca campo. */
+
+:root {
+  /* ---------- 1. primitivos ---------- */
+  --paleta-vermelho: #C91C1C;
+  --paleta-preto: #0A0A0A;
+  --paleta-branco: #FFFFFF;
+
+  /* ---------- 2. semânticos ---------- */
+  --cor-campo: var(--paleta-branco);              /* fundo da página */
+  --cor-texto: var(--paleta-preto);               /* texto e traço sobre o campo */
+  --cor-destaque: var(--paleta-vermelho);         /* blocos, foco, chamada, símbolo */
+  --cor-sobre-destaque: var(--paleta-branco);     /* texto e traço sobre o destaque */
+  --cor-erro: var(--paleta-vermelho);             /* aviso de campo; sempre acompanhado de texto, nunca só cor */
+
+  /* o símbolo (coração com olho) lê estas duas variáveis */
+  --sym-red: var(--cor-destaque);
+  --sym-black: var(--cor-texto);
+
+  /* tipografia */
+  --sans: "Neue Haas Grotesk", "Neue Haas Grotesk Display", "Inter Tight", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+  /* forma e espaço */
+  --raio: 1.25rem;                                /* raio único: faixas, blocos, imagens */
+  --raio-pilula: 999px;                           /* botões */
+  --pad: clamp(1rem, 4vw, 3rem);                  /* margem lateral da página */
+  --espaco-secao: clamp(3rem, 8vw, 6rem);         /* respiro vertical entre seções */
+  --traco: 2px;                                   /* espessura de contorno */
+
+  /* movimento */
+  --ease: cubic-bezier(.2, .7, .2, 1);
+}
+
+/* ---------- 3. tons ---------- */
+/* --c fundo · --fg texto · --line contorno · --duo modo de mistura da foto · --duo-c cor da foto em duotone */
+[data-tom="vermelho"] {
+  --c: var(--cor-destaque);
+  --fg: var(--cor-sobre-destaque);
+  --line: var(--cor-destaque);
+  --duo: multiply;
+  --duo-c: var(--cor-destaque);
+}
+/* tom padrão da página = branco; qualquer elemento sem data-tom herda estes valores */
+:root,
+[data-tom="branco"] {
+  --c: var(--cor-campo);
+  --fg: var(--cor-texto);
+  --line: var(--cor-texto);
+  --duo: screen;
+  --duo-c: var(--cor-destaque);
+}
