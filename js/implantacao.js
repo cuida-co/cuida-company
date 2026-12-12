@@ -5,34 +5,11 @@
   var D = window.CUIDA_DADOS;
   if (!D) return;
 
-  function el(tag, attrs, kids) {
-    var n = document.createElement(tag);
-    Object.keys(attrs || {}).forEach(function (k) {
-      if (k === "class") n.className = attrs[k];
-      else if (k === "text") n.textContent = attrs[k];
-      else if (attrs[k] === true) n.setAttribute(k, "");
-      else if (attrs[k] !== false && attrs[k] != null) n.setAttribute(k, attrs[k]);
-    });
-    (kids || []).forEach(function (c) { if (c) n.appendChild(typeof c === "string" ? document.createTextNode(c) : c); });
-    return n;
-  }
-  var brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
-  function money(v) { return brl.format(v).replace(/ /g, " "); }
-  function fill(s) {
-    return s.replace("{implantacao}", money(D.oferta.implantacao.valor)).replace(/\{faixaAlta\}/g, money(D.oferta.faixaAlta));
-  }
+  var U = window.CUIDA_UTIL, el = U.el, money = U.money, fill = U.fill, cta = U.cta;
   function sentence(list) {
     if (list.length < 2) return list.join("");
     return list.slice(0, -1).join(", ") + " e " + list[list.length - 1];
   }
-  function cta(c, extra) {
-    var a = el("a", { class: "cta " + (extra || ""), href: c.destino });
-    a.appendChild(document.createTextNode(c.texto));
-    if (c.nome) a.appendChild(el("span", { class: "sr", text: ", " + c.nome }));
-    if (c.pendente) a.setAttribute("data-pendente", c.pendente);
-    return a;
-  }
-
   /* ---------- A. portfólio por setor ---------- */
   var app = document.getElementById("setores-app");
   if (app) {
@@ -110,7 +87,7 @@
   /* ---------- D. aplicação ---------- */
   var form = document.getElementById("aplic-form");
   if (!form) return;
-  var A = D.aplicacao;
+  var A = window.CUIDA_APLICACAO_ATIVA || D.aplicacao;   // a versão alternativa troca os campos do formulário em js/dados-v2.js
   form.textContent = "";
   var refs = {};
 

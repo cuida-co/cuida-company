@@ -10,6 +10,11 @@ css/style.css     COMPONENTES: layout e aparência, usando só tokens semântico
 css/fontes.css    @font-face (só carrega arquivos de fonte)
 js/dados.js       CONTEÚDO EDITÁVEL da seção de setores, Implantação e aplicação (textos, preços, status, links, destino do formulário)
 js/implantacao.js monta essa seção a partir de dados.js (não editar para mudar texto)
+js/util.js        utilidades das duas versões (montar elementos, formatar reais, preencher valores da oferta)
+js/dados-v2.js    CONTEÚDO EDITÁVEL da versão alternativa (novidades com expiração, perfis, iniciativas, catálogo, calculadora, passos, perguntas)
+js/catalogo.js    monta a versão alternativa a partir de dados-v2.js
+css/catalogo.css  COMPONENTES da versão alternativa (só tokens)
+alternativo/      versão alternativa do site (catálogo completo), em /alternativo/
 js/main.js        coração com olho, acordeão, entrada de seção, cabeçalho
 assets/           nota-abertura.svg, simbolo.svg, favicon, og.png, apple-touch-icon, fontes (OFL, auto-hospedadas)
 tools/            scripts que geram og.png, apple-touch-icon e a nota manuscrita
@@ -49,7 +54,7 @@ Para achar tudo que falta: `grep -n "{{\|data-pendente" index.html`.
 
 ## Neue Haas Grotesk
 
-O site já está preparado para ela, mas **os arquivos web ainda não estão no projeto** (não vieram na pasta do Drive; o brandbook da Mozi marca a licença como "a provar"). Enquanto isso, a reserva é Inter Tight.
+O site já está preparado para ela, mas **os arquivos web ainda não estão no projeto** (não vieram na pasta do Drive; o brandbook da Mozi marca a licença como "a provar"). Enquanto isso, a fonte é Helvetica Neue, Helvetica ou Arial (conforme o aparelho), com Inter Tight como última reserva.
 Para ativar: salvar os `woff2` licenciados em `assets/fonts/neue-haas/` com estes nomes, `NeueHaasGrotesk-Display-Bold.woff2` (títulos, peso 600 a 900) e `NeueHaasGrotesk-Text-Regular.woff2` (texto, peso 400), e descomentar o bloco "NEUE HAAS GROTESK" no topo do `css/style.css`. Depois ajuste a largura do "cuida" se preciso: o divisor em `.hero__name` (hoje 2.47) é a razão largura/altura da palavra na fonte de reserva, e a Neue Haas tem outras proporções, então a palavra pode não fechar exatamente a largura até recalibrar.
 **Biro Script (nota à mão).** Só como imagem, nunca como fonte web (ver `LACUNAS.md`). A nota da abertura só aparece com mouse e tela de pelo menos 1400 px, porque o texto fala de mouse e precisa de espaço ao lado do coração.
 
@@ -78,3 +83,16 @@ Fica entre as iniciativas e o rodapé (`#setores`, `#implantacao`, `#aplicacao`)
 - `aplicacao`: campos do formulário, mensagens e **`destino`**. Enquanto `destino.tipo` estiver vazio, o formulário valida mas **não envia nada** e avisa isso na tela (não finge sucesso). Para ligar: `{ tipo: "mailto", valor: "EMAIL" }` (abre o e-mail do visitante já preenchido) ou `{ tipo: "post", valor: "URL" }` (envia JSON por POST). Defina antes o que acontece com os dados (LGPD: o texto de privacidade do formulário já diz que são usados só para avaliar a aplicação).
 
 Texto do HTML dessa seção (títulos, "o que a Cuida constrói") está no `index.html`; a montagem dos cartões, da oferta e do formulário está em `js/implantacao.js`. Sem JS, a seção avisa e manda para o contato do rodapé.
+
+## Versão alternativa (catálogo completo): /alternativo/
+
+Segunda versão do site, seguindo a ordem de seções do briefing "layout alternativo": cabeçalho com menu e botão, hero, novidades (com expiração), comece por aqui por perfil, seis iniciativas (bloco inteiro clicável), plataformas com painel e conversa de exemplo, catálogo de onze soluções com status, calculadora de horas devolvidas, como funciona em sete passos, cultura e instituições (bloco preto), dados e limites, por que a Cuida com contadores reais, parceiros, indicação, presença, perguntas frequentes, conteúdos e lista, aplicação com chamada final e rodapé.
+
+Reaproveita as mesmas camadas da versão enxuta (`tokens.css`, `style.css`, `main.js`, `util.js`, `dados.js`, `implantacao.js` para o formulário). Preços e condições continuam em `js/dados.js`; o resto do conteúdo está em `js/dados-v2.js`.
+
+- **Novidade.** Cada uma tem `expira` (AAAA-MM-DD). Passou a data, sai da faixa; se todas saírem, a faixa some. Para conferir: abrir `/alternativo/?hoje=2027-01-10`.
+- **Status, preço, texto de solução.** `catalogo[]` e `iniciativas[]` em `js/dados-v2.js`. Preços da oferta aparecem como `{diagnostico}`, `{implantacao}`, `{sustentacao}`, `{faixaAlta}` e vêm de `js/dados.js`.
+- **Destino do formulário.** `aplicacao.destino` em `js/dados.js` (vale para as duas versões). **Destino da lista de e-mails:** `lista.destino` em `js/dados-v2.js`. Sem destino, nenhum dos dois envia ou coleta nada e a tela diz isso.
+- **Seções que ainda não vão ao ar.** Prova social (sem depoimento autorizado) fica só como comentário no HTML; a grade de conteúdos some enquanto `conteudos` estiver vazio.
+- **Tom preto.** O bloco de cultura usa `data-tom="preto"` (em `tokens.css`), como o briefing alternativo pede. A identidade da Mozi diz que preto nunca é campo; é decisão da Mozi manter ou trocar por `vermelho`.
+- A página está com `noindex` e não é linkada pela versão enxuta.

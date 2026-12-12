@@ -21,8 +21,25 @@ Marcadores `{{confirmar}}` e `{{link}}` do briefing que ainda estão abertos. To
 - [ ] **Links:** "Pega o seu" do Edit AI (página de venda) e "Entra" do Embalo ainda apontam para `#contato`.
 - [ ] Revisar a frase de fecho "site sozinho, sem sistema, a gente não vende." (veio do adendo; pode virar a nota manuscrita da seção).
 
+## Versão alternativa (/alternativo/)
+- [ ] **Qual versão segue?** A enxuta (raiz) ou a de catálogo completo. A alternativa está com `noindex` e sem link a partir da raiz.
+- [ ] **{{confirmar: preços e condições antes de publicar}}** também no catálogo (itens 9 a 11) e na pergunta "quanto custa". Mesma fonte: `js/dados.js`.
+- [ ] **{{confirmar: status e destino do Criando em Paz}}** — item 8 do catálogo mostra "status a confirmar".
+- [ ] **{{confirmar: depoimentos autorizados}}** — seção de prova social não existe na página pública.
+- [ ] **{{confirmar: parceiros e autorizações}}** — só a Affectio, na LARÔ.IA.
+- [ ] **{{confirmar: modelo de parceria antes de publicar}}** — o bloco de indicação não promete comissão nem percentual.
+- [ ] **{{confirmar: conteúdos para exibir}}** — até três conteúdos reais do @big.mozi ou do Moziverso (título, data, link). Sem isso a grade não aparece.
+- [ ] **{{confirmar: destino da lista de e-mails}}** — sem destino, a lista não coleta e-mail.
+- [ ] **{{confirmar: e-mail institucional}}** — mostrado gigante no fim da aplicação. cuidacompany@gmail.com só entra se for confirmado.
+- [ ] **{{confirmar: qualquer selo ou conformidade}}** — nenhuma conformidade, certificação ou auditoria é afirmada.
+- [ ] **{{confirmar: tela real autorizada de Ether ou Órbitas}}** — hoje o painel é de exemplo, desenhado em código, rotulado como exemplo. Os números do painel de exemplo (12 de 18, 2, 5) são fictícios.
+- [ ] **Data de expiração da novidade do Edit AI** (13/01/2027) é sugestão minha; a do Ether (07/01/2027) é a data do briefing.
+- [ ] **Bloco preto** (cultura): a identidade da Mozi diz que preto nunca é campo. Manter ou trocar por vermelho.
+- [ ] **Texto do menu "implantação" e "como funciona"**: apontam para "como funciona, sete passos" e "plataformas". Confirmar se é isso.
+- [ ] Texto de "perguntas frequentes" e do título da seção: o título "perguntas frequentes." é meu, o briefing só dá o rótulo.
+
 ## Fonte e símbolo
-- [ ] **Neue Haas Grotesk, arquivos web (woff2) licenciados.** Você pediu a fonte, mas a pasta do Drive não traz o arquivo, e o brandbook da Mozi marca a licença como "a provar". O site está pronto para receber (README, "Neue Haas Grotesk"); até lá roda em Inter Tight.
+- [ ] **Neue Haas Grotesk, arquivos web (woff2) licenciados.** Por enquanto a fonte é Helvetica Neue/Helvetica (Mac, iPhone) e Arial (Windows, Android) na frente, com Inter Tight como reserva. Em máquina sem Helvetica a aparência muda um pouco. Você pediu a fonte, mas a pasta do Drive não traz o arquivo, e o brandbook da Mozi marca a licença como "a provar". O site está pronto para receber (README, "Neue Haas Grotesk"); até lá roda em Inter Tight.
 - [x] Símbolo: coração com olho oficial da Mozi, extraído do brandbook v3.
 - [x] **Biro Script como imagem.** A nota da abertura é um SVG com os contornos das letras (`assets/nota-abertura.svg`, gerado por `tools/build-nota.py`); a fonte não vai no site nem no repositório, porque a licença da ingoFonts não cobre distribuição. A versão "reduced" da fonte só tem A–Z e a–z, então o "ô" e a vírgula foram desenhados por mim no script, no mesmo traço.
 - [ ] **Texto da nota: aprovar.** Está usando a sugestão de trabalho do briefing, "passa o mouse, eu tô olhando", que dizia "só usar se aprovada". Para trocar: `python3 tools/build-nota.py Biro_Script_reduced.ttf "novo texto" assets/nota-abertura.svg` e atualizar o `alt` no `index.html`.
