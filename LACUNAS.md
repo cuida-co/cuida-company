@@ -12,12 +12,16 @@ Marcadores `{{confirmar}}` e `{{link}}` do briefing que ainda estão abertos. To
 - [ ] **Edit AI e Editzinho** — {{link: página de venda do Edit AI}} (e {{confirmar: destino provisório do Edit AI}} se a página não existir no dia 14/12). A página de venda precisa dizer o que cada tier não faz.
 - [ ] **Criando em Paz** — {{link: página do Criando em Paz}} (o Kit Core já aponta para moziverso.com.br/kits/core)
 
-## Imagens e símbolo
-- [ ] Arquivo vetorial do **coração com olho** — o que está no site é um desenho provisório meu.
+## Fonte e símbolo
+- [ ] **Neue Haas Grotesk, arquivos web (woff2) licenciados.** Você pediu a fonte, mas a pasta do Drive não traz o arquivo, e o brandbook da Mozi marca a licença como "a provar". O site está pronto para receber (README, "Neue Haas Grotesk"); até lá roda em Inter Tight.
+- [x] Símbolo: coração com olho oficial da Mozi, extraído do brandbook v3.
+- [ ] **Biro Script (nota manuscrita).** A fonte está na pasta, mas a licença da ingoFonts cobre instalação em até 5 computadores e uso "interno ou pessoal", sem distribuição. Embutir no site distribuiria o arquivo, então não embuti. Dá para usar a nota como imagem (texto desenhado em SVG/PNG), o que não depende da licença de fonte web, ou pedir uma licença web à ingoFonts.
+
+## Imagens
 - [ ] **Foto de cada faixa** (6), em duotone: Ether, Órbitas (sem dado de consulente nem tela com dado real), LARÔ.IA, Embalo, Edit AI, Kit Core/Criando em Paz. Sem foto, a faixa é um bloco de cor.
 - [ ] Foto da abertura — não usei nenhuma; a abertura funciona sem foto.
 - [ ] **Nota manuscrita da abertura** (texto e fonte/arquivo). Não está na página. A sugestão "passa o mouse, eu tô olhando" só entra se aprovada.
-- [ ] Cores próprias das iniciativas. Usei tons derivados da paleta (vermelho, vermelho escuro, rosa claro, coral, preto); trocar se alguma iniciativa tiver cor decidida.
+- [ ] Cores próprias das iniciativas. Seguindo a identidade da Mozi, as faixas só alternam vermelho e branco; se alguma iniciativa tiver cor decidida, entra só na faixa dela.
 
 ## Infraestrutura
 - [ ] **Domínio da Cuida.** A página está com `noindex` e `og:image` relativo até lá.
@@ -31,4 +35,6 @@ Marcadores `{{confirmar}}` e `{{link}}` do briefing que ainda estão abertos. To
 - Links do rodapé para as iniciativas apontam para as faixas da própria página.
 - Linha "Operou como Nebu, hoje assina Cuida. Mesmo CNPJ, mesma casa." no rodapé, como linha de continuidade (forma aprovada na seção 4.4).
 - Instagram: links montados a partir dos handles @cuidacompany e @big.mozi; conferir se o @cuidacompany já está ativo na segunda.
-- Fonte: Inter Tight e IBM Plex Mono no lugar da Neue Haas Grotesk (sem licença web).
+- Identidade da Mozi aplicada: preto `#0A0A0A` só em texto e traço (nunca campo), faixas em vermelho e branco, mono em JetBrains Mono. Usei só regras visuais do brandbook; o brandbook é interno ("não publicar") e nada dele foi copiado para o site.
+- O brandbook da Mozi pede título em caixa alta; o briefing da Cuida pede caixa baixa. Mantive caixa baixa (o wordmark "mozi" também é minúsculo). Me diga se prefere o contrário.
+- Troquei os travessões que eu tinha posto (título da página e texto para leitor de tela), porque a voz da Mozi não usa travessão.

@@ -7,22 +7,25 @@
   /* ---------- coração com olho ---------- */
   var heart = document.getElementById("heart");
   var iris = document.getElementById("iris");
-  var eye = document.getElementById("eye");
+  var eye = document.getElementById("blinker");
 
   if (heart && iris && eye) {
-    var MAX_X = 11, MAX_Y = 5;     // alcance da íris dentro do olho, em unidades do SVG (viewBox 100)
+    // alcance da pupila dentro do olho, em unidades do SVG (viewBox ~114). Ela é desenhada um pouco à direita e
+    // abaixo da pálpebra, então o alcance é assimétrico: sobe pouco, desce mais, vai mais para a esquerda do que para a direita.
+    var RX = 8, LX = 14, UP = 1.5, DOWN = 5;
     var raf = 0, pending = null;
 
     function look(x, y) {
       iris.style.transform = "translate(" + x.toFixed(2) + "px," + y.toFixed(2) + "px)";
     }
     function lookAt(clientX, clientY) {
-      var r = eye.getBoundingClientRect();
-      var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      var r = heart.getBoundingClientRect();
+      var cx = r.left + r.width * 0.5, cy = r.top + r.height * 0.46;   // centro do olho dentro do símbolo
       var dx = clientX - cx, dy = clientY - cy;
       var dist = Math.hypot(dx, dy) || 1;
       var pull = Math.min(1, dist / 260);   // quanto mais perto do olho, mais devagar ele se desloca
-      look((dx / dist) * MAX_X * pull, (dy / dist) * MAX_Y * pull);
+      var ux = (dx / dist) * pull, uy = (dy / dist) * pull;
+      look(ux > 0 ? ux * RX : ux * LX, uy > 0 ? uy * DOWN : uy * UP);
     }
     function blink() {
       eye.classList.remove("is-blink");
@@ -57,8 +60,8 @@
         var io = new IntersectionObserver(function (entries) {
           if (greeted || !entries[0].isIntersecting) return;
           greeted = true; io.disconnect();
-          window.setTimeout(function () { look(MAX_X, 1); }, 350);
-          window.setTimeout(function () { look(-MAX_X, 1); }, 1000);
+          window.setTimeout(function () { look(RX, 1); }, 350);
+          window.setTimeout(function () { look(-LX, 1); }, 1000);
           window.setTimeout(function () { look(0, 0); blink(); }, 1650);
         }, { threshold: 0.6 });
         io.observe(heart);

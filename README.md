@@ -7,7 +7,7 @@ HTML, CSS e JS puros, sem build, sem dependência, sem rastreador. Abre direto e
 index.html        conteúdo (texto, links, cores de faixa) e SEO/Open Graph
 css/style.css     apresentação
 js/main.js        coração com olho, acordeão, entrada de seção, cabeçalho
-assets/           favicon, og.png, apple-touch-icon, fontes (OFL, auto-hospedadas)
+assets/           simbolo.svg, favicon, og.png, apple-touch-icon, fontes (OFL, auto-hospedadas)
 tools/            fonte e script que geram og.png e apple-touch-icon
 LACUNAS.md        o que ainda falta confirmar
 ```
@@ -21,7 +21,7 @@ Para ver local: `python3 -m http.server` na pasta e abrir http://localhost:8000.
 **Link.** Troque o `href` do `<a class="cta">`. Links ainda não confirmados têm `data-pendente="..."` e apontam para `#contato`; ao trocar o `href`, apague o atributo `data-pendente` e o comentário `{{link: ...}}` acima dele.
 Para achar tudo que falta: `grep -n "{{\|data-pendente" index.html`.
 
-**Cor de faixa.** No `style` do `<article>`: `--c` é o fundo, `--fg` é o texto, `--duo` é o duotone da foto (`multiply` = preto → cor da faixa; `screen` = cor da faixa → branco). Mantenha contraste de pelo menos 4.5:1 entre `--c` e `--fg`.
+**Cor de faixa.** No `style` do `<article>`: `--c` fundo, `--fg` texto, `--line` contorno. A identidade segue a da Mozi: só branco, vermelho `#C91C1C` e preto `#0A0A0A`, e **preto nunca é campo**, então as faixas alternam vermelho e branco (com contorno preto). `--duo` e `--duo-c` definem o duotone da foto: `multiply` (preto → vermelho) em faixa vermelha, `screen` (vermelho → branco) em faixa branca.
 
 **Foto da faixa.** Salve em `assets/img/` (JPG ou WebP, já comprimida, uns 800×1000, abaixo de 150 KB) e descomente o `<figure class="band__photo">` da faixa, preenchendo o `alt`. O duotone é aplicado por CSS; não precisa tratar a imagem. Fica tudo em `loading="lazy"`.
 
@@ -31,7 +31,13 @@ Para achar tudo que falta: `grep -n "{{\|data-pendente" index.html`.
 
 **Menu.** Hoje: iniciativas · contato. Método e sobre entram na fase 2; o comentário no `<header>` traz as duas linhas para acrescentar.
 
-**Coração com olho.** Está inline no `index.html` (`<svg id="heart">`) e em `assets/favicon.svg`. É um desenho provisório. Para trocar pelo oficial, mantenha o grupo `#eye` e `#iris` (é o que o JS move) e regere as imagens com `node tools/build-images.js`.
+**Coração com olho.** É o símbolo oficial da Mozi (coração em traço à mão com olho), extraído do brandbook v3 e limpo para ficar leve: `assets/simbolo.svg` (também é o favicon) e inline no `index.html` (`<svg id="heart">`). A pupila é o grupo `#iris` (o JS a move) e `#blinker` (pisca). As cores vêm das variáveis `--sym-red` e `--sym-black`, com fallback para `#C91C1C` e `#0A0A0A`. Para regerar `og.png` e `apple-touch-icon.png`: `node tools/build-images.js`.
+
+## Neue Haas Grotesk
+
+O site já está preparado para ela, mas **os arquivos web ainda não estão no projeto** (não vieram na pasta do Drive; o brandbook da Mozi marca a licença como "a provar"). Enquanto isso, a reserva é Inter Tight.
+Para ativar: salvar os `woff2` licenciados em `assets/fonts/neue-haas/` com estes nomes, `NeueHaasGrotesk-Display-Bold.woff2` (títulos, peso 600 a 900) e `NeueHaasGrotesk-Text-Regular.woff2` (texto, peso 400), e descomentar o bloco "NEUE HAAS GROTESK" no topo do `css/style.css`. Depois ajuste a largura do "cuida" se preciso: o divisor em `.hero__name` (hoje 2.47) é a razão largura/altura da palavra na fonte de reserva, e a Neue Haas tem outras proporções, então a palavra pode não fechar exatamente a largura até recalibrar.
+Rótulos e dados usam JetBrains Mono (SIL OFL), como no brandbook.
 
 ## Antes de publicar no domínio final
 
@@ -42,7 +48,7 @@ Para achar tudo que falta: `grep -n "{{\|data-pendente" index.html`.
 
 ## Decisões técnicas
 
-- **Fonte.** Neue Haas Grotesk não está licenciada para web, então usamos Inter Tight (display e texto) e IBM Plex Mono (rótulos), ambas SIL OFL, arquivos em `assets/fonts` com a licença ao lado. Para trocar: ajuste os `@font-face` e as variáveis `--sans` e `--mono` no topo do CSS e recalibre o divisor em `.hero__name` (a palavra "cuida" mede ~2.5em).
+- **Fonte.** Ver "Neue Haas Grotesk" acima. Reserva: Inter Tight e JetBrains Mono, ambas SIL OFL, em `assets/fonts` com a licença ao lado.
 - **Acordeão.** Só vira acordeão com JS, largura ≥ 900px, dispositivo com hover e sem `prefers-reduced-motion`. Em qualquer outro caso (celular, tablet no toque, movimento reduzido, sem JS) as faixas ficam empilhadas, com nome, função e link sempre visíveis.
 - **Teclado.** No acordeão, cada título vira um `<button>` com `aria-expanded`; foco ou hover abre a faixa, Tab entra no link dela.
 - **Sem rastreador, sem formulário, sem cookie.**
