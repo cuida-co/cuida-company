@@ -37,16 +37,20 @@ Para ver local: `python3 -m http.server` na pasta e abrir http://localhost:8000.
 
 **Texto.** Está no `index.html`, dentro de cada `<article class="band">`. Uma faixa tem: nome (`band__name`), função em uma linha (`band__fn`), detalhe (`band__more`), ficha em mono (`band__meta`) e link (`cta`).
 
-**Link.** Troque o `href` do `<a class="cta">`. Links ainda não confirmados têm `data-pendente="..."` e apontam para `#contato`; ao trocar o `href`, apague o atributo `data-pendente` e o comentário `{{link: ...}}` acima dele.
-Para achar tudo que falta: `grep -n "{{\|data-pendente" index.html`.
+**Link.** Troque o `href` do `<a class="cta">`. Botões sem página própria (Embalo, Edit AI e Editzinho, Criando em Paz) apontam para `#contato`, onde está o e-mail do rodapé.
+**Regra: nenhum marcador `{{...}}` aparece na página.** Eles ficam só em comentários do código e em `LACUNAS.md`. Para achar o que falta: `grep -n "{{" index.html js/*.js`.
 
 **Cor de faixa.** No `data-tom` do `<article>` (`vermelho` ou `branco`; o pacote de cores de cada tom está em `css/tokens.css`). A identidade segue a da Mozi: só branco, vermelho `#A81616` e preto `#0A0A0A`, e **preto nunca é campo**, então as faixas alternam vermelho e branco (com contorno preto). `--duo` e `--duo-c` definem o duotone da foto: `multiply` (preto → vermelho) em faixa vermelha, `screen` (vermelho → branco) em faixa branca.
 
 **Foto da faixa.** Salve em `assets/img/` (JPG ou WebP, já comprimida, uns 800×1000, abaixo de 150 KB) e descomente o `<figure class="band__photo">` da faixa, preenchendo o `alt`. O duotone é aplicado por CSS; não precisa tratar a imagem. Fica tudo em `loading="lazy"`.
 
-**E-mail.** No rodapé, troque o `<span class="foot__mail is-pendente">` pelo link `<a class="foot__mail" href="mailto:EMAIL">EMAIL</a>` (modelo no comentário do HTML).
+**E-mail.** `cuidacompany@gmail.com` é o e-mail provisório da fase 1 e destino de todo botão de contato. Para trocar: o `href` e o texto do `<a class="foot__mail">` no rodapé (`index.html` e `alternativo/index.html`) e `contato.email` e `aplicacao.destino` em `js/dados.js`, `lista.destino` em `js/dados-v2.js`.
 
-**CNPJ.** Troque `{{CNPJ}}` no rodapé.
+**CNPJ.** Não aparece no site nesta fase. A linha "Operou como Nebu, hoje assina Cuida. Mesmo CNPJ, mesma casa." continua no rodapé.
+
+**Grafia.** Títulos de exibição vão em minúsculas por CSS. Nomes cuja caixa é parte do nome ("LARÔ.IA", "Edit AI", "Editzinho") levam `data-grafia="fixa"` no HTML (faixas), `grafia: "fixa"` em `js/dados.js` (setores) ou entram em `grafiaFixa` de `js/dados-v2.js` (versão alternativa).
+
+**Faixa aberta (desktop).** A composição tipográfica (`.band__arte`: numeral em contorno e o coração do tom) ocupa a metade de cima; quando a faixa ganhar `<figure class="band__photo">`, a foto entra e a composição sai sozinha.
 
 **Menu.** Hoje: iniciativas · implantação · contato. Método e sobre entram na fase 2; o comentário no `<header>` traz as duas linhas para acrescentar.
 
@@ -64,7 +68,7 @@ Rótulos e dados usam JetBrains Mono (SIL OFL), como no brandbook.
 
 1. Remover `<meta name="robots" content="noindex, nofollow">` do `index.html`.
 2. Trocar `assets/og.png` pela URL absoluta (`https://DOMINIO/assets/og.png`) em `og:image` e acrescentar `og:url` e `<link rel="canonical">`.
-3. Preencher e-mail, CNPJ e os links pendentes (ver `LACUNAS.md`).
+3. Trocar o e-mail provisório pelo institucional e preencher os links pendentes (ver `LACUNAS.md`).
 4. Redirecionamento do domínio antigo da Nebu: não está feito. Quando o domínio da Cuida existir, configurar no DNS/hospedagem um 301 de `nebucompany.com.br/*` para `https://DOMINIO/` (preservando caminho quando houver página equivalente), para não quebrar link antigo de edital e proposta. Data: ver `LACUNAS.md`.
 
 ## Decisões técnicas
@@ -80,7 +84,7 @@ Fica entre as iniciativas e o rodapé (`#setores`, `#implantacao`, `#aplicacao`)
 
 - `setores[]`: um por setor. Troque `status`, `problema`, `construido`, `ctasPrincipais[]` (texto e `destino`; links ainda não confirmados têm `pendente`), `imagem` e `alt` (captura de tela real do produto, sem dado de cliente), `tom`.
 - `oferta`: preços (`diagnostico`, `implantacao`, `sustentacao`, `faixaAlta`), `condicoes`, `entregaveis`, `exclusoes`, `linhaDoTempo`, `compromisso`, `avisoBotao`. **Os valores são proposta, ainda sem aprovação** (`{{confirmar: preços e condições da Implantação Cuida antes de publicar}}`). Mudou o número aqui, mudou em todo o site, inclusive nas faixas do formulário.
-- `aplicacao`: campos do formulário, mensagens e **`destino`**. Enquanto `destino.tipo` estiver vazio, o formulário valida mas **não envia nada** e avisa isso na tela (não finge sucesso). Para ligar: `{ tipo: "mailto", valor: "EMAIL" }` (abre o e-mail do visitante já preenchido) ou `{ tipo: "post", valor: "URL" }` (envia JSON por POST). Defina antes o que acontece com os dados (LGPD: o texto de privacidade do formulário já diz que são usados só para avaliar a aplicação).
+- `aplicacao`: campos do formulário, mensagens e **`destino`**. Hoje é `{ tipo: "mailto", valor: "cuidacompany@gmail.com" }`: abre o e-mail do visitante já preenchido, e a tela diz que falta enviar por lá (não finge "recebido"). Sem destino, o formulário valida mas **não envia nada** e avisa isso na tela. Alternativa: `{ tipo: "post", valor: "URL" }` (envia JSON por POST). Defina antes o que acontece com os dados (LGPD: o texto de privacidade do formulário já diz que são usados só para avaliar a aplicação).
 
 Texto do HTML dessa seção (títulos, "o que a Cuida constrói") está no `index.html`; a montagem dos cartões, da oferta e do formulário está em `js/implantacao.js`. Sem JS, a seção avisa e manda para o contato do rodapé.
 
@@ -92,7 +96,7 @@ Reaproveita as mesmas camadas da versão enxuta (`tokens.css`, `style.css`, `mai
 
 - **Novidade.** Cada uma tem `expira` (AAAA-MM-DD). Passou a data, sai da faixa; se todas saírem, a faixa some. Para conferir: abrir `/alternativo/?hoje=2027-01-10`.
 - **Status, preço, texto de solução.** `catalogo[]` e `iniciativas[]` em `js/dados-v2.js`. Preços da oferta aparecem como `{diagnostico}`, `{implantacao}`, `{sustentacao}`, `{faixaAlta}` e vêm de `js/dados.js`.
-- **Destino do formulário.** `aplicacao.destino` em `js/dados.js` (vale para as duas versões). **Destino da lista de e-mails:** `lista.destino` em `js/dados-v2.js`. Sem destino, nenhum dos dois envia ou coleta nada e a tela diz isso.
+- **Destino do formulário.** `aplicacao.destino` em `js/dados.js` (vale para as duas versões). **Destino da lista de e-mails:** `lista.destino` em `js/dados-v2.js`. Hoje os dois usam `mailto` para o e-mail provisório; sem destino, nenhum envia ou coleta nada e a tela diz isso, sem marcador técnico.
 - **Seções que ainda não vão ao ar.** Prova social (sem depoimento autorizado) fica só como comentário no HTML; a grade de conteúdos some enquanto `conteudos` estiver vazio.
 - **Tom preto.** O bloco de cultura usa `data-tom="preto"` (em `tokens.css`), como o briefing alternativo pede. A identidade da Mozi diz que preto nunca é campo; é decisão da Mozi manter ou trocar por `vermelho`.
 - A página está com `noindex` e não é linkada pela versão enxuta.

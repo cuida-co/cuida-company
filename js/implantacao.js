@@ -28,7 +28,7 @@
         capa.classList.add("tem-imagem");
         capa.appendChild(el("img", { src: s.imagem, alt: s.alt, loading: "lazy" }));
       }
-      capa.appendChild(el("h3", { class: "setor-card__nome", text: s.iniciativa }));
+      capa.appendChild(el("h3", { class: "setor-card__nome", text: s.iniciativa, "data-grafia": s.grafia || false }));
       capa.appendChild(el("p", { class: "setor-card__funcao", text: s.funcao }));
       capa.appendChild(el("p", { class: "setor-card__status mono" }, [el("span", { class: "sr", text: "status: " }), s.status]));
 
@@ -167,10 +167,10 @@
   function mostrar(msg, tipo) {
     estado.hidden = false; estado.className = "aplic__estado " + (tipo || ""); estado.textContent = msg; estado.focus();
   }
-  function sucesso() {
+  function sucesso(texto) {
     form.hidden = true;
     var ok = document.getElementById("aplic-ok");
-    if (ok) { ok.textContent = A.textoSucesso; ok.hidden = false; ok.focus(); }
+    if (ok) { ok.textContent = texto || A.textoSucesso; ok.hidden = false; ok.focus(); }
   }
 
   form.setAttribute("novalidate", "");
@@ -182,15 +182,15 @@
     if (d.tipo === "mailto" && d.valor) {
       var corpo = A.campos.map(function (c) { return c.rotulo + ": " + v[c.id]; }).join("\n");
       window.location.href = "mailto:" + d.valor + "?subject=" + encodeURIComponent("Aplicação Implantação Cuida: " + v.nome) + "&body=" + encodeURIComponent(corpo);
-      sucesso();
+      sucesso(A.textoMailto || A.textoSucesso);
     } else if (d.tipo === "post" && d.valor) {
       mostrar("enviando…", "");
       fetch(d.valor, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(v) })
         .then(function (r) { if (!r.ok) throw new Error("status " + r.status); sucesso(); })
         .catch(function () { mostrar("não deu para enviar agora. tente de novo daqui a pouco.", "is-erro"); });
     } else {
-      // sem destino confirmado: não finge sucesso e não manda para lugar nenhum
-      mostrar("{{confirmar: destino do formulário de aplicação}} o formulário está pronto, mas o envio ainda não está ligado a nenhum destino. nada foi enviado.", "is-aviso");
+      // sem destino configurado: não finge sucesso e não manda para lugar nenhum
+      mostrar(A.textoSemDestino || "não deu para abrir o envio por aqui. use o e-mail do rodapé.", "is-aviso");
     }
   });
 })();

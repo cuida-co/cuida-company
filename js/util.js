@@ -27,11 +27,14 @@
       .replace(/\{faixaAlta\}/g, O.faixaAlta ? money(O.faixaAlta) : "");
   }
 
-  /* botão-link. c = { texto, destino, nome?, pendente? }. "pendente" marca destino ainda não confirmado. */
+  /* botão-link. c = { texto, destino, nome?, nomeVisivel?, pendente? }. "pendente" marca destino ainda não confirmado. */
   function cta(c, extra) {
     var a = el("a", { class: "cta " + (extra || ""), href: c.destino });
-    a.appendChild(document.createTextNode(c.texto));
-    if (c.nome) a.appendChild(el("span", { class: "sr", text: ", " + c.nome }));
+    if (c.nome && c.nomeVisivel) a.appendChild(el("span", { class: "cta__txt", text: c.texto + ", " + c.nome }));
+    else {
+      a.appendChild(document.createTextNode(c.texto));
+      if (c.nome) a.appendChild(el("span", { class: "sr", text: ", " + c.nome }));
+    }
     if (c.pendente) a.setAttribute("data-pendente", c.pendente);
     return a;
   }

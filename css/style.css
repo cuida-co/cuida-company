@@ -32,37 +32,52 @@ img { max-width: 100%; display: block; }
 }
 .top.is-hidden { transform: translateY(-100%); }
 .top__brand { font-weight: 900; font-size: 1.5rem; letter-spacing: -.04em; text-decoration: none; }
-.top__menu { display: flex; gap: 1.5rem; font-family: var(--mono); font-size: .8125rem; }
+.top { gap: 1rem; }
+.top__menu { display: flex; gap: clamp(.9rem, 3.5vw, 1.5rem); font-family: var(--mono); font-size: .8125rem; }
 .top__menu a { text-decoration: none; padding: .5rem 0; border-bottom: 2px solid transparent; }
 .top__menu a:hover { border-bottom-color: var(--cor-destaque); }
 
 /* ---------- 1. abertura ---------- */
-.hero { padding: 4.5rem var(--pad) clamp(2.5rem, 7vw, 5rem); }
+/* A abertura cabe inteira na primeira dobra (título, frase, linha institucional, coração, nota e "↓ iniciativas").
+   --reserva é a altura que o resto da abertura ocupa abaixo do título; o tamanho de "cuida" é o menor entre o que cabe na LARGURA e o que cabe na ALTURA. */
+.hero {
+  --reserva: 25rem;
+  --coracao: clamp(6.5rem, min(22vw, 25svh), 20rem);
+  min-height: 100svh; display: flex; flex-direction: column;
+  padding: 4.5rem var(--pad) clamp(1rem, 3svh, 2.5rem);
+}
 .hero__name {
-  /* "cuida" ocupa a largura útil: a palavra mede ~2.65em em Helvetica Bold com -0.035em de tracking */
-  font-size: calc((100vw - 2 * var(--pad)) / 2.66);
+  /* "cuida" mede ~2.65em em Helvetica Bold com -0.035em de tracking */
+  font-size: min(calc((100vw - 2 * var(--pad)) / 2.66), calc((100svh - var(--reserva)) / .8));
   font-weight: 900; line-height: .8; letter-spacing: -.035em;
   margin-left: -.02em; padding-top: .06em; white-space: nowrap; overflow: visible;
 }
 .hero__row {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 2rem;
-  margin-top: clamp(1.5rem, 4vw, 3rem);
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 1.5rem 2rem;
+  margin-top: auto; padding-top: clamp(1rem, 3svh, 3rem);
 }
-.hero__text { max-width: 44rem; display: grid; gap: 1.25rem; }
-.hero__phrase { font-weight: 800; font-size: clamp(1.5rem, 1rem + 2.4vw, 3rem); line-height: 1.08; letter-spacing: -.025em; text-wrap: balance; }
+.hero__text { max-width: 44rem; display: grid; gap: clamp(.6rem, 2svh, 1.25rem); }
+.hero__phrase { font-weight: 800; font-size: clamp(1.4rem, min(1rem + 2.4vw, 5.2svh), 3rem); line-height: 1.08; letter-spacing: -.025em; text-wrap: balance; }
 .hero__read { max-width: 32rem; }
 .hero__down { justify-self: start; text-decoration: none; border-bottom: 2px solid var(--cor-destaque); padding-bottom: .15rem; }
 .hero__down:hover { color: var(--cor-destaque); }
 
-.hero__heart { width: clamp(8rem, 22vw, 20rem); position: relative; }
+/* coração e nota: a nota fica em cima do coração, no fluxo, e só aparece onde há mouse e largura (o texto fala de mouse) */
+.hero__heart { width: var(--coracao); position: relative; display: grid; justify-items: end; }
 .hero__note { display: none; }
-@media (hover: hover) and (min-width: 1400px) {
+@media (hover: hover) and (min-width: 1000px) {
   .hero__note {
-    display: block; position: absolute; right: calc(100% + .25rem); top: -3%;
-    width: clamp(15rem, 24vw, 25rem); height: auto; transform: rotate(-5deg); transform-origin: right center;
-    pointer-events: none;
+    display: block; width: max(100%, 15rem); max-width: 25rem; height: auto; margin-bottom: .1rem;
+    transform: rotate(-4deg); transform-origin: right bottom; pointer-events: none;
   }
 }
+/* celular em pé: a abertura não precisa esticar até o fim da tela; a próxima seção aparece embaixo, convidando a descer */
+@media (max-width: 700px) {
+  .hero { min-height: 0; padding-bottom: 2.5rem; }
+  .hero__row { margin-top: clamp(2rem, 7svh, 4rem); }
+}
+/* telas baixas: respiro menor */
+@media (max-height: 760px) { .hero { --reserva: 22rem; } }
 .heart { width: 100%; height: auto; display: block; overflow: visible; touch-action: manipulation; }
 .heart__iris { transition: transform .35s var(--ease); }
 /* piscar: o olho inteiro (pálpebras, cílios e pupila) fecha em direção à pálpebra de cima e abre de novo */
@@ -80,14 +95,18 @@ img { max-width: 100%; display: block; }
 .band {
   background: var(--c); color: var(--fg); border: 2px solid var(--line, var(--c)); border-radius: var(--raio);
   padding: clamp(1.25rem, 3vw, 2rem); display: grid; gap: 1.25rem; position: relative; overflow: hidden;
-  scroll-margin-top: 4.5rem;
+  scroll-margin-top: 4.5rem; container-type: inline-size;
 }
 .band__title { display: grid; gap: .25rem; }
 .band__num { }
-.band__name { font-weight: 900; font-size: clamp(2.5rem, 12vw, 4.75rem); line-height: .92; letter-spacing: -.045em; text-transform: lowercase; overflow-wrap: anywhere; }
+.band__name { font-weight: 900; font-size: clamp(2rem, 15cqw, 4.75rem); line-height: .92; letter-spacing: -.045em; text-transform: lowercase; overflow-wrap: anywhere; }
 .band__panel { display: grid; gap: .9rem; max-width: 34rem; }
 .band__fn { font-weight: 800; font-size: clamp(1.2rem, 1rem + 1vw, 1.6rem); line-height: 1.15; letter-spacing: -.02em; text-wrap: balance; }
 .band__more { line-height: 1.45; }
+.band__produto { display: grid; gap: .6rem; padding-top: .9rem; border-top: var(--traco) solid currentColor; }
+.band__produto-nome { font-weight: 900; font-size: 1.35rem; letter-spacing: -.03em; line-height: 1; }
+.cta__txt { display: inline; }
+.band__arte { display: none; }
 .band__more strong { font-weight: 800; }
 .band__meta { }
 .band__ctas { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .4rem; }
@@ -117,7 +136,7 @@ img { max-width: 100%; display: block; }
   --head: clamp(3.25rem, 6vw, 6.5rem); --pw: clamp(17rem, 27vw, 26rem);
 }
 .is-accordion .band {
-  flex: 1 1 0; min-width: 0; display: block; padding: 0; min-height: 0;
+  flex: 1 1 0; min-width: 0; display: block; padding: 0; min-height: 0; container-type: size;
   transition: flex-grow .6s var(--ease); cursor: pointer;
 }
 .is-accordion .band.is-open { flex-grow: 6; cursor: default; }
@@ -130,7 +149,8 @@ img { max-width: 100%; display: block; }
 .band__toggle:focus-visible { outline: 3px solid var(--fg); outline-offset: -6px; border-radius: var(--raio); }
 .is-accordion .band__name {
   writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap;
-  font-size: clamp(1.6rem, 3.3vw, 3.4rem); line-height: 1; margin-top: auto;
+  /* o título vertical nunca passa da altura da faixa: ~12.6em é o comprimento do título mais longo ("kit core e criando em paz") */
+  font-size: min(clamp(1.6rem, 3.3vw, 3.4rem), calc((100cqh - 7rem) / 12.6)); line-height: 1; margin-top: auto; overflow-wrap: normal;
 }
 
 .is-accordion .band__panel {
@@ -138,9 +158,26 @@ img { max-width: 100%; display: block; }
   padding: 1.75rem 0; align-content: end;
   visibility: hidden; opacity: 0; transition: opacity .15s, visibility 0s .15s;
 }
-.is-accordion .band.is-open .band__panel { visibility: visible; opacity: 1; transition: opacity .35s .3s, visibility 0s .3s; }
+/* ao abrir, o painel fica focável na hora (visibility sem atraso); só o fade espera a faixa crescer */
+.is-accordion .band.is-open .band__panel { visibility: visible; opacity: 1; transition: opacity .35s .3s, visibility 0s; }
 .is-accordion .band__fn { font-size: clamp(1.3rem, 1.5vw, 1.75rem); }
 
+/* composição tipográfica que ocupa a metade de cima da faixa aberta: numeral grande em contorno + coração do tom.
+   Se a faixa tiver foto (.band__photo), a foto entra e a composição sai. */
+.is-accordion .band__arte {
+  display: block; position: absolute; z-index: 0; top: 1rem; bottom: 1rem; right: 1rem; left: calc(var(--head) + 1rem);
+  pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .35s .3s, visibility 0s .3s; overflow: hidden;
+}
+.is-accordion .band.is-open .band__arte { opacity: 1; visibility: visible; }
+.is-accordion .band__panel { z-index: 1; }
+.band__arte-num {
+  position: absolute; top: 0; left: -.04em; font-weight: 900; line-height: .8; letter-spacing: -.06em;
+  font-size: clamp(7rem, min(14vw, 24cqh), 15rem); color: transparent; -webkit-text-stroke: var(--traco) var(--fg);
+}
+.band__arte-heart { position: absolute; top: 0; right: 0; width: clamp(8rem, min(17vw, 34cqh), 17rem); height: auto; }
+.is-accordion .band:has(.band__photo) .band__arte { display: none; }
+/* faixa com dois produtos (painel alto) em altura curta: o painel já preenche a faixa, a composição sai */
+@container (max-height: 640px) { .band:has(.band__produto) .band__arte { display: none; } }
 .is-accordion .band__photo {
   position: absolute; top: 1rem; bottom: 1rem; right: 1rem; left: calc(var(--head) + var(--pw) + 2rem);
   aspect-ratio: auto; opacity: 0; visibility: hidden; transition: opacity .35s .3s, visibility 0s .3s;
@@ -161,7 +198,6 @@ img { max-width: 100%; display: block; }
   border-bottom: .06em solid currentColor;
 }
 a.foot__mail:hover { background: var(--cor-sobre-destaque); color: var(--cor-destaque); border-bottom-color: var(--cor-sobre-destaque); }
-.foot__mail.is-pendente { font-family: var(--mono); font-weight: 600; letter-spacing: -.02em; font-size: clamp(1rem, 3.1vw, 2.75rem); border-bottom-style: dashed; }
 .foot__grid { margin-top: clamp(3rem, 8vw, 6rem); padding-top: 1.5rem; border-top: 2px solid var(--cor-sobre-destaque); display: grid; gap: 2rem; grid-template-columns: 1fr; }
 .foot__list { display: grid; gap: .25rem; align-content: start; }
 .foot a { text-underline-offset: .25em; }
@@ -307,3 +343,8 @@ button.cta { font-family: inherit; font-size: inherit; cursor: pointer; }
   .js .reveal { opacity: 1; transform: none; }
   .top.is-hidden { transform: none; }
 }
+
+/* ---------- grafia fixa ----------
+   Títulos de exibição vão em minúsculas, exceto nomes cuja caixa é parte do nome: "LARÔ.IA", "Edit AI", "Editzinho".
+   Marcar com data-grafia="fixa" no HTML (ou em D.grafiaFixa, na versão alternativa). */
+html [data-grafia="fixa"] { text-transform: none; }

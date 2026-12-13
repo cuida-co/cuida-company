@@ -10,6 +10,11 @@
 
 window.CUIDA_V2 = {
 
+  /* ---------- grafia ----------
+     Nomes de exibição que mantêm a caixa como estão aqui (o CSS põe títulos em minúsculas; estes ficam de fora via data-grafia="fixa").
+     Regra da casa: "Edit AI" e "Editzinho" exatamente assim, "LARÔ.IA" em maiúsculas com acento. */
+  grafiaFixa: ["LARÔ.IA", "Edit AI", "Editzinho", "Edit AI e Editzinho", "Edit AI, Editzinho e Ether"],
+
   /* ---------- 3. novidades ----------
      "expira" (AAAA-MM-DD): depois desse dia a novidade sai da faixa sozinha. Se todas vencerem, a faixa some.
      Ether: 07/01/2027 é a data do briefing (fim do beta grátis). Edit AI: a data de expiração é SUGESTÃO minha, a Mozi decide.
@@ -18,13 +23,13 @@ window.CUIDA_V2 = {
     {
       id: "editai", titulo: "Edit AI e Editzinho chegam em 14/12/2026",
       texto: "Edição de vídeo pelo Claude: Edit AI completo, R$ 497; Editzinho básico, sem motion sob medida, R$ 197.",
-      cta: { texto: "Pega o seu", destino: "#contato", nome: "edit ai e editzinho", pendente: "link: página de venda do Edit AI" },  // {{link: página de venda do Edit AI}}
+      cta: { texto: "Pega o seu", destino: "#contato", nome: "Edit AI e Editzinho" },
       expira: "2027-01-13"
     },
     {
       id: "ether", titulo: "Ether em beta grátis até 07/01/2027",
-      texto: "App pessoal de constância: tarefas, hábitos, metas e ideias num lugar só. Dia em branco não vira cobrança.",
-      cta: { texto: "Entra", destino: "https://akasa-v1-app.vercel.app/", nome: "ether" },
+      texto: "App de tarefa, rotina e metas num só lugar. Constância sem sermão. Dia em branco fica em branco, e voltar custa uma linha.",
+      cta: { texto: "Entra", destino: "https://akasa-v1-app.vercel.app/", nome: "Ether" },
       expira: "2027-01-07"
     }
   ],
@@ -33,43 +38,43 @@ window.CUIDA_V2 = {
   perfis: [
     {
       id: "espiritualidade", rotulo: "sou astróloga ou trabalho com espiritualidade",
-      dor: "A hora é paga pela interpretação, mas boa parte dela vai na preparação: montar o mapa, cruzar posições, escrever o material.",
-      iniciativa: "órbitas",
-      solucao: "A Órbitas é um SaaS de interpretação de mapa astral para astrólogas. A interpretação é assistida por modelo e o texto final é seu: você edita e assina, e nada é publicado sozinho.",
-      status: "no ar",
-      ctas: [{ texto: "Entra", destino: "https://orbitas.app.br", nome: "órbitas" }]
+      dor: "Depois de cada consulta, organizar o que foi dito e montar o material para entregar toma um tempo que não é de atendimento.",
+      iniciativa: "Órbitas",
+      solucao: "A Órbitas é um sistema para astrólogas. Você sobe a gravação da consulta e recebe a sua interpretação organizada em cards editáveis, para revisar e entregar em PDF com a sua marca. A plataforma não interpreta o mapa por você.",
+      status: "teste de 7 dias, até 10 leituras grátis, sem cartão",
+      ctas: [{ texto: "Vê se é sua cara", destino: "https://orbitas.app.br", nome: "Órbitas" }]
     },
     {
       id: "criadores", rotulo: "crio conteúdo sem equipe",
       dor: "Gravar é rápido. Editar, legendar e lembrar onde parou é o que come a semana.",
-      iniciativa: "edit ai e ether",
-      solucao: "Edição de vídeo pelo Claude, do corte à legenda, e o Ether, um app pessoal de constância: tarefas, hábitos, metas e ideias num lugar só.",
-      status: "Edit AI em lançamento em 14/12/2026. Ether em beta grátis até 07/01/2027.",
+      iniciativa: "Edit AI, Editzinho e Ether",
+      solucao: "Edição de vídeo pelo Claude, completa (Edit AI) ou básica (Editzinho), e o Ether, um app de tarefa, rotina e metas num só lugar.",
+      status: "Edit AI e Editzinho: lançamento em 14/12/2026. Ether: beta grátis até 07/01/2027.",
       ctas: [
-        { texto: "Pega o seu", destino: "#contato", nome: "edit ai", pendente: "link: página de venda do Edit AI" },  // {{link: página de venda do Edit AI}}
-        { texto: "Entra", destino: "https://akasa-v1-app.vercel.app/", nome: "ether" }
+        { texto: "Pega o seu", destino: "#contato", nome: "Edit AI e Editzinho" },
+        { texto: "Entra", destino: "https://akasa-v1-app.vercel.app/", nome: "Ether" }
       ]
     },
     {
-      id: "clientes", rotulo: "preciso encontrar clientes",
-      dor: "Garimpo manual consome o tempo da conversa.",
-      iniciativa: "larô.ia",
-      solucao: "A LARÔ.IA coleta, organiza e prioriza quem abordar.",
+      id: "projetos", rotulo: "tenho escritório de arquitetura, engenharia ou interiores",
+      dor: "Escritório de projeto também vive de tarefa repetida, e cada hora nela é uma hora fora do projeto.",
+      iniciativa: "LARÔ.IA",
+      solucao: "A LARÔ.IA são agentes de IA para escritório de arquitetura, engenharia e interiores, com diagnóstico gratuito como porta de entrada.",
       status: "no ar, em parceria com a Affectio",
-      ctas: [{ texto: "Vê se é sua cara", destino: "https://laro.ia.br/", nome: "larô.ia" }]
+      ctas: [{ texto: "Vê se é sua cara", destino: "https://laro.ia.br", nome: "LARÔ.IA" }]
     },
     {
       id: "cultura", rotulo: "trabalho com cultura e editais",
       dor: "Edital certo existe. Encontrar e montar a candidatura na mão é que derruba.",
-      iniciativa: "embalo",
+      iniciativa: "Embalo",
       solucao: "Editais, prêmios e residências cruzados com o seu perfil, com trilhas curtas para o que falta.",
-      status: "em construção, em processo no BNDES Garagem 2026. Sem data de lançamento.",
-      ctas: [{ texto: "Vê se é sua cara", destino: "#contato", nome: "embalo", pendente: "link: página, lista de espera ou contato do Embalo" }]  // {{link: página, lista de espera ou contato do Embalo}}
+      status: "em processo no BNDES Garagem 2026",
+      ctas: [{ texto: "Vê se é sua cara", destino: "#contato", nome: "Embalo" }]
     },
     {
       id: "operacao", rotulo: "quero um sistema para a minha operação",
       dor: "Você já vende e perdeu o controle do processo manual.",
-      iniciativa: "implantação cuida",
+      iniciativa: "Implantação Cuida",
       solucao: "A gente implanta um fluxo por vez, com você operando no fim.",
       status: "uma vaga por vez, por aplicação",
       ctas: [{ texto: "Vê se é sua cara", destino: "#aplicacao", nome: "implantação cuida" }]
@@ -79,23 +84,23 @@ window.CUIDA_V2 = {
   /* ---------- 5. iniciativas ----------
      tom: "vermelho" ou "branco" (definido em css/tokens.css). ctas[0] é o link do bloco inteiro. */
   iniciativas: [
-    { id: "ether", num: "01", nome: "ether", tom: "vermelho", funcao: "App pessoal para praticar constância e acompanhar as próprias escolhas.",
-      status: "beta grátis até 07/01/2027", ctas: [{ texto: "Entra", destino: "https://akasa-v1-app.vercel.app/", nome: "ether" }] },
-    { id: "orbitas", num: "02", nome: "órbitas", tom: "branco", funcao: "SaaS de interpretação de mapa astral para astrólogas, com a astróloga no controle do texto final.",
-      status: "no ar", ctas: [{ texto: "Entra", destino: "https://orbitas.app.br", nome: "órbitas" }] },
-    { id: "laroia", num: "03", nome: "larô.ia", tom: "vermelho", funcao: "Agentes de IA para encontrar quem abordar, em parceria com a Affectio.",
-      status: "no ar", ctas: [{ texto: "Vê se é sua cara", destino: "https://laro.ia.br/", nome: "larô.ia" }] },
-    { id: "embalo", num: "04", nome: "embalo", tom: "branco", funcao: "Editais cruzados com o perfil de quem cria.",
-      status: "em construção, BNDES Garagem 2026",
-      ctas: [{ texto: "Vê se é sua cara", destino: "#contato", nome: "embalo", pendente: "link: destino do Embalo" }] },  // {{link: destino do Embalo}}
-    { id: "editai", num: "05", nome: "edit ai e editzinho", tom: "vermelho", funcao: "Edição de vídeo pelo Claude, completa ou básica.",
+    { id: "ether", num: "01", nome: "ether", tom: "vermelho", funcao: "App de tarefa, rotina e metas num só lugar. Constância sem sermão.",
+      status: "beta grátis até 07/01/2027", ctas: [{ texto: "Entra", destino: "https://akasa-v1-app.vercel.app/", nome: "Ether" }] },
+    { id: "orbitas", num: "02", nome: "órbitas", tom: "branco", funcao: "Sistema para astrólogas. A plataforma não interpreta o mapa por ela.",
+      status: "teste de 7 dias, até 10 leituras grátis, sem cartão", ctas: [{ texto: "Vê se é sua cara", destino: "https://orbitas.app.br", nome: "Órbitas" }] },
+    { id: "laroia", num: "03", nome: "LARÔ.IA", tom: "vermelho", funcao: "Agentes de IA para escritório de arquitetura, engenharia e interiores, em parceria com a Affectio.",
+      status: "diagnóstico gratuito como porta de entrada", ctas: [{ texto: "Vê se é sua cara", destino: "https://laro.ia.br", nome: "LARÔ.IA" }] },
+    { id: "embalo", num: "04", nome: "embalo", tom: "branco", funcao: "Editais, prêmios e residências cruzados com o perfil do criativo.",
+      status: "em processo no BNDES Garagem 2026",
+      ctas: [{ texto: "Vê se é sua cara", destino: "#contato", nome: "Embalo" }] },
+    { id: "editai", num: "05", nome: "Edit AI e Editzinho", tom: "vermelho", funcao: "Edição de vídeo pelo Claude, completa ou básica.",
       status: "lançamento em 14/12/2026, R$ 497 e R$ 197",
-      ctas: [{ texto: "Pega o seu", destino: "#contato", nome: "edit ai e editzinho", pendente: "link: página de venda do Edit AI" }] },  // {{link: página de venda do Edit AI}}
+      ctas: [{ texto: "Pega o seu", destino: "#contato", nome: "Edit AI e Editzinho" }] },
     { id: "kitcore", num: "06", nome: "kit core e criando em paz", tom: "branco", funcao: "Produtos da Mozi. O Kit Core traz os sistemas que a casa usa no dia a dia, em comandos que rodam dentro do Claude Code.",
       status: "Kit Core, R$ 37,90",
       ctas: [
-        { texto: "Pega o seu", destino: "https://www.moziverso.com.br/kits/core", nome: "kit core" },
-        { texto: "Pega o seu", destino: "#contato", nome: "criando em paz", pendente: "link: página do Criando em Paz" }   // {{link: página do Criando em Paz}}
+        { texto: "Pega o seu", destino: "https://moziverso.com.br/kits/core", nome: "Kit Core", nomeVisivel: true },
+        { texto: "Pega o seu", destino: "#contato", nome: "Criando em Paz", nomeVisivel: true }
       ] }
   ],
   /* Produto pausado ou esgotado não aparece em nenhum lugar do site. */
@@ -121,9 +126,9 @@ window.CUIDA_V2 = {
     conversaRotulo: "conversa de exemplo",
     conversa: [
       { de: "pessoa", texto: "Vocês têm sistema para astróloga?" },
-      { de: "cuida", texto: "Temos. A Órbitas prepara o material da interpretação, com apoio de modelo, e você edita e assina." },
+      { de: "cuida", texto: "Temos. A Órbitas organiza a sua interpretação em cards editáveis a partir da gravação da consulta, para você revisar e entregar em PDF com a sua marca." },
       { de: "pessoa", texto: "E ela publica sozinha?" },
-      { de: "cuida", texto: "Não. Nada sai sem você. O sistema entrega o material e a decisão final é sua." },
+      { de: "cuida", texto: "Não. Nada sai sem você, e a plataforma não interpreta o mapa por você." },
       { de: "pessoa", texto: "Quero testar." },
       { de: "cuida", texto: "Posso te mandar o caminho do teste. Prefere começar hoje ou amanhã?" }
     ],
@@ -134,30 +139,30 @@ window.CUIDA_V2 = {
      selo = fato sobre o estado. Preços de produto só onde já confirmado no briefing. Itens 9 a 11 usam os preços da oferta
      (js/dados.js): {{confirmar: preços e condições antes de publicar}}. */
   catalogo: [
-    { nome: "ether", funcao: "App pessoal de constância: tarefas, hábitos, metas e ideias.", selo: "beta até 07/01/2027",
-      marcadores: ["tarefas, hábitos, metas e ideias num lugar só", "progresso nunca inventado, sem ranking", "dia em branco não vira cobrança"],
-      cta: { texto: "Entra", destino: "https://akasa-v1-app.vercel.app/", nome: "ether" } },
-    { nome: "órbitas", funcao: "SaaS de interpretação de mapa astral para astrólogas.", selo: "no ar",
-      marcadores: ["poupa a preparação repetível do material", "interpretação assistida por modelo", "você edita e assina, nada sai sozinho"],
-      cta: { texto: "Entra", destino: "https://orbitas.app.br", nome: "órbitas" } },
-    { nome: "larô.ia", funcao: "Prospecção organizada por agentes de IA.", selo: "no ar",
-      marcadores: ["coleta e organiza", "prioriza quem abordar", "em parceria com a Affectio"],
-      cta: { texto: "Vê se é sua cara", destino: "https://laro.ia.br/", nome: "larô.ia" } },
-    { nome: "embalo", funcao: "Editais cruzados com o seu perfil.", selo: "em construção",
+    { nome: "Ether", funcao: "App de tarefa, rotina e metas num só lugar.", selo: "beta até 07/01/2027",
+      marcadores: ["constância sem sermão", "dia em branco fica em branco", "voltar custa uma linha"],
+      cta: { texto: "Entra", destino: "https://akasa-v1-app.vercel.app/", nome: "Ether" } },
+    { nome: "Órbitas", funcao: "Sistema para astrólogas.", selo: "teste de 7 dias",
+      marcadores: ["você sobe a gravação da consulta", "interpretação em cards editáveis, em PDF com a sua marca", "a plataforma não interpreta o mapa por você"],
+      cta: { texto: "Vê se é sua cara", destino: "https://orbitas.app.br", nome: "Órbitas" } },
+    { nome: "LARÔ.IA", funcao: "Agentes de IA para escritório de arquitetura, engenharia e interiores.", selo: "no ar",
+      marcadores: ["arquitetura, engenharia e interiores", "diagnóstico gratuito como porta de entrada", "em parceria com a Affectio"],
+      cta: { texto: "Vê se é sua cara", destino: "https://laro.ia.br", nome: "LARÔ.IA" } },
+    { nome: "Embalo", funcao: "Editais cruzados com o seu perfil.", selo: "BNDES Garagem 2026",
       marcadores: ["editais, prêmios e residências", "cruzados com o perfil de quem cria", "trilhas curtas para o que falta"],
-      cta: { texto: "Vê se é sua cara", destino: "#contato", nome: "embalo", pendente: "link: página, lista de espera ou contato do Embalo" } },
-    { nome: "edit ai", funcao: "Edição completa de vídeo pelo Claude, R$ 497.", selo: "lançamento 14/12/2026",
+      cta: { texto: "Vê se é sua cara", destino: "#contato", nome: "Embalo" } },
+    { nome: "Edit AI", funcao: "Edição completa de vídeo pelo Claude, R$ 497.", selo: "lançamento 14/12/2026",
       marcadores: ["edição completa", "feita pelo Claude", "R$ 497"],
-      cta: { texto: "Pega o seu", destino: "#contato", nome: "edit ai", pendente: "link: página de venda do Edit AI" } },
-    { nome: "editzinho", funcao: "Edição básica, sem motion sob medida, R$ 197.", selo: "lançamento 14/12/2026",
+      cta: { texto: "Pega o seu", destino: "#contato", nome: "Edit AI" } },
+    { nome: "Editzinho", funcao: "Edição básica, sem motion sob medida, R$ 197.", selo: "lançamento 14/12/2026",
       marcadores: ["edição básica", "sem motion sob medida", "R$ 197"],
-      cta: { texto: "Pega o seu", destino: "#contato", nome: "editzinho", pendente: "link: página de venda do Edit AI" } },
-    { nome: "kit core", funcao: "Os sistemas da casa em comandos que rodam dentro do Claude Code, R$ 37,90.", selo: "no ar",
+      cta: { texto: "Pega o seu", destino: "#contato", nome: "Editzinho" } },
+    { nome: "Kit Core", funcao: "Os sistemas da casa em comandos que rodam dentro do Claude Code, R$ 37,90.", selo: "no ar",
       marcadores: ["comandos para imagem, campanha, marca e redes sociais", "pagamento único, garantia de 7 dias", "roda no computador, com conta paga do Claude"],
-      cta: { texto: "Pega o seu", destino: "https://www.moziverso.com.br/kits/core", nome: "kit core" } },
-    { nome: "criando em paz", funcao: "Produto da Mozi.", selo: "status a confirmar",   // {{confirmar: status e destino do Criando em Paz}}
-      marcadores: ["produto da Mozi", "assinado pela Mozi", "status e destino a confirmar"],
-      cta: { texto: "Pega o seu", destino: "#contato", nome: "criando em paz", pendente: "link: página do Criando em Paz" } },
+      cta: { texto: "Pega o seu", destino: "https://moziverso.com.br/kits/core", nome: "Kit Core" } },
+    { nome: "Criando em Paz", funcao: "Produto assinado pela Mozi.", selo: "produto da Mozi",
+      marcadores: ["produto da Mozi", "assinado pela Mozi"],
+      cta: { texto: "Pega o seu", destino: "#contato", nome: "Criando em Paz" } },
     { nome: "diagnóstico cuida", funcao: "Mapa da operação e escolha do fluxo, {diagnostico} abatível.", selo: "por aplicação",
       marcadores: ["mapa da operação", "escolha de um fluxo principal", "abatido da implantação se fechar em até 30 dias"],
       cta: { texto: "Vê se é sua cara", destino: "#aplicacao", nome: "diagnóstico" } },
@@ -196,7 +201,7 @@ window.CUIDA_V2 = {
   limites: [
     { titulo: "Aprovação humana", texto: "ponto sensível não sai sem uma pessoa olhar." },
     { titulo: "Seus dados, suas contas", texto: "sistema montado nas suas contas e ferramentas sempre que possível, sem refém de plataforma." },
-    { titulo: "Status real", texto: "no ar, beta, em construção ou por aplicação, dito na página." },
+    { titulo: "Status real", texto: "no ar, beta, lançamento ou por aplicação, dito na página." },
     { titulo: "Sem promessa milagrosa", texto: "automação devolve tempo de tarefa repetida. Não vende por você sozinha." }
   ],
   // {{confirmar: qualquer selo ou conformidade antes de publicar}}: nenhuma conformidade, certificação ou auditoria é afirmada nesta versão.
@@ -251,9 +256,11 @@ window.CUIDA_V2 = {
   conteudos: [],
   lista: {
     privacidade: "um e-mail quando abrir vaga ou lançar produto. sem spam.",
-    /* {{confirmar: destino da lista de e-mails}}  Sem destino não coleta nada e diz isso na tela.
-       { tipo: "mailto", valor: "ENDERECO" } ou { tipo: "post", valor: "https://..." } (JSON: { email }) */
-    destino: { tipo: "", valor: "" }
+    /* Destino da fase 1: e-mail provisório da casa. "mailto" abre o e-mail do visitante com o endereço dele no corpo; o envio só acontece quando ele aperta enviar lá.
+       Alternativa: { tipo: "post", valor: "https://..." } (JSON: { email }). */
+    destino: { tipo: "mailto", valor: "cuidacompany@gmail.com" },
+    textoMailto: "abrimos o seu e-mail com o pedido pronto, endereçado a cuidacompany@gmail.com. falta só enviar por lá. se nada abriu, escreva para esse endereço.",
+    textoSemDestino: "não deu para abrir o envio por aqui. escreva para cuidacompany@gmail.com."
   }
 };
 

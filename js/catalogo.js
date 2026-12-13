@@ -7,6 +7,12 @@
   var el = U.el, fill = U.fill, cta = U.cta, money = U.money;
   function $(id) { return document.getElementById(id); }
   function limpa(n) { n.textContent = ""; return n; }
+  /* atributos de um nome de exibição: nomes de D.grafiaFixa mantêm a caixa (CSS: [data-grafia="fixa"]) */
+  function nomeAttrs(classe, texto) {
+    var a = { class: classe, text: texto };
+    if ((D.grafiaFixa || []).indexOf(texto) > -1) a["data-grafia"] = "fixa";
+    return a;
+  }
 
   /* ---------- 1. cabeçalho: menu recolhido no celular ---------- */
   var tog = $("menu-toggle"), nav = $("menu-nav");
@@ -54,7 +60,7 @@
       painel.appendChild(el("div", { class: "perfil__dor" }, [el("p", { class: "mono", text: "a dor" }), el("p", { class: "perfil__frase", text: p.dor })]));
       painel.appendChild(el("div", { class: "perfil__sol" }, [
         el("p", { class: "mono", text: "a solução indicada" }),
-        el("h3", { class: "perfil__nome", text: p.iniciativa }),
+        el("h3", nomeAttrs("perfil__nome", p.iniciativa)),
         el("p", { text: p.solucao }),
         el("p", { class: "mono", text: "status: " + p.status }),
         el("p", { class: "perfil__ctas" }, p.ctas.map(function (c) { return cta(c, "cta--cheio"); }))
@@ -71,7 +77,7 @@
       var ctas = el("p", { class: "ini2__ctas" }, n.ctas.map(function (c, i) { return cta(c, i === 0 ? "ini2__principal" : "ini2__extra"); }));
       ini.appendChild(el("article", { class: "ini2 reveal", id: n.id, "data-tom": n.tom }, [
         el("p", { class: "mono", "aria-hidden": "true", text: n.num }),
-        el("h3", { class: "ini2__nome", text: n.nome }),
+        el("h3", nomeAttrs("ini2__nome", n.nome)),
         el("p", { class: "ini2__funcao", text: n.funcao }),
         el("p", { class: "ini2__status mono" }, [el("span", { class: "sr", text: "status: " }), n.status]),
         ctas
@@ -116,7 +122,7 @@
       ]);
       var btn = el("button", { type: "button", class: "cat__btn", "aria-expanded": "false", "aria-controls": id }, [
         el("span", { class: "mono cat__num", "aria-hidden": "true", text: num }),
-        el("span", { class: "cat__nome", text: c.nome }),
+        el("span", nomeAttrs("cat__nome", c.nome)),
         el("span", { class: "cat__funcao", text: fill(c.funcao) }),
         el("span", { class: "cat__selo mono" }, [el("span", { class: "sr", text: "status: " }), c.selo])
       ]);
@@ -249,14 +255,14 @@
       var d = D.lista.destino || {};
       if (d.tipo === "mailto" && d.valor) {
         window.location.href = "mailto:" + d.valor + "?subject=" + encodeURIComponent("Lista de vaga de implantação") + "&body=" + encodeURIComponent(v);
-        msg("pronto. quando abrir vaga ou lançar produto, a gente avisa.");
+        msg(D.lista.textoMailto || "abrimos o seu e-mail para você confirmar o envio.");
       } else if (d.tipo === "post" && d.valor) {
         fetch(d.valor, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: v }) })
           .then(function (r) { if (!r.ok) throw new Error(); msg("pronto. quando abrir vaga ou lançar produto, a gente avisa."); })
           .catch(function () { msg("não deu para enviar agora. tente de novo daqui a pouco.", "is-erro"); });
       } else {
-        // sem destino confirmado: não coleta e-mail e não finge sucesso
-        msg("{{confirmar: destino da lista de e-mails}} a lista ainda não está ligada a nenhum destino. nada foi enviado.", "is-aviso");
+        // sem destino configurado: não coleta e-mail e não finge sucesso
+        msg(D.lista.textoSemDestino || "não deu para abrir o envio por aqui. use o e-mail do rodapé.", "is-aviso");
       }
     });
   }

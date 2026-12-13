@@ -1,36 +1,37 @@
 # Lacunas da fase 1
 
-Marcadores `{{confirmar}}` e `{{link}}` do briefing que ainda estão abertos. Todos estão visíveis no `index.html` (`grep -n "{{" index.html`).
+Marcadores `{{confirmar}}` e `{{link}}` do briefing que ainda estão abertos. **Nenhum aparece na página** (regra da correção de 12/12/2026): ficam só aqui e em comentários do código (`grep -n "{{" index.html js/*.js`).
 
-## Aparecem na página (precisam sair antes de divulgar)
-- [ ] **E-mail institucional** — rodapé mostra `{{confirmar: e-mail}}`. Sem ele não há conversão.
-- [ ] **CNPJ** — rodapé mostra `{{CNPJ}}`.
+## Fase 1: decisões da correção de 12/12/2026
+- E-mail do rodapé: `cuidacompany@gmail.com`, provisório da fase 1, destino de todo botão de contato. **Trocar pelo institucional quando existir.**
+- CNPJ: fora do site nesta fase (o Moziverso exibe um, mas não usei sem confirmação).
+- Órbitas: texto da correção ("a plataforma não interpreta o mapa por ela", teste de 7 dias, até 10 leituras grátis, sem cartão) e botão "vê se é sua cara" para https://orbitas.app.br. **Conflito a decidir:** a página do Moziverso diz "interpretação assistida por modelo, com a astróloga no controle". Qual descrição vale?
+- Ether: botão para https://akasa-v1-app.vercel.app/ (o Moziverso aponta para ether-v1.vercel.app). Data do beta mantida em 07/01/2027.
+- Kit Core: https://moziverso.com.br/kits/core.
 
 ## Links de próximo passo (hoje apontam para o contato do rodapé, `#contato`)
-- [x] **Órbitas** — confirmado: https://orbitas.app.br
-- [ ] **Embalo** — {{link: página, lista de espera ou contato do Embalo}}
-- [ ] **Edit AI e Editzinho** — {{link: página de venda do Edit AI}} (e {{confirmar: destino provisório do Edit AI}} se a página não existir no dia 14/12). A página de venda precisa dizer o que cada tier não faz.
-- [ ] **Criando em Paz** — {{link: página do Criando em Paz}} (o Kit Core já aponta para moziverso.com.br/kits/core)
+- [ ] **Embalo** — página, lista de espera ou contato próprio.
+- [ ] **Edit AI e Editzinho** — página de venda (a página precisa dizer o que cada tier não faz). Sem ela, o botão leva ao e-mail.
+- [ ] **Criando em Paz** — página do produto (formato ainda não definido; nada foi prometido).
 
 ## Seção nova: setores, Implantação Cuida e aplicação (adendo)
 - [ ] **{{confirmar: preços e condições da Implantação Cuida antes de publicar}}** — R$ 1.500 (diagnóstico), R$ 8.500 (implantação), R$ 890/mês (sustentação), faixa até R$ 12.000, 4 semanas, pagamento em duas partes, 30 dias de correção, vaga por vez. Tudo é proposta do adendo, nada aprovado. Está em `js/dados.js`.
-- [ ] **{{confirmar: destino do formulário de aplicação}}** — e-mail, planilha ou CRM, e quem responde e em quanto tempo. Sem destino o formulário não envia nada e diz isso na tela.
+- [ ] **{{confirmar: destino do formulário de aplicação}}** — hoje abre o e-mail do visitante para cuidacompany@gmail.com (`mailto`); decidir se vira planilha ou CRM e quem responde em quanto tempo.
 - [ ] **{{confirmar: autorizações de case}}** — nenhum case, número ou nome de cliente foi publicado; só entram com autorização por escrito.
-- [ ] **LARÔ.IA, descrição em conflito.** O adendo descreve como prospecção ("agentes de IA para encontrar quem abordar"); a faixa de iniciativas segue o briefing original ("agentes de IA para escritório de arquitetura, engenharia e interiores"). Usei o adendo no cartão de setor e deixei a faixa como estava. Qual vale?
+- [x] **LARÔ.IA:** a correção de 12/12/2026 fixou "agentes de IA para escritório de arquitetura, engenharia e interiores"; faixa, cartão de setor e versão alternativa usam essa descrição.
 - [ ] **Captura de tela real de cada produto** para os cartões de setor (sem dado de cliente nem de consulente). Sem imagem, o cartão é um bloco de cor.
-- [ ] **Links:** "Pega o seu" do Edit AI (página de venda) e "Entra" do Embalo ainda apontam para `#contato`.
 - [ ] Revisar a frase de fecho "site sozinho, sem sistema, a gente não vende." (veio do adendo; pode virar a nota manuscrita da seção).
 
 ## Versão alternativa (/alternativo/)
 - [ ] **Qual versão segue?** A enxuta (raiz) ou a de catálogo completo. A alternativa está com `noindex` e sem link a partir da raiz.
 - [ ] **{{confirmar: preços e condições antes de publicar}}** também no catálogo (itens 9 a 11) e na pergunta "quanto custa". Mesma fonte: `js/dados.js`.
-- [ ] **{{confirmar: status e destino do Criando em Paz}}** — item 8 do catálogo mostra "status a confirmar".
+- [ ] **{{confirmar: status e destino do Criando em Paz}}** — item 8 do catálogo diz só "produto assinado pela Mozi", sem formato nem preço.
 - [ ] **{{confirmar: depoimentos autorizados}}** — seção de prova social não existe na página pública.
 - [ ] **{{confirmar: parceiros e autorizações}}** — só a Affectio, na LARÔ.IA.
 - [ ] **{{confirmar: modelo de parceria antes de publicar}}** — o bloco de indicação não promete comissão nem percentual.
 - [ ] **{{confirmar: conteúdos para exibir}}** — até três conteúdos reais do @big.mozi ou do Moziverso (título, data, link). Sem isso a grade não aparece.
-- [ ] **{{confirmar: destino da lista de e-mails}}** — sem destino, a lista não coleta e-mail.
-- [ ] **{{confirmar: e-mail institucional}}** — mostrado gigante no fim da aplicação. cuidacompany@gmail.com só entra se for confirmado.
+- [ ] **{{confirmar: destino da lista de e-mails}}** — hoje abre o e-mail do visitante para cuidacompany@gmail.com (`mailto`).
+- [ ] **{{confirmar: e-mail institucional}}** — o gigante no fim da aplicação usa o provisório cuidacompany@gmail.com.
 - [ ] **{{confirmar: qualquer selo ou conformidade}}** — nenhuma conformidade, certificação ou auditoria é afirmada.
 - [ ] **{{confirmar: tela real autorizada de Ether ou Órbitas}}** — hoje o painel é de exemplo, desenhado em código, rotulado como exemplo. Os números do painel de exemplo (12 de 18, 2, 5) são fictícios.
 - [ ] **Data de expiração da novidade do Edit AI** (13/01/2027) é sugestão minha; a do Ether (07/01/2027) é a data do briefing.
@@ -57,7 +58,9 @@ Marcadores `{{confirmar}}` e `{{link}}` do briefing que ainda estão abertos. To
 ## Decisões minhas, para revisar
 - Menu da fase 1 só tem iniciativas e contato; método e sobre entram na fase 2.
 - "uma iniciativa Cuida" não aparece neste site, conforme a seção 4.6. A mesma seção 4.2 pede assinatura de endosso discreta na LARÔ.IA; entendi que vale para o site dela, não para a faixa aqui.
-- CTAs: Ether "Entra"; LARÔ.IA, Órbitas e Embalo "Vê se é sua cara"; Edit AI e Kit Core/Criando em Paz "Pega o seu". O briefing só fixou os de Ether, LARÔ.IA, Edit AI e Kit Core; os de Órbitas e Embalo escolhi dentro da lista aprovada.
+- CTAs: Ether "Entra"; LARÔ.IA, Órbitas e Embalo "Vê se é sua cara"; Edit AI e Editzinho "Pega o seu"; Kit Core e Criando em Paz "Pega o seu" com o nome do produto visível no botão (dois botões no mesmo painel).
+- Rodapé: "Cuida Company · Salvador/BA · desde 2016" (a correção pede "Cuida Company" no texto institucional e a linha trazia só "Cuida").
+- Nota manuscrita "passa o mouse, eu tô olhando": só aparece onde há mouse e largura (≥1000px); no celular some, porque o texto fala de mouse. No toque o coração reage ao toque e ao entrar na tela, uma vez.
 - Links do rodapé para as iniciativas apontam para as faixas da própria página.
 - Linha "Operou como Nebu, hoje assina Cuida. Mesmo CNPJ, mesma casa." no rodapé, como linha de continuidade (forma aprovada na seção 4.4).
 - Instagram: links montados a partir dos handles @cuidacompany e @big.mozi; conferir se o @cuidacompany já está ativo na segunda.

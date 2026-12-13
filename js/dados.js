@@ -5,14 +5,20 @@
    {{confirmar: preços e condições da Implantação Cuida antes de publicar}}
    Todos os valores, prazos e condições de "oferta" são PROPOSTA DE TRABALHO, ainda não aprovada para publicação.
 
-   {{confirmar: destino do formulário de aplicação}}  ver "aplicacao.destino" no fim do arquivo.
+   Destino do formulário de aplicação: e-mail provisório da fase 1 (ver "contato" e "aplicacao.destino").
    {{confirmar: autorizações de case}}  nenhum cliente, logo, depoimento ou número de resultado entra aqui sem autorização registrada.
 */
 window.CUIDA_DADOS = {
 
+  /* ---------- contato (fase 1) ----------
+     E-mail provisório da fase 1: destino de todo botão de contato e dos formulários. Aparece igual no rodapé do HTML.
+     Quando houver e-mail institucional definitivo, trocar aqui e no rodapé (index.html e alternativo/index.html). */
+  contato: { email: "cuidacompany@gmail.com" },
+
   /* ---------- setores ----------
      id, rotulo (botão do seletor), iniciativa (nome em display), funcao (uma linha), status (fato, em mono),
      problema, construido, imagem + alt (tela real do produto; vazio = bloco tipográfico com o nome),
+     grafia: "fixa" (opcional) mantém a caixa do nome de exibição, que o CSS poria em minúsculas: "LARÔ.IA", "Edit AI".
      tom: "vermelho" ou "branco" (tom do bloco da iniciativa, definido em css/tokens.css; preto nunca é campo),
      ctasPrincipais: [{ texto, destino, pendente? }]  texto só pode ser "Pega o seu", "Vê se é sua cara" ou "Entra"
      ctaSecundario: { texto, destino }  rola até a aplicação da Implantação Cuida.
@@ -21,61 +27,59 @@ window.CUIDA_DADOS = {
     {
       id: "espiritualidade",
       rotulo: "espiritualidade e cuidado",
-      iniciativa: "órbitas",
-      funcao: "SaaS de interpretação de mapa astral para astrólogas",
-      status: "no ar",
-      problema: "Quem atende por sessão gasta boa parte da hora na preparação, montando o mapa, cruzando posições e escrevendo o material, e não na interpretação, que é a parte paga.",
-      construido: "Interpretação assistida por modelo, com a astróloga no controle do texto final. O sistema não publica nada sozinho: entrega o material, ela edita e assina.",
+      iniciativa: "Órbitas",
+      funcao: "Sistema para astrólogas",
+      status: "teste de 7 dias, até 10 leituras grátis, sem cartão",
+      problema: "Depois de cada consulta, organizar o que foi dito e montar o material para entregar toma um tempo que não é de atendimento.",
+      construido: "A astróloga sobe a gravação da consulta e recebe a própria interpretação organizada em cards editáveis, para revisar e entregar em PDF com a marca dela. A plataforma não interpreta o mapa por ela.",
       imagem: "", alt: "",   // {{confirmar: tela real do Órbitas}} sem dado de consulente, sem nome de cliente
       tom: "vermelho",
-      ctasPrincipais: [{ texto: "Entra", destino: "https://orbitas.app.br" }],
+      ctasPrincipais: [{ texto: "Vê se é sua cara", nome: "Órbitas", destino: "https://orbitas.app.br" }],
       ctaSecundario: { texto: "Vê se é sua cara", destino: "#aplicacao" }
     },
     {
       id: "criadores",
       rotulo: "criadores sem equipe",
-      iniciativa: "edit ai e ether",
+      iniciativa: "Edit AI e Ether",
+      grafia: "fixa",   // mantém a caixa do nome ("Edit AI"); sem isso o título vai para minúsculas
       funcao: "edição e constância para quem produz sem equipe",
-      status: "Edit AI em lançamento em 14/12/2026. Ether em beta grátis até 07/01/2027.",
+      status: "Edit AI e Editzinho: lançamento em 14/12/2026. Ether: beta grátis até 07/01/2027.",
       problema: "Gravar é a parte rápida. Editar, legendar, organizar tarefa e lembrar onde parou é o que come a semana.",
-      construido: "Edição de vídeo pelo Claude, do corte à legenda, e o Ether, um app pessoal para praticar constância: tarefas, hábitos, metas e ideias num lugar só, sem ranking e sem cobrança por dia em branco.",
+      construido: "Edit AI e Editzinho: edição de vídeo pelo Claude, completa ou básica, sem motion sob medida. Ether: app de tarefa, rotina e metas num só lugar, constância sem sermão.",
       imagem: "", alt: "",   // {{confirmar: tela real do Edit AI e do Ether}}
       tom: "branco",
       ctasPrincipais: [
-        { texto: "Pega o seu", nome: "edit ai", destino: "#contato", pendente: "link: página de venda do Edit AI" },
-        { texto: "Entra", nome: "ether", destino: "https://akasa-v1-app.vercel.app/" }
+        { texto: "Pega o seu", nome: "Edit AI e Editzinho", destino: "#contato" },
+        { texto: "Entra", nome: "Ether", destino: "https://akasa-v1-app.vercel.app/" }
       ],
       ctaSecundario: { texto: "Vê se é sua cara", destino: "#aplicacao" }
     },
     {
-      id: "prospeccao",
-      rotulo: "prospecção e pequenos negócios",
+      id: "projetos",
+      rotulo: "arquitetura, engenharia e interiores",
       iniciativa: "LARÔ.IA",
-      /* {{confirmar: função da LARÔ.IA}} CONFLITO entre os documentos:
-         este adendo diz "agentes de IA para encontrar quem abordar" (prospecção);
-         a instrução principal, usada na faixa LARÔ.IA do acordeão, diz "agentes de IA para escritório de arquitetura, engenharia e interiores".
-         Aqui segui o adendo. Decidir qual vale e alinhar os dois lugares. */
-      funcao: "agentes de IA para encontrar quem abordar",
+      grafia: "fixa",
+      funcao: "Agentes de IA para escritório de arquitetura, engenharia e interiores",
       status: "no ar, em parceria com a Affectio",
-      problema: "Garimpar empresa por empresa, na mão, consome o tempo que devia estar na conversa.",
-      construido: "Coleta, organização e priorização de empresas para abordar, com diagnóstico gratuito como porta de entrada.",
+      problema: "Escritório de projeto também vive de tarefa repetida, e cada hora nela é uma hora fora do projeto.",
+      construido: "Agentes de IA para a rotina de escritório de arquitetura, engenharia e interiores, com diagnóstico gratuito como porta de entrada.",
       imagem: "", alt: "",   // {{confirmar: tela real da LARÔ.IA}}
       tom: "vermelho",
-      ctasPrincipais: [{ texto: "Vê se é sua cara", destino: "https://laro.ia.br/" }],
+      ctasPrincipais: [{ texto: "Vê se é sua cara", nome: "LARÔ.IA", destino: "https://laro.ia.br" }],
       ctaSecundario: { texto: "Vê se é sua cara", destino: "#aplicacao" }
     },
     {
       id: "cultura",
       rotulo: "cultura e projetos",
-      iniciativa: "embalo",
-      funcao: "editais cruzados com o perfil de quem cria",
-      status: "em construção, em processo no BNDES Garagem 2026",
+      iniciativa: "Embalo",
+      funcao: "Editais, prêmios e residências cruzados com o perfil do criativo",
+      status: "em processo no BNDES Garagem 2026",
       problema: "O edital certo existe, mas encontrar, entender o critério e montar a candidatura na mão derruba quem já está produzindo.",
       construido: "Editais, prêmios e residências cruzados com o perfil do criativo, com trilhas curtas para o que falta.",
       imagem: "", alt: "",   // {{confirmar: tela real do Embalo}}
       tom: "branco",
-      // {{link: página, lista de espera ou contato do Embalo}} sem destino confirmado a saída é o e-mail do rodapé. Sem prometer data nem preço.
-      ctasPrincipais: [{ texto: "Entra", destino: "#contato", pendente: "link: página, lista de espera ou contato do Embalo" }],
+      // sem página própria do Embalo: a saída é o e-mail do rodapé. Sem prometer data nem preço.
+      ctasPrincipais: [{ texto: "Vê se é sua cara", nome: "Embalo", destino: "#contato" }],
       ctaSecundario: { texto: "Vê se é sua cara", destino: "#aplicacao" }
     }
   ],
@@ -133,14 +137,13 @@ window.CUIDA_DADOS = {
     avisoAbaixoDaFaixa: "abaixo da faixa da implantação, os kits e produtos costumam ser o melhor caminho. você pode enviar a aplicação mesmo assim.",
     privacidade: "seus dados servem só para avaliar a aplicação. sem spam, sem lista vendida.",
     textoSucesso: "recebido. a gente lê com calma e responde por e-mail. se não houver vaga agora, sua aplicação entra na lista de espera.",
+    textoMailto: "abrimos o seu e-mail com a aplicação pronta, endereçada a cuidacompany@gmail.com. falta só enviar por lá. se nada abriu, escreva para esse endereço.",
+    textoSemDestino: "não deu para abrir o envio por aqui. escreva para cuidacompany@gmail.com.",
     listaDeEspera: "sem vaga no momento? a aplicação entra na lista de espera.",
 
-    /* {{confirmar: destino do formulário de aplicação}}
-       Sem destino, o formulário valida tudo mas NÃO envia nada e diz isso na tela (não finge sucesso).
-       Para ligar, preencher UM destes:
-         { tipo: "mailto", valor: "ENDERECO" }   abre o e-mail do visitante com assunto e corpo preenchidos
-         { tipo: "post",   valor: "https://..." } envia as respostas em JSON (POST) para um serviço que vocês escolherem
-       O e-mail do rodapé também está em aberto ({{confirmar: e-mail}}); não usei nenhum endereço por conta própria. */
-    destino: { tipo: "", valor: "" }
+    /* Destino da fase 1: o e-mail provisório da casa. "mailto" abre o e-mail do visitante com assunto e corpo preenchidos,
+       então o envio só acontece quando ele aperta enviar lá (por isso a mensagem de "textoMailto" não diz "recebido").
+       Para trocar por um serviço, usar { tipo: "post", valor: "https://..." } (envia as respostas em JSON). */
+    destino: { tipo: "mailto", valor: "cuidacompany@gmail.com" }
   }
 };
