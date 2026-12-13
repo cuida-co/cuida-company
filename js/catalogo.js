@@ -144,12 +144,22 @@
     var controles = el("div", { class: "calc__campos" });
     C.campos.forEach(function (f) {
       var id = "calc-" + f.id;
-      var out = el("output", { class: "calc__valor mono", for: id, id: id + "-v" });
-      var inp = el("input", { type: "range", id: id, min: f.min, max: f.max, step: f.passo, value: f.padrao, "aria-describedby": id + "-v" });
-      vals[f.id] = f.padrao; saidas[f.id] = out;
-      inp.addEventListener("input", function () { vals[f.id] = Number(inp.value); atualiza(false); });
-      inp.addEventListener("change", function () { atualiza(true); });
-      controles.appendChild(el("div", { class: "calc__campo" }, [el("label", { for: id, text: f.rotulo }), el("div", { class: "calc__linha" }, [inp, out])]));
+      var inp = el("input", { type: "range", id: id, min: f.min, max: f.max, step: f.passo, value: f.padrao });
+      // campo numérico ao lado: quem não acerta o controle deslizante (toque, leitor de tela, teclado) digita o valor
+      var num = el("input", { type: "number", class: "calc__num", id: id + "-n", min: f.min, max: f.max, step: f.passo, value: f.padrao, inputmode: "numeric", "aria-label": f.rotulo + ", digitar o valor" });
+      var un = el("span", { class: "calc__un mono", "aria-hidden": "true", text: f.unidade });
+      vals[f.id] = f.padrao; saidas[f.id] = { range: inp, num: num };
+      function define(v, fala) {
+        if (!isFinite(v)) return;
+        v = Math.min(f.max, Math.max(f.min, v));
+        vals[f.id] = v; inp.value = v;
+        atualiza(fala);
+      }
+      inp.addEventListener("input", function () { num.value = inp.value; define(Number(inp.value), false); });
+      inp.addEventListener("change", function () { define(Number(inp.value), true); });
+      num.addEventListener("input", function () { if (num.value !== "") define(Number(num.value), false); });
+      num.addEventListener("change", function () { if (num.value === "") num.value = vals[f.id]; define(Number(num.value), true); num.value = vals[f.id]; });
+      controles.appendChild(el("div", { class: "calc__campo" }, [el("label", { for: id, text: f.rotulo }), el("div", { class: "calc__linha" }, [inp, el("span", { class: "calc__digita" }, [un, num])])]));
     });
     var fmtH = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 });
     var res = {
@@ -159,10 +169,6 @@
     };
     var anuncio = el("p", { class: "sr", role: "status", "aria-live": "polite" });
     function atualiza(fala) {
-      C.campos.forEach(function (f) {
-        var v = vals[f.id];
-        saidas[f.id].textContent = f.unidade === "R$" ? money(v) : v + (f.unidade === "%" ? "%" : " " + f.unidade);
-      });
       var horas = vals.horas * (vals.parte / 100) * C.semanasPorMes;
       var mes = horas * vals.valor, ano = mes * 12;
       res.horas.textContent = fmtH.format(horas) + " h"; res.mes.textContent = money(Math.round(mes)); res.ano.textContent = money(Math.round(ano));

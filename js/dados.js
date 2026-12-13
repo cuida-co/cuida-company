@@ -22,10 +22,10 @@ window.CUIDA_DADOS = {
       id: "espiritualidade",
       rotulo: "espiritualidade e cuidado",
       iniciativa: "órbitas",
-      funcao: "sistema para astrólogas",
+      funcao: "SaaS de interpretação de mapa astral para astrólogas",
       status: "no ar",
-      problema: "A astróloga termina a consulta e ainda tem a transcrição, a organização e a entrega pela frente.",
-      construido: "A gravação entra, a interpretação dela sai organizada em cards para revisar, aprovar e entregar em PDF, com a marca dela na frente. A plataforma não interpreta o mapa por ela.",
+      problema: "Quem atende por sessão gasta boa parte da hora na preparação, montando o mapa, cruzando posições e escrevendo o material, e não na interpretação, que é a parte paga.",
+      construido: "Interpretação assistida por modelo, com a astróloga no controle do texto final. O sistema não publica nada sozinho: entrega o material, ela edita e assina.",
       imagem: "", alt: "",   // {{confirmar: tela real do Órbitas}} sem dado de consulente, sem nome de cliente
       tom: "vermelho",
       ctasPrincipais: [{ texto: "Entra", destino: "https://orbitas.app.br" }],
@@ -38,7 +38,7 @@ window.CUIDA_DADOS = {
       funcao: "edição e constância para quem produz sem equipe",
       status: "Edit AI em lançamento em 14/12/2026. Ether em beta grátis até 07/01/2027.",
       problema: "Gravar é a parte rápida. Editar, legendar, organizar tarefa e lembrar onde parou é o que come a semana.",
-      construido: "Edição de vídeo pelo Claude, do corte à legenda, e um app de tarefa, rotina e metas onde voltar custa uma linha.",
+      construido: "Edição de vídeo pelo Claude, do corte à legenda, e o Ether, um app pessoal para praticar constância: tarefas, hábitos, metas e ideias num lugar só, sem ranking e sem cobrança por dia em branco.",
       imagem: "", alt: "",   // {{confirmar: tela real do Edit AI e do Ether}}
       tom: "branco",
       ctasPrincipais: [

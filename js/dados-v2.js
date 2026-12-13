@@ -23,7 +23,7 @@ window.CUIDA_V2 = {
     },
     {
       id: "ether", titulo: "Ether em beta grátis até 07/01/2027",
-      texto: "Tarefa, rotina e metas num só lugar. Voltar custa uma linha.",
+      texto: "App pessoal de constância: tarefas, hábitos, metas e ideias num lugar só. Dia em branco não vira cobrança.",
       cta: { texto: "Entra", destino: "https://akasa-v1-app.vercel.app/", nome: "ether" },
       expira: "2027-01-07"
     }
@@ -33,9 +33,9 @@ window.CUIDA_V2 = {
   perfis: [
     {
       id: "espiritualidade", rotulo: "sou astróloga ou trabalho com espiritualidade",
-      dor: "A consulta termina e a transcrição começa.",
+      dor: "A hora é paga pela interpretação, mas boa parte dela vai na preparação: montar o mapa, cruzar posições, escrever o material.",
       iniciativa: "órbitas",
-      solucao: "A Órbitas organiza a sua interpretação para revisar e entregar, sem interpretar o mapa por você.",
+      solucao: "A Órbitas é um SaaS de interpretação de mapa astral para astrólogas. A interpretação é assistida por modelo e o texto final é seu: você edita e assina, e nada é publicado sozinho.",
       status: "no ar",
       ctas: [{ texto: "Entra", destino: "https://orbitas.app.br", nome: "órbitas" }]
     },
@@ -43,7 +43,7 @@ window.CUIDA_V2 = {
       id: "criadores", rotulo: "crio conteúdo sem equipe",
       dor: "Gravar é rápido. Editar, legendar e lembrar onde parou é o que come a semana.",
       iniciativa: "edit ai e ether",
-      solucao: "Edição de vídeo pelo Claude, do corte à legenda, e um app de tarefa, rotina e metas onde voltar custa uma linha.",
+      solucao: "Edição de vídeo pelo Claude, do corte à legenda, e o Ether, um app pessoal de constância: tarefas, hábitos, metas e ideias num lugar só.",
       status: "Edit AI em lançamento em 14/12/2026. Ether em beta grátis até 07/01/2027.",
       ctas: [
         { texto: "Pega o seu", destino: "#contato", nome: "edit ai", pendente: "link: página de venda do Edit AI" },  // {{link: página de venda do Edit AI}}
@@ -79,9 +79,9 @@ window.CUIDA_V2 = {
   /* ---------- 5. iniciativas ----------
      tom: "vermelho" ou "branco" (definido em css/tokens.css). ctas[0] é o link do bloco inteiro. */
   iniciativas: [
-    { id: "ether", num: "01", nome: "ether", tom: "vermelho", funcao: "Constância sem sermão. Tarefa, rotina e metas num só lugar.",
+    { id: "ether", num: "01", nome: "ether", tom: "vermelho", funcao: "App pessoal para praticar constância e acompanhar as próprias escolhas.",
       status: "beta grátis até 07/01/2027", ctas: [{ texto: "Entra", destino: "https://akasa-v1-app.vercel.app/", nome: "ether" }] },
-    { id: "orbitas", num: "02", nome: "órbitas", tom: "branco", funcao: "Sistema para astrólogas entregarem a leitura sem passar a noite transcrevendo.",
+    { id: "orbitas", num: "02", nome: "órbitas", tom: "branco", funcao: "SaaS de interpretação de mapa astral para astrólogas, com a astróloga no controle do texto final.",
       status: "no ar", ctas: [{ texto: "Entra", destino: "https://orbitas.app.br", nome: "órbitas" }] },
     { id: "laroia", num: "03", nome: "larô.ia", tom: "vermelho", funcao: "Agentes de IA para encontrar quem abordar, em parceria com a Affectio.",
       status: "no ar", ctas: [{ texto: "Vê se é sua cara", destino: "https://laro.ia.br/", nome: "larô.ia" }] },
@@ -91,7 +91,7 @@ window.CUIDA_V2 = {
     { id: "editai", num: "05", nome: "edit ai e editzinho", tom: "vermelho", funcao: "Edição de vídeo pelo Claude, completa ou básica.",
       status: "lançamento em 14/12/2026, R$ 497 e R$ 197",
       ctas: [{ texto: "Pega o seu", destino: "#contato", nome: "edit ai e editzinho", pendente: "link: página de venda do Edit AI" }] },  // {{link: página de venda do Edit AI}}
-    { id: "kitcore", num: "06", nome: "kit core e criando em paz", tom: "branco", funcao: "Produtos da Mozi para começar sem contratar ninguém.",
+    { id: "kitcore", num: "06", nome: "kit core e criando em paz", tom: "branco", funcao: "Produtos da Mozi. O Kit Core traz os sistemas que a casa usa no dia a dia, em comandos que rodam dentro do Claude Code.",
       status: "Kit Core, R$ 37,90",
       ctas: [
         { texto: "Pega o seu", destino: "https://www.moziverso.com.br/kits/core", nome: "kit core" },
@@ -121,9 +121,9 @@ window.CUIDA_V2 = {
     conversaRotulo: "conversa de exemplo",
     conversa: [
       { de: "pessoa", texto: "Vocês têm sistema para astróloga?" },
-      { de: "cuida", texto: "Temos. Você sobe a gravação da consulta e recebe a sua interpretação organizada para revisar." },
-      { de: "pessoa", texto: "E a plataforma interpreta o mapa por mim?" },
-      { de: "cuida", texto: "Não. A interpretação é sua. O sistema cuida da parte operacional." },
+      { de: "cuida", texto: "Temos. A Órbitas prepara o material da interpretação, com apoio de modelo, e você edita e assina." },
+      { de: "pessoa", texto: "E ela publica sozinha?" },
+      { de: "cuida", texto: "Não. Nada sai sem você. O sistema entrega o material e a decisão final é sua." },
       { de: "pessoa", texto: "Quero testar." },
       { de: "cuida", texto: "Posso te mandar o caminho do teste. Prefere começar hoje ou amanhã?" }
     ],
@@ -134,11 +134,11 @@ window.CUIDA_V2 = {
      selo = fato sobre o estado. Preços de produto só onde já confirmado no briefing. Itens 9 a 11 usam os preços da oferta
      (js/dados.js): {{confirmar: preços e condições antes de publicar}}. */
   catalogo: [
-    { nome: "ether", funcao: "Tarefa, rotina e metas.", selo: "beta até 07/01/2027",
-      marcadores: ["tarefa, rotina e metas num só lugar", "dia em branco fica em branco", "voltar custa uma linha"],
+    { nome: "ether", funcao: "App pessoal de constância: tarefas, hábitos, metas e ideias.", selo: "beta até 07/01/2027",
+      marcadores: ["tarefas, hábitos, metas e ideias num lugar só", "progresso nunca inventado, sem ranking", "dia em branco não vira cobrança"],
       cta: { texto: "Entra", destino: "https://akasa-v1-app.vercel.app/", nome: "ether" } },
-    { nome: "órbitas", funcao: "Entrega de leitura para astrólogas.", selo: "no ar",
-      marcadores: ["você sobe a gravação da consulta", "recebe a interpretação organizada para revisar", "a plataforma não interpreta o mapa"],
+    { nome: "órbitas", funcao: "SaaS de interpretação de mapa astral para astrólogas.", selo: "no ar",
+      marcadores: ["poupa a preparação repetível do material", "interpretação assistida por modelo", "você edita e assina, nada sai sozinho"],
       cta: { texto: "Entra", destino: "https://orbitas.app.br", nome: "órbitas" } },
     { nome: "larô.ia", funcao: "Prospecção organizada por agentes de IA.", selo: "no ar",
       marcadores: ["coleta e organiza", "prioriza quem abordar", "em parceria com a Affectio"],
@@ -152,8 +152,8 @@ window.CUIDA_V2 = {
     { nome: "editzinho", funcao: "Edição básica, sem motion sob medida, R$ 197.", selo: "lançamento 14/12/2026",
       marcadores: ["edição básica", "sem motion sob medida", "R$ 197"],
       cta: { texto: "Pega o seu", destino: "#contato", nome: "editzinho", pendente: "link: página de venda do Edit AI" } },
-    { nome: "kit core", funcao: "Comandos e sistema para criativo sem equipe, R$ 37,90.", selo: "no ar",
-      marcadores: ["comandos e sistema", "para criativo sem equipe", "R$ 37,90"],
+    { nome: "kit core", funcao: "Os sistemas da casa em comandos que rodam dentro do Claude Code, R$ 37,90.", selo: "no ar",
+      marcadores: ["comandos para imagem, campanha, marca e redes sociais", "pagamento único, garantia de 7 dias", "roda no computador, com conta paga do Claude"],
       cta: { texto: "Pega o seu", destino: "https://www.moziverso.com.br/kits/core", nome: "kit core" } },
     { nome: "criando em paz", funcao: "Produto da Mozi.", selo: "status a confirmar",   // {{confirmar: status e destino do Criando em Paz}}
       marcadores: ["produto da Mozi", "assinado pela Mozi", "status e destino a confirmar"],
