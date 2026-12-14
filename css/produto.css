@@ -16,3 +16,19 @@
 .comp td:not(:first-child), .comp th:not(:first-child) { text-align: center; width: 7rem; }
 .comp .is-atual { background: var(--cor-destaque); color: var(--cor-sobre-destaque); }
 .prod h2 { margin-top: 0; }
+.prod__selos { margin-top: 1.25rem; }
+.prod__cenario, .prod__oferta { background: var(--c); color: var(--fg); }
+.prod__perfis { display: grid; gap: 1rem; margin-top: 2rem; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
+.prod__perfis li { border: var(--traco) solid var(--cor-texto); border-radius: var(--raio); padding: 1.5rem; display: grid; gap: .5rem; }
+.prod__perfis h3 { font-size: 1.25rem; }
+.prod__lista--grande { font-size: 1.15rem; gap: .9rem; margin-top: 2rem; }
+.faq { border-bottom: var(--traco) solid var(--cor-texto); padding: 1rem 0; }
+.faq summary { cursor: pointer; font-weight: 700; list-style: none; }
+.faq summary::after { content: "+"; float: right; font-family: var(--mono); }
+.faq[open] summary::after { content: "−"; }
+.faq p { margin-top: .6rem; max-width: 44rem; }
+.barra { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; gap: 1rem; align-items: center; justify-content: space-between; padding: .75rem var(--pad); background: var(--cor-campo); border-top: var(--traco) solid var(--cor-texto); }
+.tem-barra { padding-bottom: 4.5rem; }
+@media (max-width: 520px) { .barra p { font-size: .85rem; } }
+.prod__cenario, .prod__oferta { padding-top: var(--espaco-secao); }
+.prod__cenario .sec__rotulo, .prod__oferta .sec__rotulo { border-top-color: var(--fg); }

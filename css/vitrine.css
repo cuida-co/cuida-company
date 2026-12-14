@@ -1,0 +1,26 @@
+/* cuida: vitrine "comece por aqui". Só tokens. */
+.vit { padding-top: var(--espaco-secao); }
+.vit__corpo { display: grid; gap: 1.5rem; margin-top: 2.5rem; grid-template-columns: minmax(14rem, 22rem) 1fr; align-items: start; }
+.vit__abas { display: grid; gap: .4rem; }
+.vit__aba { width: 100%; text-align: left; font: inherit; color: var(--cor-texto); background: transparent; border: var(--traco) solid transparent; border-radius: var(--raio); padding: .8rem 1rem; cursor: pointer; }
+.vit__aba:hover { border-color: var(--cor-texto); }
+.vit__aba[aria-selected="true"] { background: var(--cor-destaque); color: var(--cor-sobre-destaque); border-color: var(--cor-destaque); }
+.vit__painel { border: var(--traco) solid var(--cor-texto); border-radius: var(--raio); padding: clamp(1.25rem, 3vw, 2rem); }
+.vit__frase { font-weight: 900; letter-spacing: -.02em; font-size: clamp(1.4rem, 3vw, 2rem); line-height: 1.1; }
+.vit__lista { display: grid; gap: .6rem; margin-top: 1.5rem; }
+.vit__lista a { display: grid; grid-template-columns: 2rem 1fr auto 1.25rem; grid-template-areas: "n t s a" "n d s a"; gap: .15rem .75rem; align-items: center; padding: 1rem; border: var(--traco) solid var(--cor-texto); border-radius: var(--raio); text-decoration: none; color: inherit; }
+.vit__lista a:hover { background: var(--cor-destaque); color: var(--cor-sobre-destaque); border-color: var(--cor-destaque); }
+.vit__lista a > :nth-child(1) { grid-area: n; }
+.vit__lista a > :nth-child(2) { grid-area: t; }
+.vit__lista a > :nth-child(3) { grid-area: d; }
+.vit__lista a > :nth-child(4) { grid-area: s; }
+.vit__lista a > :nth-child(5) { grid-area: a; }
+.vit__status { font-size: .75rem; border: 1px solid currentColor; border-radius: var(--raio-pilula); padding: .2rem .6rem; white-space: nowrap; }
+@media (max-width: 760px) {
+  .vit__corpo { grid-template-columns: 1fr; }
+  .vit__lista a { grid-template-columns: 2rem 1fr 1.25rem; grid-template-areas: "n t a" "n d a" "n s a"; }
+  .vit__status { justify-self: start; margin-top: .3rem; }
+}
+.js .vit__painel[hidden] { display: none; }
+html:not(.js) .vit__painel[hidden] { display: block; margin-top: 1rem; }
+@media (max-width: 600px) { .top__largo { display: none; } }
