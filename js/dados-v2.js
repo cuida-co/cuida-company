@@ -91,7 +91,7 @@ window.CUIDA_V2 = {
     { id: "kitcore", num: "05", nome: "kit core e criando em paz", tom: "vermelho", funcao: "Produtos da Mozi. O Kit Core traz os sistemas que a casa usa no dia a dia, em comandos que rodam dentro do Claude Code.",
       status: "Kit Core, R$ 37,90",
       ctas: [
-        { texto: "Comprar o Kit Core", destino: "https://moziverso.com.br/kits/core", nome: "Kit Core", nomeVisivel: true },
+        { texto: "Comprar o Kit Core", destino: "https://www.asaas.com/c/fecavsge96hcbkv4", nome: "Kit Core", nomeVisivel: true },
         { texto: "Perguntar sobre o Criando em Paz", destino: "mailto:cuidacompany@gmail.com?subject=Criando%20em%20Paz", nome: "Criando em Paz", nomeVisivel: true }
       ] }
   ],
@@ -148,7 +148,7 @@ window.CUIDA_V2 = {
       cta: { texto: "Ver o Pro", destino: "../edita-core-pro/", nome: "Edita Core Pro" } },
     { nome: "Kit Core", funcao: "Os sistemas da casa em comandos que rodam dentro do Claude Code, R$ 37,90.", selo: "no ar",
       marcadores: ["comandos para imagem, campanha, marca e redes sociais", "pagamento único, garantia de 7 dias", "roda no computador, com conta paga do Claude"],
-      cta: { texto: "Comprar", destino: "https://moziverso.com.br/kits/core", nome: "Kit Core" } },
+      cta: { texto: "Comprar", destino: "https://www.asaas.com/c/fecavsge96hcbkv4", nome: "Kit Core" } },
     { nome: "Criando em Paz", funcao: "Produto assinado pela Mozi.", selo: "produto da Mozi",
       marcadores: ["produto da Mozi", "assinado pela Mozi"],
       cta: { texto: "Perguntar sobre o Criando em Paz", destino: "mailto:cuidacompany@gmail.com?subject=Criando%20em%20Paz", nome: "Criando em Paz" } },
