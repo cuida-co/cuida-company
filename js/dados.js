@@ -18,9 +18,9 @@ window.CUIDA_DADOS = {
   /* ---------- setores ----------
      id, rotulo (botão do seletor), iniciativa (nome em display), funcao (uma linha), status (fato, em mono),
      problema, construido, imagem + alt (tela real do produto; vazio = bloco tipográfico com o nome),
-     grafia: "fixa" (opcional) mantém a caixa do nome de exibição, que o CSS poria em minúsculas: "LARÔ.IA", "Edit AI".
+     grafia: "fixa" (opcional) mantém a caixa do nome de exibição, que o CSS poria em minúsculas: "LARÔ.IA", "Edita Core".
      tom: "vermelho" ou "branco" (tom do bloco da iniciativa, definido em css/tokens.css; preto nunca é campo),
-     ctasPrincipais: [{ texto, destino, pendente? }]  texto só pode ser "Pega o seu", "Vê se é sua cara" ou "Entra"
+     ctasPrincipais: [{ texto, destino, pendente? }]  texto diz o que acontece ao clicar ("Conhecer o Órbitas", "Testar o Ether grátis")
      ctaSecundario: { texto, destino }  rola até a aplicação da Implantação Cuida.
      "pendente" marca destino ainda não confirmado: o link cai no e-mail do rodapé (#contato). */
   setores: [
@@ -34,25 +34,25 @@ window.CUIDA_DADOS = {
       construido: "A astróloga sobe a gravação da consulta e recebe a própria interpretação organizada em cards editáveis, para revisar e entregar em PDF com a marca dela. A plataforma não interpreta o mapa por ela.",
       imagem: "", alt: "",   // {{confirmar: tela real do Órbitas}} sem dado de consulente, sem nome de cliente
       tom: "vermelho",
-      ctasPrincipais: [{ texto: "Vê se é sua cara", nome: "Órbitas", destino: "https://orbitas.app.br" }],
-      ctaSecundario: { texto: "Vê se é sua cara", destino: "#aplicacao" }
+      ctasPrincipais: [{ texto: "Conhecer o Órbitas", nome: "Órbitas", destino: "https://orbitas.app.br" }],
+      ctaSecundario: { texto: "Aplicar para a implantação", destino: "#aplicacao" }
     },
     {
       id: "criadores",
       rotulo: "criadores sem equipe",
-      iniciativa: "Edit AI e Ether",
-      grafia: "fixa",   // mantém a caixa do nome ("Edit AI"); sem isso o título vai para minúsculas
+      iniciativa: "Edita Core e Ether",
+      grafia: "fixa",   // mantém a caixa do nome ("Edita Core"); sem isso o título vai para minúsculas
       funcao: "edição e constância para quem produz sem equipe",
-      status: "Edit AI e Editzinho: lançamento em 14/12/2026. Ether: beta grátis até 07/01/2027.",
+      status: "Edita Core: à venda. Ether: beta grátis até 07/01/2027.",
       problema: "Gravar é a parte rápida. Editar, legendar, organizar tarefa e lembrar onde parou é o que come a semana.",
-      construido: "Edit AI e Editzinho: edição de vídeo pelo Claude, completa ou básica, sem motion sob medida. Ether: app de tarefa, rotina e metas num só lugar, constância sem sermão.",
-      imagem: "", alt: "",   // {{confirmar: tela real do Edit AI e do Ether}}
+      construido: "Edita Core: edição de vídeo falado pelo Claude, no Basic (corte e legenda) ou no Pro (com motion e efeitos). Ether: app de tarefa, rotina e metas num só lugar, constância sem sermão.",
+      imagem: "", alt: "",   // {{confirmar: tela real do Edita Core e do Ether}}
       tom: "branco",
       ctasPrincipais: [
-        { texto: "Pega o seu", nome: "Edit AI e Editzinho", destino: "#contato" },
-        { texto: "Entra", nome: "Ether", destino: "https://akasa-v1-app.vercel.app/" }
+        { texto: "Ver o Edita Core", nome: "Edita Core", destino: "edita-core-basic/" },
+        { texto: "Testar o Ether grátis", nome: "Ether", destino: "https://akasa-v1-app.vercel.app/" }
       ],
-      ctaSecundario: { texto: "Vê se é sua cara", destino: "#aplicacao" }
+      ctaSecundario: { texto: "Aplicar para a implantação", destino: "#aplicacao" }
     },
     {
       id: "projetos",
@@ -60,28 +60,14 @@ window.CUIDA_DADOS = {
       iniciativa: "LARÔ.IA",
       grafia: "fixa",
       funcao: "Agentes de IA para escritório de arquitetura, engenharia e interiores",
-      status: "no ar, em parceria com a Affectio",
+      status: "no ar",
       problema: "Escritório de projeto também vive de tarefa repetida, e cada hora nela é uma hora fora do projeto.",
       construido: "Agentes de IA para a rotina de escritório de arquitetura, engenharia e interiores, com diagnóstico gratuito como porta de entrada.",
       imagem: "", alt: "",   // {{confirmar: tela real da LARÔ.IA}}
       tom: "vermelho",
-      ctasPrincipais: [{ texto: "Vê se é sua cara", nome: "LARÔ.IA", destino: "https://laro.ia.br" }],
-      ctaSecundario: { texto: "Vê se é sua cara", destino: "#aplicacao" }
+      ctasPrincipais: [{ texto: "Conhecer a LARÔ.IA", nome: "LARÔ.IA", destino: "https://laro.ia.br" }],
+      ctaSecundario: { texto: "Aplicar para a implantação", destino: "#aplicacao" }
     },
-    {
-      id: "cultura",
-      rotulo: "cultura e projetos",
-      iniciativa: "Embalo",
-      funcao: "Editais, prêmios e residências cruzados com o perfil do criativo",
-      status: "em processo no BNDES Garagem 2026",
-      problema: "O edital certo existe, mas encontrar, entender o critério e montar a candidatura na mão derruba quem já está produzindo.",
-      construido: "Editais, prêmios e residências cruzados com o perfil do criativo, com trilhas curtas para o que falta.",
-      imagem: "", alt: "",   // {{confirmar: tela real do Embalo}}
-      tom: "branco",
-      // sem página própria do Embalo: a saída é o e-mail do rodapé. Sem prometer data nem preço.
-      ctasPrincipais: [{ texto: "Vê se é sua cara", nome: "Embalo", destino: "#contato" }],
-      ctaSecundario: { texto: "Vê se é sua cara", destino: "#aplicacao" }
-    }
   ],
 
   /* ---------- oferta: Implantação Cuida ---------- */
@@ -124,7 +110,7 @@ window.CUIDA_DADOS = {
       { id: "nome", rotulo: "Nome", tipo: "text", obrigatorio: true, autocomplete: "name" },
       { id: "email", rotulo: "E-mail", tipo: "email", obrigatorio: true, autocomplete: "email" },
       { id: "setor", rotulo: "Setor", tipo: "select", obrigatorio: true,
-        opcoes: ["espiritualidade e cuidado", "criadores e comunicação", "cultura e projetos", "pequeno negócio", "outro"] },
+        opcoes: ["espiritualidade e cuidado", "criadores e comunicação", "arquitetura, engenharia e interiores", "pequeno negócio", "outro"] },
       { id: "manual", rotulo: "O que hoje é manual e te consome?", tipo: "textarea", obrigatorio: true,
         ajuda: "conta a cena: o que você faz na mão, quantas vezes por semana" },
       { id: "tamanho", rotulo: "Tamanho da operação", tipo: "radio", obrigatorio: true,

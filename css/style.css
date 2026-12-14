@@ -65,7 +65,7 @@ img { max-width: 100%; display: block; }
 /* coração e nota: a nota fica em cima do coração, no fluxo, e só aparece onde há mouse e largura (o texto fala de mouse) */
 .hero__heart { width: var(--coracao); position: relative; display: grid; justify-items: end; }
 .hero__note { display: none; }
-@media (hover: hover) and (min-width: 1000px) {
+@media (min-width: 1000px) {
   .hero__note {
     display: block; width: max(100%, 15rem); max-width: 25rem; height: auto; margin-bottom: .1rem;
     transform: rotate(-4deg); transform-origin: right bottom; pointer-events: none;
@@ -345,6 +345,6 @@ button.cta { font-family: inherit; font-size: inherit; cursor: pointer; }
 }
 
 /* ---------- grafia fixa ----------
-   Títulos de exibição vão em minúsculas, exceto nomes cuja caixa é parte do nome: "LARÔ.IA", "Edit AI", "Editzinho".
+   Títulos de exibição vão em minúsculas, exceto nomes cuja caixa é parte do nome: "LARÔ.IA", "Edita Core".
    Marcar com data-grafia="fixa" no HTML (ou em D.grafiaFixa, na versão alternativa). */
 html [data-grafia="fixa"] { text-transform: none; }

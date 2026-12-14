@@ -112,7 +112,7 @@
       if (ajuda) wrap.appendChild(ajuda);
       if (c.abaixoDaFaixa != null) {
         var av = el("p", { class: "campo__aviso", id: id + "-aviso", role: "status", hidden: true });
-        var kits = el("span", {}, [" ", el("a", { href: "#kitcore", text: "Kit Core" }), ", ", el("a", { href: "#editai", text: "Edit AI" }), "."]);
+        var kits = el("span", {}, [" ", el("a", { href: "#kitcore", text: "Kit Core" }), ", ", el("a", { href: "edita-core-basic/", text: "Edita Core" }), "."]);
         av.appendChild(document.createTextNode(A.avisoAbaixoDaFaixa)); av.appendChild(kits);
         wrap.appendChild(av);
         grupo.addEventListener("change", function () {

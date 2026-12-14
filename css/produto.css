@@ -1,0 +1,18 @@
+/* cuida: páginas de produto (edita-core-basic, edita-core-pro). Só tokens de css/tokens.css. */
+.prod { padding: calc(3.5rem + var(--espaco-secao) / 2) var(--pad) var(--espaco-secao); }
+.prod__preco { margin-top: 2rem; font-weight: 900; letter-spacing: -.04em; line-height: 1; font-size: clamp(2.5rem, 7vw, 4.5rem); }
+.prod__botoes { margin-top: 2rem; display: flex; flex-wrap: wrap; gap: .75rem; }
+.prod__aviso { margin-top: 1rem; max-width: 40rem; }
+.prod__grade { display: grid; gap: clamp(2rem, 5vw, 4rem); grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
+.prod__lista { display: grid; gap: .6rem; margin-top: 1rem; }
+.prod__lista li { padding-left: 1.25rem; position: relative; }
+.prod__lista li::before { content: ""; position: absolute; left: 0; top: .6em; width: .5rem; height: .5rem; background: var(--cor-destaque); border-radius: 50%; }
+.prod__passos { display: grid; gap: .9rem; margin-top: 1rem; counter-reset: p; }
+.prod__passos li { counter-increment: p; display: grid; grid-template-columns: 2.25rem 1fr; gap: .5rem; }
+.prod__passos li::before { content: counter(p, decimal-leading-zero); font-family: var(--mono); font-size: .78rem; padding-top: .2rem; }
+.comp { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+.comp th, .comp td { text-align: left; padding: .8rem .5rem; border-bottom: var(--traco) solid var(--cor-texto); vertical-align: top; }
+.comp thead th { font-family: var(--mono); font-size: .78rem; font-weight: 400; }
+.comp td:not(:first-child), .comp th:not(:first-child) { text-align: center; width: 7rem; }
+.comp .is-atual { background: var(--cor-destaque); color: var(--cor-sobre-destaque); }
+.prod h2 { margin-top: 0; }
