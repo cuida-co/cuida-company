@@ -2,7 +2,7 @@
 >
 > - **E-mail:** trocar só em `js/contato.js` e rodar `python3 tools/monta.py`. O próximo é `oi@cuidacompany.com.br`, quando a caixa receber um e-mail de teste.
 > - **Blocos compartilhados:** vitrine, convite e rodapé moram em `tools/*.html`. Editar lá e rodar `python3 tools/monta.py`.
-> - **Ajeita Meu Insta:** ainda sem link no Asaas; o botão abre e-mail (`kits/index.html`).
+> - **Ajeita Meu Insta:** link no Asaas `https://www.asaas.com/c/7yz0y3ibiqw4uys0`, R$ 19,90 à vista (`kits/index.html`).
 
 # cuida — site da casa
 
