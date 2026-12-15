@@ -19,9 +19,9 @@ img { max-width: 100%; display: block; }
 .mono { font-family: var(--mono); font-weight: 400; font-size: .78rem; line-height: 1.6; letter-spacing: .02em; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-:focus-visible { outline: 3px solid var(--cor-destaque); outline-offset: 3px; border-radius: 4px; }
+:focus-visible { outline: var(--traco-foco) solid var(--cor-destaque); outline-offset: 3px; border-radius: var(--raio-mini); }
 
-.skip { position: absolute; left: 1rem; top: -5rem; z-index: 100; background: var(--cor-texto); color: var(--cor-campo); padding: .6rem 1rem; border-radius: 999px; font-family: var(--mono); font-size: .8125rem; }
+.skip { position: absolute; left: 1rem; top: -5rem; z-index: 100; background: var(--cor-texto); color: var(--cor-campo); padding: .6rem 1rem; border-radius: var(--raio-pilula); font-family: var(--mono); font-size: .8125rem; }
 .skip:focus { top: 1rem; }
 
 /* ---------- cabeçalho ---------- */
@@ -34,7 +34,7 @@ img { max-width: 100%; display: block; }
 .top__brand { font-weight: 900; font-size: 1.5rem; letter-spacing: -.04em; text-decoration: none; }
 .top { gap: 1rem; }
 .top__menu { display: flex; gap: clamp(.9rem, 3.5vw, 1.5rem); font-family: var(--mono); font-size: .8125rem; }
-.top__menu a { text-decoration: none; padding: .5rem 0; border-bottom: 2px solid transparent; }
+.top__menu a { text-decoration: none; padding: .5rem 0; border-bottom: var(--traco) solid transparent; }
 .top__menu a:hover { border-bottom-color: var(--cor-destaque); }
 
 /* ---------- 1. abertura ---------- */
@@ -59,7 +59,7 @@ img { max-width: 100%; display: block; }
 .hero__text { max-width: 44rem; display: grid; gap: clamp(.6rem, 2svh, 1.25rem); }
 .hero__phrase { font-weight: 800; font-size: clamp(1.4rem, min(1rem + 2.4vw, 5.2svh), 3rem); line-height: 1.08; letter-spacing: -.025em; text-wrap: balance; }
 .hero__read { max-width: 32rem; }
-.hero__down { justify-self: start; text-decoration: none; border-bottom: 2px solid var(--cor-destaque); padding-bottom: .15rem; }
+.hero__down { justify-self: start; text-decoration: none; border-bottom: var(--traco) solid var(--cor-destaque); padding-bottom: .15rem; }
 .hero__down:hover { color: var(--cor-destaque); }
 
 /* coração e nota: a nota fica em cima do coração, no fluxo, e só aparece onde há mouse e largura (o texto fala de mouse) */
@@ -87,13 +87,13 @@ img { max-width: 100%; display: block; }
 
 /* ---------- 2. iniciativas ---------- */
 .ini { padding: 0 var(--pad) clamp(3rem, 8vw, 6rem); }
-.ini__head { display: flex; justify-content: space-between; gap: 1rem; border-top: 2px solid var(--cor-texto); padding: .9rem 0 1.25rem; }
+.ini__head { display: flex; justify-content: space-between; gap: 1rem; border-top: var(--traco) solid var(--cor-texto); padding: .9rem 0 1.25rem; }
 .ini__head h2 { font-weight: 600; }
 
 /* base empilhada: sem JS, no toque, no mobile e com movimento reduzido. Tudo visível, nada atrás de hover. */
 .bands { display: grid; gap: .75rem; }
 .band {
-  background: var(--c); color: var(--fg); border: 2px solid var(--line, var(--c)); border-radius: var(--raio);
+  background: var(--c); color: var(--fg); border: var(--traco) solid var(--line, var(--c)); border-radius: var(--raio);
   padding: clamp(1.25rem, 3vw, 2rem); display: grid; gap: 1.25rem; position: relative; overflow: hidden;
   scroll-margin-top: 4.5rem; container-type: inline-size;
 }
@@ -111,8 +111,8 @@ img { max-width: 100%; display: block; }
 .band__meta { }
 .band__ctas { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .4rem; }
 .cta {
-  display: inline-flex; align-items: center; gap: .6rem; padding: .7rem 1.25rem; min-height: 2.75rem;
-  border: 2px solid currentColor; border-radius: 999px; text-decoration: none;
+  display: inline-flex; align-items: center; gap: .6rem; padding: .7rem 1.25rem; min-height: 2.75rem; background: transparent; color: inherit;
+  border: var(--traco) solid currentColor; border-radius: var(--raio-pilula); text-decoration: none;
   font-weight: 800; letter-spacing: -.01em; text-transform: lowercase;
   transition: background-color .2s, color .2s;
 }
@@ -146,7 +146,7 @@ img { max-width: 100%; display: block; }
   all: unset; box-sizing: border-box; cursor: pointer; width: 100%; height: 100%;
   display: flex; flex-direction: column; align-items: center; gap: 1.25rem; padding: 1.1rem 0 1.25rem;
 }
-.band__toggle:focus-visible { outline: 3px solid var(--fg); outline-offset: -6px; border-radius: var(--raio); }
+.band__toggle:focus-visible { outline: var(--traco-foco) solid var(--fg); outline-offset: -6px; border-radius: var(--raio); }
 .is-accordion .band__name {
   writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap;
   /* o título vertical nunca passa da altura da faixa: ~12.6em é o comprimento do título mais longo ("kit core e criando em paz") */
@@ -198,12 +198,12 @@ img { max-width: 100%; display: block; }
   border-bottom: .06em solid currentColor;
 }
 a.foot__mail:hover { background: var(--cor-sobre-destaque); color: var(--cor-destaque); border-bottom-color: var(--cor-sobre-destaque); }
-.foot__base { margin-top: clamp(2rem, 5vw, 4rem); padding-top: 1.25rem; border-top: 2px solid var(--cor-sobre-destaque); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem 2rem; }
+.foot__base { margin-top: clamp(2rem, 5vw, 4rem); padding-top: 1.25rem; border-top: var(--traco) solid var(--cor-sobre-destaque); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem 2rem; }
 .foot__redes { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; }
 .foot__redes a { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; text-decoration: none; }
 .foot__redes a:hover { text-decoration: underline; }
 .foot a { text-underline-offset: .25em; }
-.foot a:hover { text-decoration-thickness: 2px; }
+.foot a:hover { text-decoration-thickness: var(--traco); }
 
 /* ---------- 4. portfólio por setor, implantação e aplicação (adendo) ---------- */
 /* peças compartilhadas */
@@ -220,6 +220,10 @@ a.foot__mail:hover { background: var(--cor-sobre-destaque); color: var(--cor-des
 .cta--branco:hover { background: transparent; color: var(--cor-sobre-destaque); }
 .cta--largo { justify-content: center; width: 100%; font: inherit; font-weight: 800; cursor: pointer; }
 button.cta { font-family: inherit; font-size: inherit; cursor: pointer; }
+/* ação de menor peso (excluir, remover): sem contorno, sublinhada */
+.cta--discreto { border-color: transparent; padding-inline: .5rem; text-decoration: underline; text-decoration-thickness: var(--traco); text-underline-offset: .25em; }
+.cta--discreto::after { content: none; }
+.cta--discreto:hover { background: transparent; color: var(--cor-destaque); }
 .link-seta { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .75rem; text-decoration: none; }
 .link-seta__txt { font-weight: 800; border-bottom: var(--traco) solid currentColor; padding-bottom: .1rem; text-transform: lowercase; }
 .link-seta__txt::after { content: " →"; }
@@ -309,23 +313,28 @@ button.cta { font-family: inherit; font-size: inherit; cursor: pointer; }
 .campo { display: grid; gap: .5rem; border: 0; padding: 0; margin: 0; min-width: 0; }
 .campo__rotulo { font-weight: 800; letter-spacing: -.01em; padding: 0; }
 .campo__ajuda { max-width: 36rem; }
-.campo input[type="text"], .campo input[type="email"], .campo select, .campo textarea {
+.campo input[type="text"], .campo input[type="email"], .campo input[type="file"], .campo select, .campo textarea {
   width: 100%; font: inherit; color: var(--cor-texto); background: var(--cor-campo);
-  border: var(--traco) solid var(--cor-texto); border-radius: calc(var(--raio) / 2); padding: .75rem 1rem; min-height: 2.75rem;
+  border: var(--traco) solid var(--cor-texto); border-radius: var(--raio-campo); padding: .75rem 1rem; min-height: 2.75rem;
 }
 .campo textarea { resize: vertical; min-height: 8rem; }
-.campo input:focus-visible, .campo select:focus-visible, .campo textarea:focus-visible { outline: 3px solid var(--cor-destaque); outline-offset: 2px; }
+.campo input[type="file"] { padding: .6rem 1rem; }
+.campo input[type="file"]::file-selector-button {
+  font: inherit; font-weight: 800; text-transform: lowercase; color: inherit; background: transparent; cursor: pointer;
+  border: var(--traco) solid currentColor; border-radius: var(--raio-pilula); padding: .25rem .9rem; margin-right: .75rem;
+}
+.campo input:focus-visible, .campo select:focus-visible, .campo textarea:focus-visible { outline: var(--traco-foco) solid var(--cor-destaque); outline-offset: 2px; }
 .campo.tem-erro input, .campo.tem-erro select, .campo.tem-erro textarea { border-color: var(--cor-erro); }
 .campo__erro { color: var(--cor-erro); font-weight: 800; }
 .campo__erro::before { content: "• "; }
 .opcoes { display: grid; gap: .5rem; }
-.opcao { display: flex; gap: .75rem; align-items: center; min-height: 2.75rem; padding: .5rem 1rem; border: var(--traco) solid var(--cor-texto); border-radius: calc(var(--raio) / 2); cursor: pointer; }
+.opcao { display: flex; gap: .75rem; align-items: center; min-height: 2.75rem; padding: .5rem 1rem; border: var(--traco) solid var(--cor-texto); border-radius: var(--raio-campo); cursor: pointer; }
 .opcao input { accent-color: var(--cor-destaque); width: 1.25rem; height: 1.25rem; flex: none; margin: 0; }
 .opcao:has(input:checked) { border-color: var(--cor-destaque); background: var(--cor-destaque); color: var(--cor-sobre-destaque); }
-.opcao:has(input:focus-visible) { outline: 3px solid var(--cor-destaque); outline-offset: 2px; }
-.campo__aviso { padding: 1rem; border: var(--traco) dashed var(--cor-destaque); border-radius: calc(var(--raio) / 2); }
+.opcao:has(input:focus-visible) { outline: var(--traco-foco) solid var(--cor-destaque); outline-offset: 2px; }
+.campo__aviso { padding: 1rem; border: var(--traco) dashed var(--cor-destaque); border-radius: var(--raio-campo); }
 .campo__aviso a { font-weight: 800; }
-.aplic__estado { font-weight: 800; padding: 1rem; border: var(--traco) solid var(--cor-texto); border-radius: calc(var(--raio) / 2); }
+.aplic__estado { font-weight: 800; padding: 1rem; border: var(--traco) solid var(--cor-texto); border-radius: var(--raio-campo); }
 .aplic__estado.is-erro { border-color: var(--cor-erro); color: var(--cor-erro); }
 .aplic__estado.is-aviso { border-style: dashed; }
 .aplic__ok { font-weight: 900; font-size: clamp(1.5rem, 1rem + 2vw, 2.5rem); line-height: 1.1; letter-spacing: -.03em; }

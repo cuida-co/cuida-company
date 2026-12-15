@@ -1,0 +1,36 @@
+/* cuida: página do design system (/ds/). Só a moldura da vitrine; as peças mostradas vêm do CSS do próprio site. */
+.ds { padding: calc(3.5rem + var(--espaco-secao) / 2) var(--pad) var(--espaco-secao); display: grid; gap: var(--espaco-secao); }
+.ds > * { min-width: 0; }
+.ds__sec { display: grid; gap: 1.5rem; }
+.ds__sec > * { min-width: 0; }
+.ds__sec .sec__rotulo { margin-bottom: 0; }
+.ds__texto { max-width: 44rem; }
+.ds__grade { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
+.ds__item { display: grid; gap: .6rem; align-content: start; min-width: 0; }
+.ds__grade > .campo { align-content: start; }
+.ds__linha { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+.ds__bloco { background: var(--c); color: var(--fg); border: var(--traco) solid var(--line); border-radius: var(--raio); padding: 1.25rem; display: grid; gap: 1rem; align-content: start; }
+.ds__bloco :focus-visible { outline-color: var(--fg); }
+
+/* proporção de cor: 60 branco, 25 vermelho, 15 preto */
+.ds__prop { display: grid; grid-template-columns: 60fr 25fr 15fr; min-height: 9rem; border: var(--traco) solid var(--cor-texto); border-radius: var(--raio); overflow: hidden; }
+.ds__prop > * { padding: 1rem; }
+.ds__prop > :nth-child(2) { background: var(--cor-destaque); color: var(--cor-sobre-destaque); }
+.ds__prop > :nth-child(3) { background: var(--cor-texto); color: var(--cor-sobre-destaque); }
+@media (max-width: 600px) { .ds__prop { grid-template-columns: 1fr; grid-template-rows: 60fr 25fr 15fr; min-height: 22rem; } }
+
+/* amostras de raio e traço */
+.ds__raio { height: 6rem; border: var(--traco) solid var(--cor-texto); }
+.ds__raio--cartao { border-radius: var(--raio); }
+.ds__raio--campo { border-radius: var(--raio-campo); }
+.ds__raio--mini { border-radius: var(--raio-mini); }
+.ds__raio--pilula { border-radius: var(--raio-pilula); }
+.ds__traco { border-top: var(--traco) solid var(--cor-texto); }
+.ds__traco--fino { border-top-width: var(--traco-fino); }
+.ds__traco--forte { border-top: 0; border-left: var(--traco-forte) solid var(--cor-destaque); height: 3rem; }
+.ds__traco--foco { border-top: 0; height: 3rem; outline: var(--traco-foco) solid var(--cor-destaque); border-radius: var(--raio-mini); }
+.ds__dentro { border: var(--traco) solid var(--cor-texto); border-radius: var(--raio-campo); padding: 1rem; display: grid; gap: .75rem; justify-items: start; }
+.ds__espaco { height: 1.5rem; background: var(--cor-destaque); }
+.ds__espaco--pad { width: var(--pad); }
+.ds__espaco--secao { width: var(--espaco-secao); }
+.ds__foco { outline: var(--traco-foco) solid var(--cor-destaque); outline-offset: 3px; }

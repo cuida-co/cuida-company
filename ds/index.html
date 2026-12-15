@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Design system · Cuida</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#A81616">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../css/fontes.css">
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/produto.css">
+  <link rel="stylesheet" href="../css/paginas.css">
+  <link rel="stylesheet" href="../css/clientes.css">
+  <link rel="stylesheet" href="../css/ds.css">
+</head>
+<body>
+  <a class="skip" href="#conteudo">pular para o conteúdo</a>
+  <header class="top">
+    <a class="top__brand" href="../" aria-label="Cuida Company, página inicial">cuida</a>
+    <span class="mono">design system</span>
+  </header>
+  <main id="conteudo" class="ds">
+    <div>
+      <h1 class="titulo-grande">design system</h1>
+      <p class="sec__apoio">Cores, letras, cantos, traços e peças do site. Os valores moram em <code class="mono">css/tokens.css</code>; esta página só mostra.</p>
+    </div>
+
+    <section class="ds__sec" aria-labelledby="h-cor">
+      <h2 class="mono sec__rotulo" id="h-cor">cor</h2>
+      <div class="ds__prop mono">
+        <p>branco #FFFFFF<br>--cor-campo<br>55 a 65%: o fundo</p>
+        <p>vermelho #A81616<br>--cor-destaque<br>20 a 25%</p>
+        <p>preto #0A0A0A<br>--cor-texto<br>10 a 20%</p>
+      </div>
+      <p class="ds__texto">Preto é texto e traço, nunca fundo de bloco. Um bloco muda de cor com <code class="mono">data-tom="vermelho"</code> ou <code class="mono">data-tom="branco"</code>.</p>
+    </section>
+
+    <section class="ds__sec" aria-labelledby="h-tipo">
+      <h2 class="mono sec__rotulo" id="h-tipo">tipografia</h2>
+      <p class="titulo-grande">título grande</p>
+      <p class="mono">.titulo-grande · --sans 900 · minúsculas · entrelinha .92</p>
+      <p class="cartao__titulo">Título de cartão</p>
+      <p class="mono">.cartao__titulo · --sans 900 · entrelinha 1.05</p>
+      <p class="sec__apoio sec__apoio--solto">Texto de apoio, logo abaixo do título.</p>
+      <p class="mono">.sec__apoio · --sans 400 · entrelinha 1.35</p>
+      <p class="ds__texto">Texto corrido, de 16 a 18px, com entrelinha 1.5.</p>
+      <p class="mono">.mono · --mono 400 · .78rem · rótulo, data, status e ajuda de campo</p>
+    </section>
+
+    <section class="ds__sec" aria-labelledby="h-raio">
+      <h2 class="mono sec__rotulo" id="h-raio">cantos</h2>
+      <div class="ds__grade">
+        <div class="ds__item"><div class="ds__raio ds__raio--cartao"></div><p><strong>cartão</strong></p><p class="mono">--raio · 20px<br>cartões, faixas, painéis, fotos</p></div>
+        <div class="ds__item"><div class="ds__raio ds__raio--campo"></div><p><strong>campo</strong></p><p class="mono">--raio-campo · 10px<br>campos, opções, avisos, código</p></div>
+        <div class="ds__item"><div class="ds__raio ds__raio--mini"></div><p><strong>detalhe</strong></p><p class="mono">--raio-mini · 4px<br>foco em link, código na linha</p></div>
+        <div class="ds__item"><div class="ds__raio ds__raio--pilula"></div><p><strong>pílula</strong></p><p class="mono">--raio-pilula · 999px<br>botões, abas, etiquetas</p></div>
+      </div>
+      <div class="ds__bloco">
+        <p>Quem está dentro usa um degrau menor do que quem está fora. A pílula entra em qualquer um.</p>
+        <div class="ds__dentro"><p>campo dentro do cartão</p><span class="status">etiqueta</span></div>
+      </div>
+    </section>
+
+    <section class="ds__sec" aria-labelledby="h-traco">
+      <h2 class="mono sec__rotulo" id="h-traco">traços</h2>
+      <div class="ds__grade">
+        <div class="ds__item"><div class="ds__traco"></div><p class="mono">--traco · 2px<br>contorno e divisória de seção</p></div>
+        <div class="ds__item"><div class="ds__traco ds__traco--fino"></div><p class="mono">--traco-fino · 1px<br>linha entre itens, dentro de um cartão</p></div>
+        <div class="ds__item"><div class="ds__traco--forte"></div><p class="mono">--traco-forte · 4px<br>lateral de nota e citação</p></div>
+        <div class="ds__item"><div class="ds__traco--foco"></div><p class="mono">--traco-foco · 3px<br>anel de foco</p></div>
+      </div>
+      <p class="ds__texto">Divisória é reta, de ponta a ponta, e nunca vem colada em outra. Tracejado quer dizer provisório: em andamento, travado ou aviso.</p>
+    </section>
+
+    <section class="ds__sec" aria-labelledby="h-espaco">
+      <h2 class="mono sec__rotulo" id="h-espaco">espaço</h2>
+      <div class="ds__item"><div class="ds__espaco ds__espaco--pad"></div><p class="mono">--pad · 16 a 48px · margem lateral da página</p></div>
+      <div class="ds__item"><div class="ds__espaco ds__espaco--secao"></div><p class="mono">--espaco-secao · 48 a 96px · respiro entre seções</p></div>
+    </section>
+
+    <section class="ds__sec" aria-labelledby="h-botao">
+      <h2 class="mono sec__rotulo" id="h-botao">botões</h2>
+      <div class="ds__grade">
+        <div class="ds__item"><div><button type="button" class="cta cta--cheio">principal</button></div><p class="mono">.cta .cta--cheio<br>um por formulário ou bloco</p></div>
+        <div class="ds__item"><div><button type="button" class="cta">abrir</button></div><p class="mono">.cta<br>ação comum; a seta leva a algum lugar</p></div>
+        <div class="ds__item"><div><button type="button" class="cta cta--sem-seta">baixar</button></div><p class="mono">.cta .cta--sem-seta<br>ação que acontece ali mesmo</p></div>
+        <div class="ds__item"><div><button type="button" class="cta cta--discreto">excluir</button></div><p class="mono">.cta .cta--discreto<br>excluir e remover</p></div>
+        <div class="ds__item"><div><button type="button" class="cta cta--sem-seta cta--pequeno">sair</button></div><p class="mono">.cta .cta--pequeno<br>barra e apoio</p></div>
+      </div>
+      <div class="ds__bloco" data-tom="vermelho">
+        <div class="ds__linha"><button type="button" class="cta cta--branco">principal no vermelho</button><button type="button" class="cta">comum no vermelho</button></div>
+        <p class="mono">.cta--branco no lugar de .cta--cheio</p>
+      </div>
+      <p class="ds__texto">O botão tem a largura do texto. Largura total só com <code class="mono">.cta--largo</code>, e aí o texto fica no centro.</p>
+      <h3 class="mono">estados</h3>
+      <div class="ds__grade">
+        <div class="ds__item"><div><span class="cta ds__foco">com foco</span></div><p class="mono">anel de 3px, vermelho no branco e branco no vermelho</p></div>
+        <div class="ds__item"><div><button type="button" class="cta" disabled>desabilitado</button></div><p class="mono">mais claro, sem mudar no hover</p></div>
+        <div class="ds__item"><div><button type="button" class="cta">passa o mouse</button></div><p class="mono">fundo e texto trocam de cor</p></div>
+      </div>
+    </section>
+
+    <section class="ds__sec" aria-labelledby="h-campo">
+      <h2 class="mono sec__rotulo" id="h-campo">campos</h2>
+      <div class="ds__grade">
+        <div class="campo"><label class="campo__rotulo" for="ds-nome">Nome</label><p class="campo__ajuda mono">A ajuda fica acima do campo.</p><input id="ds-nome" type="text"></div>
+        <div class="campo tem-erro"><label class="campo__rotulo" for="ds-mail">E-mail</label><input id="ds-mail" type="email" value="nome@" aria-invalid="true" aria-describedby="ds-erro"><p class="campo__erro" id="ds-erro">Falta o final do e-mail.</p></div>
+        <div class="campo"><label class="campo__rotulo" for="ds-sel">Lista</label><select id="ds-sel"><option>Primeira opção</option><option>Segunda opção</option></select></div>
+        <div class="campo"><label class="campo__rotulo" for="ds-arq">Arquivo</label><input id="ds-arq" type="file"></div>
+      </div>
+      <fieldset class="campo"><legend class="campo__rotulo">Opções</legend><div class="opcoes"><label class="opcao"><input type="radio" name="ds-op" checked> marcada</label><label class="opcao"><input type="radio" name="ds-op"> desmarcada</label></div></fieldset>
+      <p class="campo__aviso">Aviso: contorno tracejado em vermelho, sempre com texto.</p>
+    </section>
+
+    <section class="ds__sec" aria-labelledby="h-cartao">
+      <h2 class="mono sec__rotulo" id="h-cartao">cartões e etiquetas</h2>
+      <ul class="cartoes"><li class="cartao">
+        <div class="cartao__corpo"><h3 class="cartao__titulo">Título do cartão</h3><p class="mono">documento · data</p><p class="cartao__desc">Uma linha de descrição.</p></div>
+        <div class="cartao__acoes"><button type="button" class="cta">abrir</button><button type="button" class="cta cta--sem-seta">baixar</button><button type="button" class="cta cta--discreto">excluir</button></div>
+      </li></ul>
+      <div class="ds__linha"><span class="status" data-status="nao_iniciado">não iniciado</span><span class="status" data-status="em_andamento">em andamento</span><span class="status" data-status="enviado">enviado</span></div>
+      <p class="cl__nota">Nota: barra lateral de 4px, sem contorno e sem canto.</p>
+    </section>
+  </main>
+</body>
+</html>

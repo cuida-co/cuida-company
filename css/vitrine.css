@@ -2,7 +2,7 @@
 .vit { padding-top: var(--espaco-secao); }
 .vit__corpo { display: grid; gap: 1.5rem; margin-top: 2.5rem; grid-template-columns: minmax(14rem, 22rem) 1fr; align-items: start; }
 .vit__abas { display: grid; gap: .4rem; }
-.vit__aba { width: 100%; text-align: left; font: inherit; color: var(--cor-texto); background: transparent; border: var(--traco) solid transparent; border-radius: var(--raio); padding: .8rem 1rem; cursor: pointer; }
+.vit__aba { width: 100%; text-align: left; font: inherit; color: var(--cor-texto); background: transparent; border: var(--traco) solid transparent; border-radius: var(--raio-pilula); padding: .8rem 1.25rem; cursor: pointer; }
 .vit__aba:hover { border-color: var(--cor-texto); }
 .vit__aba[aria-selected="true"] { background: var(--cor-destaque); color: var(--cor-sobre-destaque); border-color: var(--cor-destaque); }
 .vit__painel { border: var(--traco) solid var(--cor-texto); border-radius: var(--raio); padding: clamp(1.25rem, 3vw, 2rem); }
@@ -15,7 +15,7 @@
 .vit__lista a > :nth-child(3) { grid-area: d; }
 .vit__lista a > :nth-child(4) { grid-area: s; }
 .vit__lista a > :nth-child(5) { grid-area: a; }
-.vit__status { font-size: .75rem; border: 1px solid currentColor; border-radius: var(--raio-pilula); padding: .2rem .6rem; white-space: nowrap; }
+.vit__status { font-size: .75rem; border: var(--traco) solid currentColor; border-radius: var(--raio-pilula); padding: .2rem .6rem; white-space: nowrap; }
 @media (max-width: 760px) {
   .vit__corpo { grid-template-columns: 1fr; }
   .vit__lista a { grid-template-columns: 2rem 1fr 1.25rem; grid-template-areas: "n t a" "n d a" "n s a"; }
@@ -26,6 +26,7 @@ html:not(.js) .vit__painel[hidden] { display: block; margin-top: 1rem; }
 @media (max-width: 600px) { .top__largo { display: none; } }
 
 /* ---------- painéis de exemplo (tools/vitrine.html) ---------- */
+/* exceção do DS: .dash imita a tela de outro produto, em escala reduzida; traço de 1px e raios próprios ficam soltos de propósito */
 #sistemas { padding-top: 0; }
 .pag-plat #sistemas { padding-top: calc(3.5rem + var(--espaco-secao) / 2); }
 .vit__painel { display: grid; gap: 1.5rem; min-width: 0; }

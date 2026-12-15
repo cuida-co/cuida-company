@@ -14,6 +14,7 @@ index.html        ESTRUTURA e texto das faixas (HTML semântico, sem estilo inli
 css/tokens.css    TOKENS: todas as cores, medidas e tipografia (primitivos → semânticos → tons)
 css/style.css     COMPONENTES: layout e aparência, usando só tokens semânticos
 css/fontes.css    @font-face (só carrega arquivos de fonte)
+ds/               página do design system, em /ds/ (noindex, fora do sitemap e dos menus); moldura em css/ds.css, referência escrita em produtos/cuida/DS.md no vault
 js/dados.js       CONTEÚDO EDITÁVEL da seção de setores, Implantação e aplicação (textos, preços, status, links, destino do formulário)
 js/implantacao.js monta essa seção a partir de dados.js (não editar para mudar texto)
 js/util.js        utilidades das duas versões (montar elementos, formatar reais, preencher valores da oferta)
