@@ -12,9 +12,10 @@
   var DATA = new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" });
   var DATAHORA = new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
   var STATUS = { nao_iniciado: "não começou", em_andamento: "em andamento", enviado: "enviado" };
-  var TIPOS = { md: "documento", html: "página", pdf: "PDF" }; // depois: app
-  // Nomes das áreas da conta, no singular e no plural da tela. A rota (#/a/) e o banco seguem "apps"; só o rótulo que a pessoa lê muda aqui.
-  var ROTULO_ENTREGAS = "entregas";
+  // Dois tipos de arquivo na conta: app (HTML, o que a pessoa vê e abre) e doc (md e pdf, material interno da Cuida).
+  // Hoje o tipo vem da extensão: não existe campo "interno" no banco, e o filtro é só desta tela (ver LEIA-ME).
+  var TIPOS = { md: "doc", html: "app", pdf: "doc (PDF)" };
+  function ehApp(a) { return a.tipo === "html"; }
 
   /* ---------- peças pequenas ---------- */
   // contexto: texto só para leitor de tela, para botões repetidos em lista ("Excluir" vira "Excluir: Diagnóstico da KIRA")
@@ -127,7 +128,7 @@
     var form = el("form", { class: "cl__form", novalidate: true }, [e.caixa, envia, m]);
     var apoio = el("div", { class: "cl__apoio" });
     var titulo = el("h1", { class: "titulo-grande cl__titulo", text: "entra na sua conta." });
-    var lead = el("p", { class: "sec__apoio", text: local ? "Modo de teste: escolhe um e-mail e entra. Nenhum link é enviado." : "Seus questionários e as entregas da Cuida ficam aqui. Pra entrar não precisa de senha: a gente manda um link e um código pro seu e-mail." });
+    var lead = el("p", { class: "sec__apoio", text: local ? "Modo de teste: escolhe um e-mail e entra. Nenhum link é enviado." : "Seus questionários e os apps da Cuida ficam aqui. Pra entrar não precisa de senha: a gente manda um link e um código pro seu e-mail." });
     var leadInicial = lead.textContent;
 
     form.addEventListener("submit", async function (ev) {
@@ -268,7 +269,7 @@
       if (!n.entrada.value.trim()) { fala(m, "Falta o nome do cliente.", true, n.entrada); n.entrada.focus(); return; }
       if (!e.entrada.value.trim()) { fala(m, "Falta o e-mail de quem vai entrar.", true, e.entrada); e.entrada.focus(); return; }
       ok.disabled = true; fala(m, "Criando…");
-      try { var novo = await API.criarCliente({ nome: n.entrada.value, contato: c.entrada.value, instagram: i.entrada.value, email: e.entrada.value }); avisa("Cliente criado. Agora dá pra adicionar um questionário ou subir uma entrega."); location.hash = "#/c/" + novo.id; }
+      try { var novo = await API.criarCliente({ nome: n.entrada.value, contato: c.entrada.value, instagram: i.entrada.value, email: e.entrada.value }); avisa("Cliente criado. Agora dá pra adicionar um questionário ou subir um app ou doc."); location.hash = "#/c/" + novo.id; }
       catch (x) { fala(m, x.message, true); ok.disabled = false; }
     });
     return el("section", { class: "cl__sec", "aria-label": "novo cliente" }, [abre, form]);
@@ -284,7 +285,7 @@
     b.disabled = false; b.firstChild.textContent = rot;
   }
 
-  // Cada área da conta é uma "seção": rótulo + conteúdo. Hoje são questionários e entregas (e "pedidos", só com o e-mail).
+  // Cada área da conta é uma "seção": rótulo + conteúdo. Hoje são questionários, apps e (só pra Cuida) docs, mais "pedidos" com o e-mail.
   // Quando entrar o pedido de software e o andamento, é mais uma seção nesta lista, sem mexer no resto da tela.
   function secao(id, rotulo, filhos) {
     return el("section", { class: "cl__sec", "aria-labelledby": "h-" + id }, [el("h2", { class: "mono sec__rotulo", id: "h-" + id, text: rotulo })].concat(filhos));
@@ -293,9 +294,11 @@
   async function viewPainel(r, id, semLista) {
     var dados = await Promise.all([API.obterCliente(id), API.listarQuestionarios(id), API.listarApps(id)]);
     if (r !== rodada) return;
-    var cli = dados[0], qs = dados[1], arts = dados[2];
+    var cli = dados[0], qs = dados[1], todos = dados[2];
     if (!cli) throw new Error("Essa conta não existe ou você não tem acesso a ela.");
     var admin = perfil.admin, m = msg();
+    // docs são internos: só a Cuida vê. A cliente vê os apps.
+    var apps = todos.filter(ehApp), docs = admin ? todos.filter(function (a) { return !ehApp(a); }) : [];
     var pendentes = qs.filter(function (q) { return q.status !== "enviado"; }).length;
 
     var listaQ = qs.length ? el("ul", { class: "cartoes" }, qs.map(function (q) {
@@ -312,29 +315,34 @@
       ]);
     })) : el("p", { class: "cl__vazio", text: admin ? "Nenhum questionário nesta conta. Adiciona um lá embaixo." : "Nada pra responder por enquanto." });
 
-    var listaA = arts.length ? el("ul", { class: "cartoes" }, arts.map(function (a) {
-      var bx = botao("Baixar", "cta--sem-seta", null, a.titulo);
-      bx.addEventListener("click", function () { baixa(a, bx, m); });
-      var acoes = [el("a", { class: "cta", href: "#/a/" + a.id }, ["Abrir", el("span", { class: "sr", text: ": " + a.titulo })]), bx];
-      if (admin) acoes.push(botao("Excluir", "cta--sem-seta cta--pequeno", async function () {
-        if (!window.confirm("Excluir “" + a.titulo + "” desta conta? O arquivo some e não tem como desfazer.")) return;
-        try { await API.excluirApp(a); avisa("Entrega excluída."); rota(); } catch (x) { fala(m, x.message, true); }
-      }, a.titulo));
-      return el("li", { class: "cartao" }, [
-        el("div", { class: "cartao__corpo" }, [
-          el("h3", { class: "cartao__titulo", text: a.titulo }),
-          el("p", { class: "mono", text: (TIPOS[a.tipo] || a.tipo) + " · " + DATA.format(new Date(a.criado_em)) }),
-          a.descricao ? el("p", { class: "cartao__desc", text: a.descricao }) : null
-        ]),
-        el("div", { class: "cartao__acoes" }, acoes)
-      ]);
-    })) : el("p", { class: "cl__vazio", text: admin ? "Nenhuma entrega nesta conta. Sobe uma lá embaixo." : "Ainda não tem nada aqui. Quando a Cuida entregar alguma coisa, ela aparece nesta lista." });
+    function lista(itens, vazio, excluido) {
+      return itens.length ? el("ul", { class: "cartoes" }, itens.map(function (a) {
+        var bx = botao("Baixar", "cta--sem-seta", null, a.titulo);
+        bx.addEventListener("click", function () { baixa(a, bx, m); });
+        var acoes = [el("a", { class: "cta", href: "#/a/" + a.id }, ["Abrir", el("span", { class: "sr", text: ": " + a.titulo })]), bx];
+        if (admin) acoes.push(botao("Excluir", "cta--sem-seta cta--pequeno", async function () {
+          if (!window.confirm("Excluir “" + a.titulo + "” desta conta? O arquivo some e não tem como desfazer.")) return;
+          try { await API.excluirApp(a); avisa(excluido); rota(); } catch (x) { fala(m, x.message, true); }
+        }, a.titulo));
+        return el("li", { class: "cartao" }, [
+          el("div", { class: "cartao__corpo" }, [
+            el("h3", { class: "cartao__titulo", text: a.titulo }),
+            el("p", { class: "mono", text: (TIPOS[a.tipo] || a.tipo) + " · " + DATA.format(new Date(a.criado_em)) }),
+            a.descricao ? el("p", { class: "cartao__desc", text: a.descricao }) : null
+          ]),
+          el("div", { class: "cartao__acoes" }, acoes)
+        ]);
+      })) : el("p", { class: "cl__vazio", text: vazio });
+    }
+    var listaA = lista(apps, admin ? "Nenhum app nesta conta. Sobe um lá embaixo (arquivo .html)." : "Ainda não tem nada aqui. Quando a Cuida entregar um app, ele aparece nesta lista.", "App excluído.");
+    var listaD = admin ? lista(docs, "Nenhum doc nesta conta. Sobe um lá embaixo (arquivo .md ou .pdf).", "Doc excluído.") : null;
 
     var secQ = secao("q", "questionários", [listaQ]);
-    var secE = secao("e", ROTULO_ENTREGAS, [listaA]);
-    // quem ainda tem o que responder vê o questionário primeiro; depois que tudo foi enviado, a entrega sobe
-    var secoes = (pendentes || !arts.length) ? [secQ, secE] : [secE, secQ];
-    if (!admin) secoes.push(secao("p", "pedidos", [el("p", { class: "cl__vazio" }, ["Quer um ajuste numa entrega, ou uma coisa nova? Escreve pra ", email(), "."])]));
+    var secE = secao("e", "apps", [listaA]);
+    // quem ainda tem o que responder vê o questionário primeiro; depois que tudo foi enviado, o app sobe
+    var secoes = (pendentes || !apps.length) ? [secQ, secE] : [secE, secQ];
+    if (admin) secoes.push(secao("d", "docs · só a Cuida vê", [listaD]));
+    if (!admin) secoes.push(secao("p", "pedidos", [el("p", { class: "cl__vazio" }, ["Quer um ajuste num app, ou uma coisa nova? Escreve pra ", email(), "."])]));
 
     var filhos = [
       el("h1", { class: "titulo-grande cl__titulo", "data-grafia": "fixa", text: cli.nome }),
@@ -356,15 +364,15 @@
       try { await API.criarQuestionario(cli.id, QDEFS[sel.value]); avisa("Questionário adicionado."); rota(); } catch (x) { fala(m, x.message, true); }
     }) : null;
 
-    // subir entrega (arquivo)
-    var t = campo("up-titulo", "Título da entrega", { required: true, autocomplete: "off" });
+    // subir arquivo: .html vira app (a cliente vê), .md e .pdf viram doc (só a Cuida)
+    var t = campo("up-titulo", "Título", { required: true, autocomplete: "off" });
     var d = campo("up-desc", "Descrição (opcional)", { autocomplete: "off", ajuda: "Uma linha: o que é e pra que serve." });
-    var f = campo("up-arq", "Arquivo", { tipo: "file", required: true, accept: ".md,.markdown,.html,.htm,.pdf", ajuda: "Aceita .md, .html e .pdf, até 20 MB. HTML roda isolado e não enxerga a conta." });
+    var f = campo("up-arq", "Arquivo", { tipo: "file", required: true, accept: ".md,.markdown,.html,.htm,.pdf", ajuda: "Até 20 MB. .html vira app e a cliente vê. .md e .pdf viram doc e ficam só com a Cuida. O app roda isolado e não enxerga a conta." });
     f.entrada.addEventListener("change", function () {
       var a = f.entrada.files[0]; if (a && !t.entrada.value) t.entrada.value = a.name.replace(/\.[a-z0-9]+$/i, "").replace(/[-_]+/g, " ");
     });
     var mu = msg(), ok = el("button", { type: "submit", class: "cta cta--cheio", text: "Subir pra conta" });
-    var fu = el("form", { class: "cl__form", novalidate: true }, [el("h3", { class: "campo__rotulo", text: "Subir uma entrega" }), t.caixa, d.caixa, f.caixa, ok, mu]);
+    var fu = el("form", { class: "cl__form", novalidate: true }, [el("h3", { class: "campo__rotulo", text: "Subir app ou doc" }), t.caixa, d.caixa, f.caixa, ok, mu]);
     fu.addEventListener("submit", async function (ev) {
       ev.preventDefault();
       var arq = f.entrada.files[0];
@@ -372,7 +380,7 @@
       if (!t.entrada.value.trim()) { fala(mu, "Falta o título.", true, t.entrada); t.entrada.focus(); return; }
       try { API.checaArquivo(arq); } catch (x) { fala(mu, x.message, true, f.entrada); return; }
       ok.disabled = true; fala(mu, "Subindo…");
-      try { var titulo = t.entrada.value.trim(); await API.subirApp(cli.id, { titulo: titulo, descricao: d.entrada.value, arquivo: arq }); avisa("Entrega subida: " + titulo + "."); rota(); }
+      try { var titulo = t.entrada.value.trim(); await API.subirApp(cli.id, { titulo: titulo, descricao: d.entrada.value, arquivo: arq }); avisa((/\.html?$/i.test(arq.name) ? "App subido: " : "Doc subido: ") + titulo + "."); rota(); }
       catch (x) { fala(mu, x.message, true); ok.disabled = false; }
     });
 
@@ -511,7 +519,7 @@
   async function viewApp(r, id) {
     var a = await API.obterApp(id);
     if (r !== rodada) return;
-    if (!a) throw new Error("Não achei essa entrega, ou ela não é da sua conta.");
+    if (!a || (!perfil.admin && !ehApp(a))) throw new Error("Não achei esse app, ou ele não é da sua conta.");
     var res = await API.abrirApp(a);
     if (r !== rodada) return;
     var cli = await API.obterCliente(a.cliente_id), url = URL.createObjectURL(res.blob), m = msg(), corpo, extra = [];
