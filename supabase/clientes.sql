@@ -109,9 +109,14 @@ as $$
     where z.id = q and z.status <> 'enviado' and cuida.eh_membro(z.cliente_id))
 $$;
 
-revoke all on function cuida.eh_admin(), cuida.eh_membro(uuid), cuida.pode_ver_questionario(uuid), cuida.pode_escrever_resposta(uuid) from public, anon;
+-- app (html) é o que o cliente vê; doc (md, pdf) é interno e só o admin lê
+create or replace function cuida.pode_ver_app(cliente uuid, tipo_do_arquivo text)
+returns boolean language sql stable security definer set search_path = cuida
+as $$ select cuida.eh_admin() or (tipo_do_arquivo = 'html' and cuida.eh_membro(cliente)) $$;
+
+revoke all on function cuida.eh_admin(), cuida.eh_membro(uuid), cuida.pode_ver_questionario(uuid), cuida.pode_escrever_resposta(uuid), cuida.pode_ver_app(uuid, text) from public, anon;
 grant execute on function cuida.email_do_login() to authenticated;
-grant execute on function cuida.eh_admin(), cuida.eh_membro(uuid), cuida.pode_ver_questionario(uuid), cuida.pode_escrever_resposta(uuid) to authenticated;
+grant execute on function cuida.eh_admin(), cuida.eh_membro(uuid), cuida.pode_ver_questionario(uuid), cuida.pode_escrever_resposta(uuid), cuida.pode_ver_app(uuid, text) to authenticated;
 
 -- ============================================================
 -- 3. gatilhos
@@ -237,9 +242,9 @@ drop policy if exists respostas_atualiza on cuida.respostas;
 create policy respostas_atualiza on cuida.respostas for update to authenticated
   using (cuida.pode_escrever_resposta(questionario_id)) with check (cuida.pode_escrever_resposta(questionario_id));
 
--- apps: membro lê os da própria conta; só admin escreve
+-- apps: membro lê só os apps (html) da própria conta; docs (md, pdf) são internos, só o admin lê; só admin escreve
 drop policy if exists apps_ler on cuida.apps;
-create policy apps_ler on cuida.apps for select to authenticated using (cuida.eh_admin() or cuida.eh_membro(cliente_id));
+create policy apps_ler on cuida.apps for select to authenticated using (cuida.pode_ver_app(cliente_id, tipo));
 drop policy if exists apps_admin_insere on cuida.apps;
 create policy apps_admin_insere on cuida.apps for insert to authenticated with check (cuida.eh_admin());
 drop policy if exists apps_admin_atualiza on cuida.apps;
@@ -257,13 +262,15 @@ on conflict (id) do update
   set public = false, file_size_limit = 20971520,
       allowed_mime_types = array['text/markdown', 'text/plain', 'text/html', 'application/pdf'];
 
--- a primeira pasta do caminho é o id do cliente; só quem é membro dele (ou admin) lê; só admin escreve
+-- a primeira pasta do caminho é o id do cliente; admin lê tudo; membro lê só o arquivo de um app (html) da própria conta,
+-- nunca o de um doc (md, pdf). Só admin escreve.
 create or replace function cuida.pode_ler_objeto(nome text)
 returns boolean language sql stable security definer set search_path = cuida
 as $$
   select cuida.eh_admin() or case
     when split_part(nome, '/', 1) ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
     then cuida.eh_membro(split_part(nome, '/', 1)::uuid)
+         and exists (select 1 from cuida.apps a where a.caminho = nome and a.tipo = 'html')
     else false end
 $$;
 revoke all on function cuida.pode_ler_objeto(text) from public, anon;

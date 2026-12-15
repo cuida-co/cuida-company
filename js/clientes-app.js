@@ -80,6 +80,39 @@
     if (quadro) { var t = recado; recado = ""; setTimeout(function () { fala(quadro, t); }, 80); }
   }
 
+  // Cabeçalho e rodapé do site são de vitrine (produtos, kits, Instagram). Com a pessoa logada, trocam por um par de conta:
+  // início e ajuda em cima, o e-mail da Cuida embaixo. Sem login (ou ao sair), volta o que veio no HTML.
+  var moldura = { logado: false, nav: null, rodape: null };
+  function trocaMoldura() {
+    var nav = document.querySelector("header.top nav"), rodape = document.querySelector("footer.foot");
+    if (!nav || !rodape || moldura.logado === !!perfil) return;
+    if (!moldura.nav) {
+      moldura.nav = { filhos: [].slice.call(nav.childNodes), rotulo: nav.getAttribute("aria-label") };
+      moldura.rodape = [].slice.call(rodape.childNodes);
+    }
+    moldura.logado = !!perfil;
+    if (perfil) {
+      nav.setAttribute("aria-label", "sua conta");
+      nav.replaceChildren(el("ul", { class: "top__menu" }, [
+        el("li", {}, [el("a", { href: "#/", text: "início" })]),
+        el("li", {}, [el("a", { href: "mailto:", "data-mail": true, "data-assunto": "Área de clientes", text: "ajuda" })])
+      ]));
+      rodape.replaceChildren(
+        el("h2", { class: "foot__call", text: "dúvida? chama." }),
+        el("p", { class: "foot__mail-row" }, [el("a", { class: "foot__mail", href: "mailto:", "data-mail": true, "data-mostra": true, text: "e-mail da Cuida" })]),
+        el("div", { class: "foot__base mono" }, [
+          el("p", { text: "Cuida Company · Salvador/BA" }),
+          el("ul", { class: "foot__redes" }, [el("li", {}, [el("a", { href: "../", text: "site da Cuida" })])])
+        ])
+      );
+      if (window.CUIDA_APLICA_EMAIL) { window.CUIDA_APLICA_EMAIL(nav); window.CUIDA_APLICA_EMAIL(rodape); }
+    } else {
+      nav.setAttribute("aria-label", moldura.nav.rotulo);
+      nav.replaceChildren.apply(nav, moldura.nav.filhos);
+      rodape.replaceChildren.apply(rodape, moldura.rodape);
+    }
+  }
+
   async function sair() {
     // grava o que ainda está na fila (questionário) antes de derrubar a sessão
     if (saida) { var s = saida; saida = null; try { await s(); } catch (e) { /* sem o que fazer */ } }
@@ -552,6 +585,7 @@
   async function rota() {
     var r = ++rodada;
     raiz.setAttribute("aria-busy", "true");
+    trocaMoldura();
     if (saida) { var s = saida; saida = null; try { await s(); } catch (e) { /* sem o que fazer */ } }
     if (r !== rodada) return;
     var p = location.hash.replace(/^#\/?/, "").split("/");
