@@ -1,7 +1,7 @@
 /* cuida: área de clientes (/clientes/). Só tokens semânticos de css/tokens.css; reaproveita .campo, .cta, .sec__rotulo, .titulo-grande de style.css. */
 
 .cl { padding: calc(3.5rem + var(--espaco-secao) / 3) var(--pad) var(--espaco-secao); min-height: 70svh; }
-.cl > div { max-width: 60rem; margin: 0 auto; display: grid; gap: 1.5rem; }
+.cl > div { display: grid; gap: 1.5rem; } /* tela toda: só a margem lateral do site (--pad); cada bloco limita a própria largura de leitura */
 .cl__titulo { font-size: clamp(2rem, 6vw, 4.25rem); max-width: 22ch; }
 .cl__titulo:focus { outline: none; }
 .cl__meta { margin-top: -.75rem; }
@@ -59,7 +59,22 @@ button.cta.cta--cheio:disabled:hover { background: var(--cor-destaque); color: v
 /* seções e cartões */
 .cl__sec { display: grid; gap: 1rem; margin-top: .75rem; }
 .cl__sec .sec__rotulo { margin-bottom: .25rem; }
-.cartoes { display: grid; gap: .75rem; }
+.cartoes { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr)); }
+.cartoes .cartao { grid-template-columns: minmax(0, 1fr); align-content: space-between; }
+.cartoes .cartao__acoes { justify-content: flex-start; }
+
+/* cabeçalho da lista (título e botão de novo cliente), busca e linhas compactas */
+.cl__cab { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: .75rem 1.5rem; }
+.cl__cab .cta { flex: none; }
+.cl__busca { display: grid; gap: .5rem; max-width: 28rem; }
+.cl__conta { margin: 0; }
+.cl .campo input[type="search"] { width: 100%; font: inherit; color: var(--cor-texto); background: var(--cor-campo); border: var(--traco) solid var(--cor-texto); border-radius: calc(var(--raio) / 2); padding: .75rem 1rem; min-height: 2.75rem; } /* o style.css só cobre text e email */
+.linhas { border-top: var(--traco) solid var(--cor-texto); }
+.linha { display: grid; grid-template-columns: minmax(12rem, 2fr) minmax(0, 3fr) auto; align-items: center; gap: .25rem 1.5rem; padding: .7rem 0; border-bottom: var(--traco) solid var(--cor-texto); }
+.linha[hidden] { display: none; }
+.linha__nome { font-weight: 900; font-size: clamp(1.1rem, 2vw, 1.4rem); letter-spacing: -.03em; line-height: 1.1; overflow-wrap: anywhere; }
+.linha__det { overflow-wrap: anywhere; }
+@media (max-width: 640px) { .linha { grid-template-columns: minmax(0, 1fr); padding: .9rem 0; } .linha .cta { justify-self: start; margin-top: .35rem; } }
 .cartao { border: var(--traco) solid var(--cor-texto); border-radius: var(--raio); padding: 1.1rem 1.25rem; display: grid; gap: .9rem 1.5rem; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
 .cartao__corpo { display: grid; gap: .3rem; min-width: 0; }
 .cartao__titulo { font-weight: 900; font-size: clamp(1.25rem, 2.5vw, 1.75rem); letter-spacing: -.03em; line-height: 1.05; overflow-wrap: anywhere; }
@@ -83,6 +98,7 @@ button.cta.cta--cheio:disabled:hover { background: var(--cor-destaque); color: v
 .cl__admin { border-top: var(--traco) solid var(--cor-destaque); padding-top: 1rem; }
 .cl__admin-grade { display: grid; gap: 2.5rem; }
 @media (min-width: 900px) { .cl__admin-grade { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1280px) { .cl__admin-grade { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .cl__membros { display: grid; gap: .5rem; }
 .cl__membros li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; border-bottom: var(--traco) solid var(--cor-texto); padding: .4rem 0; overflow-wrap: anywhere; }
 

@@ -268,22 +268,45 @@
         el("div", { class: "cl__acoes-linha" }, [botao("Entrar com outro e-mail", "", sair)])
       ]);
     }
-    var cartoes = lista.map(function (c) {
-      return el("li", { class: "cartao" }, [
-        el("div", { class: "cartao__corpo" }, [
-          el("h3", { class: "cartao__titulo", "data-grafia": "fixa", text: c.nome }),
-          el("p", { class: "mono", text: [c.contato, c.instagram].filter(Boolean).join(" · ") })
-        ]),
-        el("div", { class: "cartao__acoes" }, [el("a", { class: "cta", href: "#/c/" + c.id }, ["Abrir conta", el("span", { class: "sr", text: " de " + c.nome })])])
+    // lista em linhas compactas: nome, contato e o botão na mesma linha. Com 6 contas ou mais entra a busca.
+    var linhas = lista.map(function (c) {
+      var det = [c.contato, c.instagram].filter(Boolean).join(" · ");
+      var li = el("li", { class: "linha" }, [
+        el("h3", { class: "linha__nome", "data-grafia": "fixa", text: c.nome }),
+        el("p", { class: "mono linha__det", text: det }),
+        el("a", { class: "cta cta--pequeno", href: "#/c/" + c.id }, ["Abrir conta", el("span", { class: "sr", text: " de " + c.nome })])
       ]);
+      return { li: li, busca: sem(c.nome + " " + det) };
     });
-    var filhos = [
-      el("h1", { class: "titulo-grande cl__titulo", text: perfil.admin ? "clientes" : "suas contas" }),
-      lista.length ? el("ul", { class: "cartoes" }, cartoes) : el("p", { class: "sec__apoio", text: "Nenhum cliente ainda. Cria o primeiro abaixo." })
-    ];
-    if (perfil.admin) filhos.push(formNovoCliente());
+    var novo = perfil.admin ? formNovoCliente() : null;
+    var filhos = [el("div", { class: "cl__cab" }, [el("h1", { class: "titulo-grande cl__titulo", text: perfil.admin ? "clientes" : "suas contas" }), novo ? novo.abre : null])];
+    if (novo) filhos.push(novo.form);
+    if (!lista.length) {
+      filhos.push(el("p", { class: "sec__apoio", text: perfil.admin ? "Nenhum cliente ainda. Usa o botão “Novo cliente” pra criar o primeiro." : "Nenhuma conta por aqui." }));
+    } else {
+      var ul = el("ul", { class: "linhas" }, linhas.map(function (x) { return x.li; }));
+      if (lista.length >= 6) {
+        var b = campo("busca-cliente", "Buscar cliente", { tipo: "search", autocomplete: "off", dica: "nome, contato ou @" });
+        var conta = el("p", { class: "mono cl__conta", role: "status", text: lista.length + " clientes" });
+        var fb = el("form", { class: "cl__busca", role: "search", novalidate: true }, [b.caixa, conta]);
+        fb.addEventListener("submit", function (ev) { ev.preventDefault(); });
+        b.entrada.addEventListener("input", function () {
+          var q = sem(b.entrada.value).split(/\s+/).filter(Boolean), n = 0;
+          linhas.forEach(function (x) {
+            var bate = q.every(function (t) { return x.busca.indexOf(t) >= 0; });
+            x.li.hidden = !bate; if (bate) n++;
+          });
+          conta.textContent = !q.length ? lista.length + " clientes" : n ? n + " de " + lista.length + " clientes" : "Nenhum cliente com “" + b.entrada.value.trim() + "”.";
+        });
+        filhos.push(fb);
+      }
+      filhos.push(ul);
+    }
     mostra("Clientes", filhos);
   }
+
+  // minúsculas e sem acento, pra busca
+  function sem(t) { return String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
 
   function formNovoCliente() {
     var n = campo("nc-nome", "Nome do cliente", { required: true, autocomplete: "off", dica: "KIRA, registro de marca" });
@@ -305,7 +328,7 @@
       try { var novo = await API.criarCliente({ nome: n.entrada.value, contato: c.entrada.value, instagram: i.entrada.value, email: e.entrada.value }); avisa("Cliente criado. Agora dá pra adicionar um questionário ou subir um app ou doc."); location.hash = "#/c/" + novo.id; }
       catch (x) { fala(m, x.message, true); ok.disabled = false; }
     });
-    return el("section", { class: "cl__sec", "aria-label": "novo cliente" }, [abre, form]);
+    return { abre: abre, form: form };
   }
 
   /* ---------- painel do cliente ---------- */
