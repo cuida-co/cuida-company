@@ -1,6 +1,6 @@
 -- cuida: testes das políticas de acesso (RLS) da área de clientes e das demandas internas (admin-only).
 -- Roda no SQL Editor do Supabase (tudo dentro de uma transação que termina em ROLLBACK: não deixa dado) ou no
--- Postgres local via supabase/testes/rodar-local.sh. Cada bloco imprime "ok: ..." ou aborta com "FALHA: ...".
+-- Postgres local via supabase/testes/rodar-local.sh. Pode rodar num banco com dados reais: as contagens do admin só olham as linhas de teste. Cada bloco imprime "ok: ..." ou aborta com "FALHA: ...".
 -- Regra de ouro: cliente A nunca lê nem escreve nada do cliente B.
 
 begin;
@@ -178,9 +178,9 @@ set local role authenticated;
 do $$
 declare n int;
 begin
-  select count(*) into n from cuida.clientes; if n <> 2 then raise exception 'FALHA: admin vê % clientes (esperado 2)', n; end if;
-  select count(*) into n from cuida.apps; if n <> 5 then raise exception 'FALHA: admin vê % apps (esperado 5, docs inclusos)', n; end if;
-  select count(*) into n from storage.objects where bucket_id = 'cuida-clientes'; if n <> 5 then raise exception 'FALHA: admin vê % arquivos (esperado 5, docs inclusos)', n; end if;
+  select count(*) into n from cuida.clientes where slug in ('cliente-a', 'cliente-b'); if n <> 2 then raise exception 'FALHA: admin vê % clientes de teste (esperado 2)', n; end if;
+  select count(*) into n from cuida.apps where cliente_id in ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'); if n <> 5 then raise exception 'FALHA: admin vê % apps (esperado 5, docs inclusos)', n; end if;
+  select count(*) into n from storage.objects where bucket_id = 'cuida-clientes' and (name like 'aaaaaaaa-%' or name like 'bbbbbbbb-%'); if n <> 5 then raise exception 'FALHA: admin vê % arquivos (esperado 5, docs inclusos)', n; end if;
   insert into cuida.clientes (slug, nome) values ('cliente-c', 'Cliente C');
   insert into cuida.membros_cliente (cliente_id, email) select id, 'c@teste.dev' from cuida.clientes where slug = 'cliente-c';
   insert into cuida.respostas (questionario_id, campo, valor) values ('b1000000-0000-4000-8000-000000000001', 'f2', 'preenchido na call');
@@ -189,7 +189,7 @@ begin
   update cuida.respostas set valor = 'ajuste do admin' where questionario_id = 'b1000000-0000-4000-8000-000000000001' and campo = 'f2';
   get diagnostics n = row_count; if n <> 1 then raise exception 'FALHA: admin não editou questionário enviado'; end if;
   insert into storage.objects (bucket_id, name) values ('cuida-clientes', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/novo.html');
-  select count(*) into n from cuida.demandas; if n <> 1 then raise exception 'FALHA: admin vê % demandas (esperado 1)', n; end if;
+  select count(*) into n from cuida.demandas where slug = 'demanda-interna'; if n <> 1 then raise exception 'FALHA: admin não vê a demanda de teste'; end if;
   insert into cuida.demandas (slug, titulo, projeto, status, prioridade) values ('nova-do-admin', 'Criada pelo admin', 'KIRA', 'em_andamento', 'alta');
   update cuida.demandas set status = 'feita' where slug = 'nova-do-admin';
   get diagnostics n = row_count; if n <> 1 then raise exception 'FALHA: admin não atualizou demanda'; end if;
@@ -198,7 +198,7 @@ begin
   exception when check_violation then null; end;
   delete from cuida.demandas where slug = 'nova-do-admin';
   get diagnostics n = row_count; if n <> 1 then raise exception 'FALHA: admin não apagou demanda'; end if;
-  select count(*) into n from cuida.admins; if n <> 1 then raise exception 'FALHA: admin não lê a lista de admins'; end if;
+  select count(*) into n from cuida.admins where email = 'admin@teste.dev'; if n <> 1 then raise exception 'FALHA: admin não lê a lista de admins'; end if;
   begin insert into cuida.admins (email) values ('outro@teste.dev'); raise exception 'FALHA: admin se promoveu pela API';
   exception when insufficient_privilege then null; end;
   raise notice 'ok: admin (e-mail case-insensitive) lê tudo, cria cliente e membro, preenche pelo cliente, sobe arquivo; não cria admin pela API';
