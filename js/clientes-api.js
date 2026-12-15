@@ -8,6 +8,9 @@
   var MIME = { md: "text/markdown", html: "text/html", pdf: "application/pdf" };
   var LIMITE = 20 * 1024 * 1024;
 
+  var MSG_PERMISSAO = "Você não tem permissão pra isso.";
+  var MSG_JA_EXISTE = "Isso já está cadastrado.";
+  var MSG_EMAIL = "Esse e-mail não parece completo. Confere o @ e o final (.com).";
   function erro(msg) { return new Error(msg); }
   function agora() { return new Date().toISOString(); }
   function uuid() {
@@ -34,7 +37,7 @@
   function checaArquivo(arquivo) {
     var tipo = tipoDoArquivo(arquivo && arquivo.name);
     if (!tipo) throw erro("Só entram arquivos .md, .html e .pdf.");
-    if (arquivo.size > LIMITE) throw erro("O arquivo passa de 20 MB.");
+    if (arquivo.size > LIMITE) throw erro("O arquivo passa de 20 MB. Reduz e tenta de novo.");
     if (!arquivo.size) throw erro("O arquivo está vazio.");
     return tipo;
   }
@@ -53,7 +56,7 @@
     var sb = null;
     function cliente() {
       if (!sb) {
-        if (!window.supabase || !window.supabase.createClient) throw erro("A biblioteca do Supabase não carregou.");
+        if (!window.supabase || !window.supabase.createClient) throw erro("Faltou carregar uma parte da página. Recarrega e tenta de novo.");
         sb = window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_ANON_KEY, {
           auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: "pkce" },
           db: { schema: C.SCHEMA || "cuida" }
@@ -62,16 +65,17 @@
       return sb;
     }
     function traduz(e) {
-      var c = String(e && (e.code || e.status) || "");
-      if (c === "42501") return "Sem permissão para isso.";
-      if (c === "23505") return "Já existe um registro com esses dados.";
-      if (c === "429" || /rate limit/i.test(e && e.message || "")) return "Muitos pedidos seguidos. Espera um pouco e tenta de novo.";
-      if (/otp|token|expired|invalid/i.test(e && e.message || "")) return "Código errado ou vencido. Pede um novo.";
+      var c = String(e && (e.code || e.status) || ""), s = e && e.status, t = String(e && e.message || "");
+      if (c === "42501") return MSG_PERMISSAO;
+      if (c === "23505") return MSG_JA_EXISTE;
+      if (s === 429 || c === "429" || /rate.?limit|after \d+ seconds/i.test(c + " " + t)) return "Muita tentativa seguida. Espera um minuto e tenta de novo.";
+      if (s === 0 || /fetch|network|offline|timeout/i.test(t)) return "Sem conexão. Confere a internet e tenta de novo.";
+      if (/otp|token|expired|invalid/i.test(t)) return "Código errado ou vencido. Confere os números ou pede outro.";
       return "Não deu certo. Tenta de novo.";
     }
     function ok(res) { if (res.error) throw erro(traduz(res.error)); return res.data; }
     // delete filtrado pela RLS não dá erro, só devolve 0 linhas: tratar como falta de permissão
-    function apagou(linhas) { if (!linhas || !linhas.length) throw erro("Sem permissão para isso."); }
+    function apagou(linhas) { if (!linhas || !linhas.length) throw erro(MSG_PERMISSAO); }
 
     var perfilCache = null;
     var api = {
@@ -91,7 +95,12 @@
           email: email,
           options: { emailRedirectTo: location.origin + location.pathname, shouldCreateUser: true }
         });
-        if (r.error) throw erro(traduz(r.error));
+        if (r.error) {
+          var tx = String(r.error.message || "");
+          if (/e-?mail/i.test(tx) && /invalid|valid/i.test(tx) && !/token|otp/i.test(tx)) throw erro(MSG_EMAIL);
+          if (r.error.status >= 500) throw erro("Não consegui mandar o e-mail agora. Tenta de novo daqui a pouco.");
+          throw erro(traduz(r.error));
+        }
         return { direto: false };
       },
       async confirmarCodigo(email, codigo) {
@@ -109,7 +118,7 @@
       async obterCliente(id) { return ok(await cliente().from("clientes").select("*").eq("id", id).maybeSingle()); },
       async criarCliente(d) {
         var email = String(d.email || "").trim().toLowerCase();
-        if (!emailOk(email)) throw erro("E-mail inválido.");
+        if (!emailOk(email)) throw erro(MSG_EMAIL);
         var c = ok(await cliente().from("clientes").insert({
           slug: slug(d.nome), nome: d.nome.trim(), contato: (d.contato || "").trim() || null, instagram: (d.instagram || "").trim() || null
         }).select().single());
@@ -119,7 +128,7 @@
       async listarMembros(clienteId) { return ok(await cliente().from("membros_cliente").select("email").eq("cliente_id", clienteId).order("email")); },
       async adicionarMembro(clienteId, email) {
         email = String(email || "").trim().toLowerCase();
-        if (!emailOk(email)) throw erro("E-mail inválido.");
+        if (!emailOk(email)) throw erro(MSG_EMAIL);
         ok(await cliente().from("membros_cliente").insert({ cliente_id: clienteId, email: email }));
       },
       async removerMembro(clienteId, email) { apagou(ok(await cliente().from("membros_cliente").delete().eq("cliente_id", clienteId).eq("email", email).select())); },
@@ -141,7 +150,7 @@
       },
       async definirStatus(qid, status) {
         var r = ok(await cliente().from("questionarios").update({ status: status }).eq("id", qid).select().maybeSingle());
-        if (!r) throw erro("Sem permissão para isso.");
+        if (!r) throw erro(MSG_PERMISSAO);
         return r;
       },
       async excluirQuestionario(qid) { apagou(ok(await cliente().from("questionarios").delete().eq("id", qid).select())); },
@@ -202,8 +211,8 @@
     function souAdmin(d) { return !!d.sessao && admins().indexOf(d.sessao) >= 0; }
     function souMembro(d, cid) { return !!d.sessao && d.membros.some(function (m) { return m.cliente_id === cid && m.email === d.sessao; }); }
     function veCliente(d, cid) { return souAdmin(d) || souMembro(d, cid); }
-    function exigeAdmin(d) { if (!souAdmin(d)) throw erro("Sem permissão para isso."); }
-    function exigeVer(d, cid) { if (!veCliente(d, cid)) throw erro("Sem permissão para isso."); }
+    function exigeAdmin(d) { if (!souAdmin(d)) throw erro(MSG_PERMISSAO); }
+    function exigeVer(d, cid) { if (!veCliente(d, cid)) throw erro(MSG_PERMISSAO); }
     var ouvintes = [];
 
     var api = {
@@ -211,7 +220,7 @@
       async sessao() { var d = carrega(); return d.sessao ? { email: d.sessao, admin: souAdmin(d) } : null; },
       async entrar(email) {
         email = String(email || "").trim().toLowerCase();
-        if (!emailOk(email)) throw erro("E-mail inválido.");
+        if (!emailOk(email)) throw erro(MSG_EMAIL);
         var d = carrega(); d.sessao = email; grava(d);
         setTimeout(function () { ouvintes.forEach(function (f) { f(); }); }, 0);
         return { direto: true };
@@ -229,9 +238,9 @@
       async criarCliente(x) {
         var d = carrega(); exigeAdmin(d);
         var email = String(x.email || "").trim().toLowerCase();
-        if (!emailOk(email)) throw erro("E-mail inválido.");
+        if (!emailOk(email)) throw erro(MSG_EMAIL);
         var s = slug(x.nome);
-        if (d.clientes.some(function (c) { return c.slug === s; })) throw erro("Já existe um registro com esses dados.");
+        if (d.clientes.some(function (c) { return c.slug === s; })) throw erro(MSG_JA_EXISTE);
         var c = { id: uuid(), slug: s, nome: x.nome.trim(), contato: (x.contato || "").trim() || null, instagram: (x.instagram || "").trim() || null, criado_em: agora() };
         d.clientes.push(c); d.membros.push({ cliente_id: c.id, email: email, criado_em: agora() }); grava(d);
         return c;
@@ -239,8 +248,8 @@
       async listarMembros(cid) { var d = carrega(); exigeAdmin(d); return d.membros.filter(function (m) { return m.cliente_id === cid; }).map(function (m) { return { email: m.email }; }); },
       async adicionarMembro(cid, email) {
         var d = carrega(); exigeAdmin(d); email = String(email || "").trim().toLowerCase();
-        if (!emailOk(email)) throw erro("E-mail inválido.");
-        if (d.membros.some(function (m) { return m.cliente_id === cid && m.email === email; })) throw erro("Já existe um registro com esses dados.");
+        if (!emailOk(email)) throw erro(MSG_EMAIL);
+        if (d.membros.some(function (m) { return m.cliente_id === cid && m.email === email; })) throw erro(MSG_JA_EXISTE);
         d.membros.push({ cliente_id: cid, email: email, criado_em: agora() }); grava(d);
       },
       async removerMembro(cid, email) { var d = carrega(); exigeAdmin(d); d.membros = d.membros.filter(function (m) { return !(m.cliente_id === cid && m.email === email); }); grava(d); },
@@ -251,7 +260,7 @@
       },
       async criarQuestionario(cid, def) {
         var d = carrega(); exigeAdmin(d);
-        if (d.questionarios.some(function (q) { return q.cliente_id === cid && q.codigo === def.codigo; })) throw erro("Já existe um registro com esses dados.");
+        if (d.questionarios.some(function (q) { return q.cliente_id === cid && q.codigo === def.codigo; })) throw erro(MSG_JA_EXISTE);
         var q = { id: uuid(), cliente_id: cid, codigo: def.codigo, titulo: def.titulo, status: "nao_iniciado", criado_em: agora(), atualizado_em: agora(), enviado_em: null };
         d.questionarios.push(q); grava(d); return q;
       },
@@ -263,8 +272,8 @@
       },
       async salvarResposta(qid, campo, valor) {
         var d = carrega(); var q = d.questionarios.filter(function (z) { return z.id === qid; })[0];
-        if (!q || !veCliente(d, q.cliente_id)) throw erro("Sem permissão para isso.");
-        if (!souAdmin(d) && q.status === "enviado") throw erro("Sem permissão para isso.");
+        if (!q || !veCliente(d, q.cliente_id)) throw erro(MSG_PERMISSAO);
+        if (!souAdmin(d) && q.status === "enviado") throw erro(MSG_PERMISSAO);
         if (valor.length > 20000) throw erro("Texto grande demais.");
         var t = agora(), r = d.respostas.filter(function (z) { return z.questionario_id === qid && z.campo === campo; })[0];
         if (r) { r.valor = valor; r.atualizado_em = t; r.atualizado_por = eu(d); }
@@ -275,7 +284,7 @@
       },
       async definirStatus(qid, status) {
         var d = carrega(); var q = d.questionarios.filter(function (z) { return z.id === qid; })[0];
-        if (!q || !veCliente(d, q.cliente_id)) throw erro("Sem permissão para isso.");
+        if (!q || !veCliente(d, q.cliente_id)) throw erro(MSG_PERMISSAO);
         if (["nao_iniciado", "em_andamento", "enviado"].indexOf(status) < 0) throw erro("Status inválido.");
         q.status = status; q.atualizado_em = agora(); q.enviado_em = status === "enviado" ? agora() : null; grava(d); return q;
       },
