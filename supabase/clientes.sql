@@ -181,6 +181,14 @@ grant select, insert, delete on cuida.questionarios to authenticated;
 grant update (status) on cuida.questionarios to authenticated;     -- cliente só muda o status (enviar/reabrir)
 grant select, insert, update on cuida.respostas to authenticated;
 
+-- service_role (a chave secreta, só no terminal da Mozi: semente e importador). Ignora a RLS, mas precisa de privilégio de tabela:
+-- schema novo não herda os privilégios padrão do public, então sem isto a semente leva "permission denied".
+grant all on all tables in schema cuida to service_role;
+grant all on all sequences in schema cuida to service_role;
+grant execute on all functions in schema cuida to service_role;
+alter default privileges in schema cuida grant all on tables to service_role;
+alter default privileges in schema cuida grant all on sequences to service_role;
+
 -- admins: só admin lê a lista; ninguém escreve por aqui (inserir pelo SQL Editor)
 drop policy if exists admins_ler on cuida.admins;
 create policy admins_ler on cuida.admins for select to authenticated using (cuida.eh_admin());
