@@ -18,7 +18,7 @@ insert into cuida.questionarios (id, cliente_id, codigo, titulo) values
   ('b1000000-0000-4000-8000-000000000001', 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'diag', 'Diagnóstico B');
 insert into cuida.respostas (questionario_id, campo, valor) values
   ('b1000000-0000-4000-8000-000000000001', 'f1', 'segredo do B');
-insert into cuida.artefatos (id, cliente_id, titulo, tipo, caminho) values
+insert into cuida.apps (id, cliente_id, titulo, tipo, caminho) values
   ('a2000000-0000-4000-8000-000000000001', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'Mapa A', 'md', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/mapa.md'),
   ('b2000000-0000-4000-8000-000000000001', 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'Mapa B', 'md', 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb/mapa.md');
 insert into cuida.demandas (id, slug, titulo, projeto, corpo_md) values
@@ -35,7 +35,7 @@ begin
   exception when insufficient_privilege then null; end;
   begin perform 1 from cuida.respostas; raise exception 'FALHA: anon leu respostas';
   exception when insufficient_privilege then null; end;
-  begin perform 1 from cuida.artefatos; raise exception 'FALHA: anon leu artefatos';
+  begin perform 1 from cuida.apps; raise exception 'FALHA: anon leu apps';
   exception when insufficient_privilege then null; end;
   begin perform 1 from cuida.demandas; raise exception 'FALHA: anon leu demandas';
   exception when insufficient_privilege then null; end;
@@ -60,8 +60,8 @@ begin
   if n <> 0 then raise exception 'FALHA: A vê questionário do B'; end if;
   select count(*) into n from cuida.respostas;
   if n <> 0 then raise exception 'FALHA: A vê % respostas do B', n; end if;
-  select count(*) into n from cuida.artefatos;
-  if n <> 1 then raise exception 'FALHA: A vê % artefatos (esperado 1)', n; end if;
+  select count(*) into n from cuida.apps;
+  if n <> 1 then raise exception 'FALHA: A vê % apps (esperado 1)', n; end if;
   select count(*) into n from cuida.membros_cliente;
   if n <> 1 then raise exception 'FALHA: A vê % membros (esperado 1, ele mesmo)', n; end if;
   select count(*) into n from cuida.admins;
@@ -70,7 +70,7 @@ begin
   if n <> 1 then raise exception 'FALHA: A vê % arquivos (esperado 1)', n; end if;
   select count(*) into n from storage.objects where name like 'bbbbbbbb%';
   if n <> 0 then raise exception 'FALHA: A vê arquivo do B'; end if;
-  raise notice 'ok: A só enxerga a própria conta (clientes, questionários, respostas, artefatos, membros, arquivos)';
+  raise notice 'ok: A só enxerga a própria conta (clientes, questionários, respostas, apps, membros, arquivos)';
 end $$;
 
 do $$
@@ -84,13 +84,13 @@ begin
   exception when insufficient_privilege then null; end;
   begin insert into cuida.questionarios (cliente_id, codigo, titulo) values ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'x', 'x'); raise exception 'FALHA: cliente criou questionário';
   exception when insufficient_privilege then null; end;
-  begin insert into cuida.artefatos (cliente_id, titulo, tipo, caminho) values ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'x', 'md', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/x.md'); raise exception 'FALHA: cliente criou artefato';
+  begin insert into cuida.apps (cliente_id, titulo, tipo, caminho) values ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'x', 'md', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/x.md'); raise exception 'FALHA: cliente criou app';
   exception when insufficient_privilege then null; end;
   begin insert into storage.objects (bucket_id, name) values ('cuida-clientes', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/x.md'); raise exception 'FALHA: cliente subiu arquivo';
   exception when insufficient_privilege then null; end;
   begin update cuida.questionarios set titulo = 'trocado' where id = 'a1000000-0000-4000-8000-000000000001'; raise exception 'FALHA: cliente mudou o título do questionário';
   exception when insufficient_privilege then null; end;
-  raise notice 'ok: A não escreve no B nem cria cliente, membro, questionário, artefato ou arquivo';
+  raise notice 'ok: A não escreve no B nem cria cliente, membro, questionário, app ou arquivo';
 end $$;
 
 do $$
@@ -141,7 +141,7 @@ declare n int;
 begin
   select count(*) into n from cuida.clientes; if n <> 0 then raise exception 'FALHA: estranho vê clientes'; end if;
   select count(*) into n from cuida.questionarios; if n <> 0 then raise exception 'FALHA: estranho vê questionários'; end if;
-  select count(*) into n from cuida.artefatos; if n <> 0 then raise exception 'FALHA: estranho vê artefatos'; end if;
+  select count(*) into n from cuida.apps; if n <> 0 then raise exception 'FALHA: estranho vê apps'; end if;
   select count(*) into n from storage.objects where bucket_id = 'cuida-clientes'; if n <> 0 then raise exception 'FALHA: estranho vê arquivos'; end if;
   select count(*) into n from cuida.demandas; if n <> 0 then raise exception 'FALHA: estranho vê demandas'; end if;
   begin insert into cuida.demandas (slug, titulo) values ('x', 'x'); raise exception 'FALHA: estranho criou demanda';
@@ -169,7 +169,7 @@ do $$
 declare n int;
 begin
   select count(*) into n from cuida.clientes; if n <> 2 then raise exception 'FALHA: admin vê % clientes (esperado 2)', n; end if;
-  select count(*) into n from cuida.artefatos; if n <> 2 then raise exception 'FALHA: admin vê % artefatos', n; end if;
+  select count(*) into n from cuida.apps; if n <> 2 then raise exception 'FALHA: admin vê % apps', n; end if;
   select count(*) into n from storage.objects where bucket_id = 'cuida-clientes'; if n <> 2 then raise exception 'FALHA: admin vê % arquivos', n; end if;
   insert into cuida.clientes (slug, nome) values ('cliente-c', 'Cliente C');
   insert into cuida.membros_cliente (cliente_id, email) select id, 'c@teste.dev' from cuida.clientes where slug = 'cliente-c';

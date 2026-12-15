@@ -1,4 +1,4 @@
-// cuida: área de clientes. Telas: login, início (lista, só admin ou várias contas), painel do cliente, questionário, artefato.
+// cuida: área de clientes. Telas: login, início (lista, só admin ou várias contas), painel do cliente, questionário, app.
 // Fala só com window.CUIDA_API (Supabase ou local). Não decide permissão: quem decide é a RLS do banco; aqui a tela só esconde o que não serve.
 // Sem analytics e sem console.log de resposta.
 (function () {
@@ -198,14 +198,14 @@
   async function baixa(a, b, m) {
     var rot = b.textContent; b.disabled = true; b.textContent = "baixando…";
     try {
-      var res = await API.abrirArtefato(a), url = URL.createObjectURL(res.blob), l = el("a", { href: url, download: nomeArquivo(a) });
+      var res = await API.abrirApp(a), url = URL.createObjectURL(res.blob), l = el("a", { href: url, download: nomeArquivo(a) });
       document.body.appendChild(l); l.click(); l.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
     } catch (x) { if (m) fala(m, x.message, true); }
     b.disabled = false; b.textContent = rot;
   }
 
   async function viewPainel(r, id, semLista) {
-    var dados = await Promise.all([API.obterCliente(id), API.listarQuestionarios(id), API.listarArtefatos(id)]);
+    var dados = await Promise.all([API.obterCliente(id), API.listarQuestionarios(id), API.listarApps(id)]);
     if (r !== rodada) return;
     var cli = dados[0], qs = dados[1], arts = dados[2];
     if (!cli) throw new Error("Essa conta não existe ou você não tem acesso a ela.");
@@ -230,7 +230,7 @@
       var acoes = [el("a", { class: "cta", href: "#/a/" + a.id }, ["Abrir", el("span", { class: "sr", text: ": " + a.titulo })]), bx];
       if (admin) acoes.push(botao("Excluir", "cta--sem-seta cta--pequeno", async function () {
         if (!window.confirm("Excluir “" + a.titulo + "” da conta? O arquivo some e não dá para desfazer.")) return;
-        try { await API.excluirArtefato(a); rota(); } catch (x) { fala(m, x.message, true); }
+        try { await API.excluirApp(a); rota(); } catch (x) { fala(m, x.message, true); }
       }));
       return el("li", { class: "cartao" }, [
         el("div", { class: "cartao__corpo" }, [
@@ -247,7 +247,7 @@
       el("p", { class: "mono cl__meta", text: [cli.contato, cli.instagram].filter(Boolean).join(" · ") }),
       m,
       el("section", { class: "cl__sec", "aria-labelledby": "h-q" }, [el("h2", { class: "mono sec__rotulo", id: "h-q", text: "questionários" }), listaQ]),
-      el("section", { class: "cl__sec", "aria-labelledby": "h-a" }, [el("h2", { class: "mono sec__rotulo", id: "h-a", text: "artefatos" }), listaA])
+      el("section", { class: "cl__sec", "aria-labelledby": "h-a" }, [el("h2", { class: "mono sec__rotulo", id: "h-a", text: "apps" }), listaA])
     ];
     if (admin) filhos.push(await painelAdmin(cli, qs, m));
     mostra(cli.nome, filhos, { voltar: semLista ? null : { href: "#/", texto: admin ? "clientes" : "suas contas" } });
@@ -263,8 +263,8 @@
       try { await API.criarQuestionario(cli.id, QDEFS[sel.value]); rota(); } catch (x) { fala(m, x.message, true); }
     }) : null;
 
-    // subir artefato
-    var t = campo("up-titulo", "Título do artefato", { required: true, autocomplete: "off" });
+    // subir app
+    var t = campo("up-titulo", "Título do app", { required: true, autocomplete: "off" });
     var d = campo("up-desc", "Descrição (opcional)", { autocomplete: "off", ajuda: "Uma linha: o que é e para que serve." });
     var f = campo("up-arq", "Arquivo", { tipo: "file", required: true, accept: ".md,.markdown,.html,.htm,.pdf", ajuda: "md, html ou pdf, até 20 MB. HTML roda isolado: não enxerga a conta." });
     f.entrada.addEventListener("change", function () {
@@ -278,7 +278,7 @@
       if (!arq || !t.entrada.value.trim()) { fala(mu, "Título e arquivo são obrigatórios.", true); return; }
       try { API.checaArquivo(arq); } catch (x) { fala(mu, x.message, true); return; }
       ok.disabled = true; fala(mu, "Subindo…");
-      try { await API.subirArtefato(cli.id, { titulo: t.entrada.value, descricao: d.entrada.value, arquivo: arq }); rota(); }
+      try { await API.subirApp(cli.id, { titulo: t.entrada.value, descricao: d.entrada.value, arquivo: arq }); rota(); }
       catch (x) { fala(mu, x.message, true); ok.disabled = false; }
     });
 
@@ -402,12 +402,12 @@
     raiz.querySelector(".cl__questionario").addEventListener("submit", function (ev) { ev.preventDefault(); });
   }
 
-  /* ---------- artefato ---------- */
-  async function viewArtefato(r, id) {
-    var a = await API.obterArtefato(id);
+  /* ---------- app ---------- */
+  async function viewApp(r, id) {
+    var a = await API.obterApp(id);
     if (r !== rodada) return;
-    if (!a) throw new Error("Artefato não encontrado ou sem acesso.");
-    var res = await API.abrirArtefato(a);
+    if (!a) throw new Error("App não encontrado ou sem acesso.");
+    var res = await API.abrirApp(a);
     if (r !== rodada) return;
     var cli = await API.obterCliente(a.cliente_id), url = URL.createObjectURL(res.blob), m = msg(), corpo, extra = [];
     saida = async function () { URL.revokeObjectURL(url); };
@@ -445,7 +445,7 @@
       if (!perfil) return viewLogin();
       if (p[0] === "c" && p[1]) return await viewPainel(r, p[1], false);
       if (p[0] === "q" && p[1]) return await viewQuestionario(r, p[1]);
-      if (p[0] === "a" && p[1]) return await viewArtefato(r, p[1]);
+      if (p[0] === "a" && p[1]) return await viewApp(r, p[1]);
       return await viewInicio(r);
     } catch (e) { if (r === rodada) viewErro(e); }
   }

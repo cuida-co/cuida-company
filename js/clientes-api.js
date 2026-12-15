@@ -146,20 +146,20 @@
       },
       async excluirQuestionario(qid) { apagou(ok(await cliente().from("questionarios").delete().eq("id", qid).select())); },
 
-      async listarArtefatos(clienteId) { return ok(await cliente().from("artefatos").select("*").eq("cliente_id", clienteId).order("criado_em", { ascending: false })); },
-      async obterArtefato(id) { return ok(await cliente().from("artefatos").select("*").eq("id", id).maybeSingle()); },
-      async subirArtefato(clienteId, d) {
+      async listarApps(clienteId) { return ok(await cliente().from("apps").select("*").eq("cliente_id", clienteId).order("criado_em", { ascending: false })); },
+      async obterApp(id) { return ok(await cliente().from("apps").select("*").eq("id", id).maybeSingle()); },
+      async subirApp(clienteId, d) {
         var tipo = checaArquivo(d.arquivo);
         var caminho = clienteId + "/" + uuid().slice(0, 8) + "-" + nomeSeguro(d.arquivo.name, tipo);
         var up = await cliente().storage.from(C.BUCKET).upload(caminho, d.arquivo, { contentType: MIME[tipo], upsert: false });
         if (up.error) throw erro(traduz(up.error));
-        var r = await cliente().from("artefatos").insert({
+        var r = await cliente().from("apps").insert({
           cliente_id: clienteId, titulo: d.titulo.trim(), descricao: (d.descricao || "").trim() || null, tipo: tipo, caminho: caminho, tamanho: d.arquivo.size
         }).select().single();
         if (r.error) { await cliente().storage.from(C.BUCKET).remove([caminho]); throw erro(traduz(r.error)); }
         return r.data;
       },
-      async abrirArtefato(a) {
+      async abrirApp(a) {
         // link assinado de vida curta (C.LINK_SEGUNDOS), usado na hora; o arquivo vira Blob e o link morre.
         var s = await cliente().storage.from(C.BUCKET).createSignedUrl(a.caminho, C.LINK_SEGUNDOS || 60);
         if (s.error) throw erro(traduz(s.error));
@@ -168,9 +168,9 @@
         var blob = new Blob([await resp.blob()], { type: MIME[a.tipo] });
         return { tipo: a.tipo, blob: blob, texto: a.tipo === "pdf" ? null : await blob.text() };
       },
-      async excluirArtefato(a) {
+      async excluirApp(a) {
         // linha primeiro: se a RLS não deixar, nada acontece; depois o arquivo
-        apagou(ok(await cliente().from("artefatos").delete().eq("id", a.id).select()));
+        apagou(ok(await cliente().from("apps").delete().eq("id", a.id).select()));
         var r = await cliente().storage.from(C.BUCKET).remove([a.caminho]);
         if (r.error) throw erro(traduz(r.error));
       }
@@ -181,7 +181,7 @@
   /* ============================================================ Local (localStorage) */
   function criaLocal() {
     var LK = "cuida-clientes-local-v1";
-    function vazio() { return { v: 1, sessao: null, clientes: [], membros: [], questionarios: [], respostas: [], artefatos: [] }; }
+    function vazio() { return { v: 1, sessao: null, clientes: [], membros: [], questionarios: [], respostas: [], apps: [] }; }
     function carrega() {
       try { var d = JSON.parse(localStorage.getItem(LK)); if (d && d.v === 1) return d; } catch (e) { /* começa vazio */ }
       return vazio();
@@ -281,31 +281,31 @@
       },
       async excluirQuestionario(qid) { var d = carrega(); exigeAdmin(d); d.questionarios = d.questionarios.filter(function (q) { return q.id !== qid; }); d.respostas = d.respostas.filter(function (r) { return r.questionario_id !== qid; }); grava(d); },
 
-      async listarArtefatos(cid) {
+      async listarApps(cid) {
         var d = carrega(); exigeVer(d, cid);
-        return d.artefatos.filter(function (a) { return a.cliente_id === cid; }).sort(function (a, b) { return a.criado_em < b.criado_em ? 1 : -1; });
+        return d.apps.filter(function (a) { return a.cliente_id === cid; }).sort(function (a, b) { return a.criado_em < b.criado_em ? 1 : -1; });
       },
-      async obterArtefato(id) {
-        var d = carrega(); var a = d.artefatos.filter(function (x) { return x.id === id; })[0];
+      async obterApp(id) {
+        var d = carrega(); var a = d.apps.filter(function (x) { return x.id === id; })[0];
         return a && veCliente(d, a.cliente_id) ? a : null;
       },
-      async subirArtefato(cid, x) {
+      async subirApp(cid, x) {
         var d = carrega(); exigeAdmin(d);
         var tipo = checaArquivo(x.arquivo), id = uuid();
         var dados = tipo === "pdf" ? { tipo: tipo, url: await lerComoDataUrl(x.arquivo) } : { tipo: tipo, texto: await x.arquivo.text() };
         gravaArq(id, dados);
         var a = { id: id, cliente_id: cid, titulo: x.titulo.trim(), descricao: (x.descricao || "").trim() || null, tipo: tipo, caminho: cid + "/" + nomeSeguro(x.arquivo.name, tipo), tamanho: x.arquivo.size, criado_em: agora() };
-        d.artefatos.push(a); grava(d); return a;
+        d.apps.push(a); grava(d); return a;
       },
-      async abrirArtefato(a) {
+      async abrirApp(a) {
         var d = carrega(); exigeVer(d, a.cliente_id);
         var dados = leArq(a.id); if (!dados) throw erro("Não consegui abrir o arquivo.");
         if (a.tipo === "pdf") { var b = await (await fetch(dados.url)).blob(); return { tipo: "pdf", blob: new Blob([b], { type: MIME.pdf }), texto: null }; }
         return { tipo: a.tipo, blob: new Blob([dados.texto], { type: MIME[a.tipo] }), texto: dados.texto };
       },
-      async excluirArtefato(a) {
+      async excluirApp(a) {
         var d = carrega(); exigeAdmin(d);
-        d.artefatos = d.artefatos.filter(function (x) { return x.id !== a.id; }); localStorage.removeItem(LK + ":arq:" + a.id); grava(d);
+        d.apps = d.apps.filter(function (x) { return x.id !== a.id; }); localStorage.removeItem(LK + ":arq:" + a.id); grava(d);
       },
 
       // importa clientes/semente-local.json (gerado por: node tools/semear-kira.mjs --local). Não sobrescreve o que já existe.
@@ -318,7 +318,7 @@
         junta("clientes", function (x) { return x.id; });
         junta("membros", function (x) { return x.cliente_id + "|" + x.email; });
         junta("questionarios", function (x) { return x.id; });
-        junta("artefatos", function (x) { return x.id; });
+        junta("apps", function (x) { return x.id; });
         Object.keys(s.arquivos || {}).forEach(function (id) { if (!leArq(id)) gravaArq(id, s.arquivos[id]); });
         grava(d); return novos;
       },

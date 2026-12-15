@@ -15,6 +15,6 @@
 
     SCHEMA: "cuida",         // schema próprio: o projeto é compartilhado com o Akasa/Ether, as tabelas da Cuida não ficam em public
     BUCKET: "cuida-clientes",
-    LINK_SEGUNDOS: 60        // vida do link assinado de um artefato
+    LINK_SEGUNDOS: 60        // vida do link assinado de um app
   };
 })();

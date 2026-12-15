@@ -1,6 +1,6 @@
 # Área de clientes (`/clientes/`)
 
-Cada cliente tem uma conta. O que a Cuida faz com ele (questionários de diagnóstico e artefatos: apresentações, mapas, briefs) fica salvo **dentro da conta**. Login por link no e-mail (sem senha), banco e arquivos privados no Supabase. O site continua estático (HTML, CSS e JS puros) e `noindex`.
+Cada cliente tem uma conta. O que a Cuida faz com ele (questionários de diagnóstico e apps: apresentações, mapas, briefs) fica salvo **dentro da conta**. Login por link no e-mail (sem senha), banco e arquivos privados no Supabase. O site continua estático (HTML, CSS e JS puros) e `noindex`.
 
 Este arquivo e `supabase/` não vão para o ar (`.vercelignore`).
 
@@ -71,9 +71,9 @@ O schema `cuida` é o banco da Cuida, não só da área de clientes. Primeira pe
 - **Entrar como Mozi:** `/clientes/` → e-mail da Mozi → link (ou código) no e-mail. A tela inicial lista todos os clientes.
 - **Novo cliente:** botão *Novo cliente*. O e-mail informado é a chave da conta: quem entra com ele vê aquela conta e só ela. Mais gente na mesma conta: seção *só a Cuida vê esta parte* → *Adicionar e-mail à conta*.
 - **Questionário na call:** abrir a conta → *Adicionar questionário* → abrir e preencher. Fica gravado com o e-mail da Mozi como autor. *Marcar como enviado* trava a edição para o cliente (a Mozi continua editando); o cliente pode reabrir.
-- **Artefato:** na conta, *Subir para a conta* (md, html ou pdf, até 20 MB). Quem abre vê o arquivo por link assinado de 60 segundos; o HTML roda em `iframe sandbox="allow-scripts"` **sem** `allow-same-origin` (ele não enxerga a conta, o `localStorage` nem a sessão). As telas de campos editáveis dentro de uma apresentação HTML **não gravam** na conta (o iframe não tem armazenamento): a fonte das respostas é o questionário da conta.
+- **App:** na conta, *Subir para a conta* (md, html ou pdf, até 20 MB). Quem abre vê o arquivo por link assinado de 60 segundos; o HTML roda em `iframe sandbox="allow-scripts"` **sem** `allow-same-origin` (ele não enxerga a conta, o `localStorage` nem a sessão). As telas de campos editáveis dentro de uma apresentação HTML **não gravam** na conta (o iframe não tem armazenamento): a fonte das respostas é o questionário da conta.
 - **Novo questionário (tipo):** copiar um bloco de `js/clientes-questionarios.js` com outro `codigo` e deploy. O banco guarda só o código; as perguntas moram no site. Não renomear o `id` de um campo já usado.
-- **Apagar um cliente (LGPD):** SQL Editor: `delete from cuida.clientes where slug = 'kira';` (leva junto membros, questionários, respostas e linhas de artefato). Depois, Storage → bucket `cuida-clientes` → apagar a pasta com o id do cliente (as linhas somem, os arquivos precisam ser apagados à mão). A pedido do cliente, ver ou corrigir respostas: o admin vê tudo pelo painel.
+- **Apagar um cliente (LGPD):** SQL Editor: `delete from cuida.clientes where slug = 'kira';` (leva junto membros, questionários, respostas e linhas de app). Depois, Storage → bucket `cuida-clientes` → apagar a pasta com o id do cliente (as linhas somem, os arquivos precisam ser apagados à mão). A pedido do cliente, ver ou corrigir respostas: o admin vê tudo pelo painel.
 - **Tirar alguém da conta:** painel da conta → *Remover*.
 
 ## Modo local (sem Supabase)
@@ -95,7 +95,7 @@ Regra: o cliente A nunca lê nem escreve nada do cliente B.
 **Manual, com o projeto real** (10 minutos, antes de avisar a cliente):
 
 1. Criar um cliente de teste "Teste B" com um e-mail seu (que não seja o da Mozi) e subir qualquer `.md` nele.
-2. Janela anônima: entrar com o e-mail da KIRA. Deve ver só a KIRA. Colar na barra `#/c/ID-DO-TESTE-B` (pegar o id na URL do painel do admin): deve dizer "não abriu". Repetir com `#/a/ID-DE-UM-ARTEFATO-DO-B`.
+2. Janela anônima: entrar com o e-mail da KIRA. Deve ver só a KIRA. Colar na barra `#/c/ID-DO-TESTE-B` (pegar o id na URL do painel do admin): deve dizer "não abriu". Repetir com `#/a/ID-DE-UM-APP-DO-B`.
 3. Ainda como KIRA, no console: `await fetch(SUPABASE_URL + "/rest/v1/clientes", { headers: { apikey: SUPABASE_ANON_KEY } })` deve dar erro de permissão (sem login, anon não lê). Com o token da KIRA, `select` em `clientes` deve devolver 1 linha.
 4. Storage: pedir link assinado de um arquivo do B com a sessão da KIRA deve falhar (`createSignedUrl` devolve erro).
 5. Enviar o questionário como KIRA, tentar editar: o campo fica travado; reabrir libera.
@@ -103,7 +103,7 @@ Regra: o cliente A nunca lê nem escreve nada do cliente B.
 
 ## O que foi testado e o que não foi
 
-Testado (15/12/2026; as demandas também: RLS admin-only com mutação, importador contra PostgREST real, duas rodadas sem duplicar, 49 linhas): modo local de ponta a ponta no navegador embutido (criar cliente, questionário com autosave e recarregar, enviar e reabrir, `.md` e `.html` sandboxed, isolamento entre contas, 1280 px e 375 px, sem erro no console); `rls.sql` contra Postgres 16 real (e a mesma suíte falha quando uma política é quebrada de propósito); o adaptador Supabase (`js/clientes-api.js`) contra PostgREST real com o schema do `clientes.sql` e JWTs de teste (clientes, questionários, respostas, status, membros, artefatos, negações de RLS); a semente contra o mesmo PostgREST, duas vezes (idempotente).
+Testado (15/12/2026; as demandas também: RLS admin-only com mutação, importador contra PostgREST real, duas rodadas sem duplicar, 49 linhas): modo local de ponta a ponta no navegador embutido (criar cliente, questionário com autosave e recarregar, enviar e reabrir, `.md` e `.html` sandboxed, isolamento entre contas, 1280 px e 375 px, sem erro no console); `rls.sql` contra Postgres 16 real (e a mesma suíte falha quando uma política é quebrada de propósito); o adaptador Supabase (`js/clientes-api.js`) contra PostgREST real com o schema do `clientes.sql` e JWTs de teste (clientes, questionários, respostas, status, membros, apps, negações de RLS); a semente contra o mesmo PostgREST, duas vezes (idempotente).
 
 **Não testado, só com o Supabase real:** envio do e-mail e login por link/código (GoTrue), troca do `?code=` por sessão (PKCE) e abrir o link em outro navegador, o Storage de verdade (upload, política em `storage.objects` no ambiente do Supabase, link assinado, limite de 20 MB, tipos permitidos), o SMTP, e o comportamento da Vercel com os cabeçalhos novos. O roteiro manual acima cobre isso.
 
@@ -125,7 +125,7 @@ js/clientes-config.js                URL e chave pública do projeto, schema e b
 js/clientes-api.js                   interface única + adaptadores Supabase e localStorage
 js/clientes-questionarios.js         perguntas de cada questionário (dados)
 js/clientes-md.js                    leitor de markdown seguro (DOM, sem innerHTML)
-js/clientes-app.js                   telas: login, clientes, painel, questionário, artefato
+js/clientes-app.js                   telas: login, clientes, painel, questionário, app
 js/vendor/supabase.js                supabase-js 2.120.1 (UMD, MIT), sem CDN
 supabase/clientes.sql                schema cuida: tabelas, RLS, gatilhos, bucket cuida-clientes
 supabase/demandas.sql                cuida.demandas (admin-only), roda depois do clientes.sql

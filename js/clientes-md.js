@@ -1,4 +1,4 @@
-// cuida: leitor de markdown para artefatos .md da área de clientes.
+// cuida: leitor de markdown para apps .md da área de clientes.
 // Monta DOM com createElement/textContent (nunca innerHTML), então texto do arquivo não vira HTML nem script.
 // Cobre o que os documentos da Cuida usam: títulos, parágrafos, listas (com aninhamento e caixinhas), tabelas, citação, código, régua, negrito, itálico, código em linha e link http(s)/mailto.
 // Frontmatter (--- no topo) é ignorado; [[wikilink]] vira texto simples.
@@ -72,7 +72,7 @@
         i++; raiz.appendChild(el("pre", {}, [el("code", { text: cod.join("\n") })])); continue;
       }
       if ((m = /^(#{1,6})\s+(.*?)\s*#*\s*$/.exec(l))) {
-        var nivel = Math.min(m[1].length + 1, 6);   // o h1 da página é o título do artefato
+        var nivel = Math.min(m[1].length + 1, 6);   // o h1 da página é o título do app
         raiz.appendChild(el("h" + nivel, {}, inline(m[2]))); i++; continue;
       }
       if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(l)) { raiz.appendChild(el("hr", {})); i++; continue; }

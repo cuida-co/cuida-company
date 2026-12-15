@@ -62,7 +62,7 @@ create table if not exists cuida.respostas (
   primary key (questionario_id, campo)
 );
 
-create table if not exists cuida.artefatos (
+create table if not exists cuida.apps (
   id uuid primary key default gen_random_uuid(),
   cliente_id uuid not null references cuida.clientes(id) on delete cascade,
   titulo text not null check (length(titulo) between 1 and 160),
@@ -73,7 +73,7 @@ create table if not exists cuida.artefatos (
   criado_em timestamptz not null default now(),
   check (split_part(caminho, '/', 1) = cliente_id::text)
 );
-create index if not exists artefatos_cliente_idx on cuida.artefatos (cliente_id);
+create index if not exists apps_cliente_idx on cuida.apps (cliente_id);
 
 -- ============================================================
 -- 2. funções de apoio (security definer: leem as tabelas sem passar pela RLS delas)
@@ -171,12 +171,12 @@ alter table cuida.clientes        enable row level security;
 alter table cuida.membros_cliente enable row level security;
 alter table cuida.questionarios   enable row level security;
 alter table cuida.respostas       enable row level security;
-alter table cuida.artefatos       enable row level security;
+alter table cuida.apps       enable row level security;
 
 -- privilégios de tabela: anon não toca em nada; authenticated só o que as políticas abrem
-revoke all on cuida.admins, cuida.clientes, cuida.membros_cliente, cuida.questionarios, cuida.respostas, cuida.artefatos from anon, authenticated;
+revoke all on cuida.admins, cuida.clientes, cuida.membros_cliente, cuida.questionarios, cuida.respostas, cuida.apps from anon, authenticated;
 grant select on cuida.admins to authenticated;
-grant select, insert, update, delete on cuida.clientes, cuida.membros_cliente, cuida.artefatos to authenticated;
+grant select, insert, update, delete on cuida.clientes, cuida.membros_cliente, cuida.apps to authenticated;
 grant select, insert, delete on cuida.questionarios to authenticated;
 grant update (status) on cuida.questionarios to authenticated;     -- cliente só muda o status (enviar/reabrir)
 grant select, insert, update on cuida.respostas to authenticated;
@@ -229,15 +229,15 @@ drop policy if exists respostas_atualiza on cuida.respostas;
 create policy respostas_atualiza on cuida.respostas for update to authenticated
   using (cuida.pode_escrever_resposta(questionario_id)) with check (cuida.pode_escrever_resposta(questionario_id));
 
--- artefatos: membro lê os da própria conta; só admin escreve
-drop policy if exists artefatos_ler on cuida.artefatos;
-create policy artefatos_ler on cuida.artefatos for select to authenticated using (cuida.eh_admin() or cuida.eh_membro(cliente_id));
-drop policy if exists artefatos_admin_insere on cuida.artefatos;
-create policy artefatos_admin_insere on cuida.artefatos for insert to authenticated with check (cuida.eh_admin());
-drop policy if exists artefatos_admin_atualiza on cuida.artefatos;
-create policy artefatos_admin_atualiza on cuida.artefatos for update to authenticated using (cuida.eh_admin()) with check (cuida.eh_admin());
-drop policy if exists artefatos_admin_apaga on cuida.artefatos;
-create policy artefatos_admin_apaga on cuida.artefatos for delete to authenticated using (cuida.eh_admin());
+-- apps: membro lê os da própria conta; só admin escreve
+drop policy if exists apps_ler on cuida.apps;
+create policy apps_ler on cuida.apps for select to authenticated using (cuida.eh_admin() or cuida.eh_membro(cliente_id));
+drop policy if exists apps_admin_insere on cuida.apps;
+create policy apps_admin_insere on cuida.apps for insert to authenticated with check (cuida.eh_admin());
+drop policy if exists apps_admin_atualiza on cuida.apps;
+create policy apps_admin_atualiza on cuida.apps for update to authenticated using (cuida.eh_admin()) with check (cuida.eh_admin());
+drop policy if exists apps_admin_apaga on cuida.apps;
+create policy apps_admin_apaga on cuida.apps for delete to authenticated using (cuida.eh_admin());
 
 -- ============================================================
 -- 5. arquivos (Storage): bucket PRIVADO, 20 MB por arquivo, só md, html e pdf

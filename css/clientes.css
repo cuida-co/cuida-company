@@ -76,7 +76,7 @@ button.cta.cta--cheio:disabled:hover { background: var(--cor-destaque); color: v
 .cl__membros { display: grid; gap: .5rem; }
 .cl__membros li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; border-bottom: var(--traco) solid var(--cor-texto); padding: .4rem 0; overflow-wrap: anywhere; }
 
-/* visor de artefato */
+/* visor de app */
 .visor__quadro { width: 100%; height: 78svh; min-height: 24rem; border: var(--traco) solid var(--cor-texto); border-radius: var(--raio); background: var(--cor-campo); display: block; }
 .visor__md { border: var(--traco) solid var(--cor-texto); border-radius: var(--raio); padding: clamp(1rem, 4vw, 2.5rem); }
 

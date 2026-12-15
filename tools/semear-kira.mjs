@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // cuida: semente de teste da área de clientes com a KIRA (Maria Clara Teles, @kira.registrodemarca).
-// Cria a conta, o questionário diagnostico-kira-2026-12 e sobe os arquivos de projetos/kira-registro-de-marca/ como artefatos.
+// Cria a conta, o questionário diagnostico-kira-2026-12 e sobe os arquivos de projetos/kira-registro-de-marca/ como apps.
 // Sem dependência: só Node 18+ e fetch. Idempotente: rodar de novo atualiza, não duplica.
 //
 // Dois modos:
@@ -65,17 +65,17 @@ async function modoLocal() {
     clientes: [{ id: cid, ...CLIENTE, criado_em: agora }],
     membros: [{ cliente_id: cid, email, criado_em: agora }],
     questionarios: [{ id: crypto.randomUUID(), cliente_id: cid, codigo: q.codigo, titulo: q.titulo, status: "nao_iniciado", criado_em: agora, atualizado_em: agora, enviado_em: null }],
-    artefatos: [], arquivos: {}
+    apps: [], arquivos: {}
   };
   for (const a of arqs) {
     const id = crypto.randomUUID();
-    out.artefatos.push({ id, cliente_id: cid, titulo: a.titulo, descricao: a.descricao, tipo: a.tipo, caminho: `${cid}/${a.arquivo}`, tamanho: a.bytes.length, criado_em: agora });
+    out.apps.push({ id, cliente_id: cid, titulo: a.titulo, descricao: a.descricao, tipo: a.tipo, caminho: `${cid}/${a.arquivo}`, tamanho: a.bytes.length, criado_em: agora });
     out.arquivos[id] = a.tipo === "pdf" ? { tipo: a.tipo, url: `data:application/pdf;base64,${a.bytes.toString("base64")}` } : { tipo: a.tipo, texto: a.bytes.toString("utf8") };
   }
   const destino = path.join(RAIZ, "clientes/semente-local.json");
-  if (SECO) { console.log(`[dry-run] gravaria ${destino}: 1 cliente, 1 questionário, ${arqs.length} artefatos, e-mail ${email}`); return; }
+  if (SECO) { console.log(`[dry-run] gravaria ${destino}: 1 cliente, 1 questionário, ${arqs.length} apps, e-mail ${email}`); return; }
   fs.writeFileSync(destino, JSON.stringify(out));
-  console.log(`ok: ${destino}\n  ${arqs.length} artefatos, e-mail do cliente: ${email}\n  Abra /clientes/?local=1, entre como admin local e clique em "Importar semente da KIRA".`);
+  console.log(`ok: ${destino}\n  ${arqs.length} apps, e-mail do cliente: ${email}\n  Abra /clientes/?local=1, entre como admin local e clique em "Importar semente da KIRA".`);
 }
 
 async function modoSupabase() {
@@ -86,7 +86,7 @@ async function modoSupabase() {
   if (!chave) falha("defina SUPABASE_SERVICE_ROLE_KEY no terminal (não escreva em arquivo)");
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) falha("defina KIRA_EMAIL com o e-mail de quem entra na conta da KIRA");
   const q = questionario(), arqs = leArquivos();
-  if (SECO) { console.log(`[dry-run] ${base}: cliente ${CLIENTE.slug}, membro ${email}, questionário ${q.codigo}, artefatos:\n  - ` + arqs.map((a) => `${a.arquivo} (${a.bytes.length} bytes)`).join("\n  - ")); return; }
+  if (SECO) { console.log(`[dry-run] ${base}: cliente ${CLIENTE.slug}, membro ${email}, questionário ${q.codigo}, apps:\n  - ` + arqs.map((a) => `${a.arquivo} (${a.bytes.length} bytes)`).join("\n  - ")); return; }
 
   const H = { apikey: chave, Authorization: `Bearer ${chave}`, "Content-Profile": "cuida", "Accept-Profile": "cuida" };
   async function rest(tabela, corpo, conflito) {
@@ -106,8 +106,8 @@ async function modoSupabase() {
       method: "POST", headers: { ...H, "Content-Type": MIME[a.tipo], "x-upsert": "true" }, body: a.bytes
     });
     if (!up.ok) falha(`upload ${a.arquivo}: HTTP ${up.status} ${(await up.text()).slice(0, 300)}`);
-    await rest("artefatos", { cliente_id: c.id, titulo: a.titulo, descricao: a.descricao, tipo: a.tipo, caminho, tamanho: a.bytes.length }, "caminho");
-    console.log("artefato:", a.arquivo);
+    await rest("apps", { cliente_id: c.id, titulo: a.titulo, descricao: a.descricao, tipo: a.tipo, caminho, tamanho: a.bytes.length }, "caminho");
+    console.log("app:", a.arquivo);
   }
   console.log(`ok. Conta da KIRA pronta; entra com ${email}.`);
 }
