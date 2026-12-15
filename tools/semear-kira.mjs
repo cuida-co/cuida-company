@@ -88,7 +88,7 @@ async function modoSupabase() {
   const q = questionario(), arqs = leArquivos();
   if (SECO) { console.log(`[dry-run] ${base}: cliente ${CLIENTE.slug}, membro ${email}, questionário ${q.codigo}, artefatos:\n  - ` + arqs.map((a) => `${a.arquivo} (${a.bytes.length} bytes)`).join("\n  - ")); return; }
 
-  const H = { apikey: chave, Authorization: `Bearer ${chave}` };
+  const H = { apikey: chave, Authorization: `Bearer ${chave}`, "Content-Profile": "cuida", "Accept-Profile": "cuida" };
   async function rest(tabela, corpo, conflito) {
     const r = await fetch(`${base}/rest/v1/${tabela}?on_conflict=${conflito}`, {
       method: "POST", headers: { ...H, "Content-Type": "application/json", Prefer: "resolution=merge-duplicates,return=representation" }, body: JSON.stringify(corpo)
@@ -102,7 +102,7 @@ async function modoSupabase() {
   await rest("questionarios", { cliente_id: c.id, codigo: q.codigo, titulo: q.titulo }, "cliente_id,codigo");
   for (const a of arqs) {
     const caminho = `${c.id}/${a.arquivo}`;
-    const up = await fetch(`${base}/storage/v1/object/artefatos/${caminho.split("/").map(encodeURIComponent).join("/")}`, {
+    const up = await fetch(`${base}/storage/v1/object/cuida-clientes/${caminho.split("/").map(encodeURIComponent).join("/")}`, {
       method: "POST", headers: { ...H, "Content-Type": MIME[a.tipo], "x-upsert": "true" }, body: a.bytes
     });
     if (!up.ok) falha(`upload ${a.arquivo}: HTTP ${up.status} ${(await up.text()).slice(0, 300)}`);

@@ -4,43 +4,47 @@ Cada cliente tem uma conta. O que a Cuida faz com ele (questionários de diagnó
 
 Este arquivo e `supabase/` não vão para o ar (`.vercelignore`).
 
+## Projeto compartilhado com o Akasa/Ether
+
+A área de clientes usa o **mesmo projeto Supabase do Akasa/Ether** (a URL e a chave pública já estão em `js/clientes-config.js`, copiadas do `.env.local` do app do Akasa; é a mesma chave que o app dele já entrega no navegador). Para não misturar nada:
+
+- **Tabelas e funções da Cuida moram no schema `cuida`.** O `public` (profiles, projetos, items, diagnostico, etc., do Akasa) não é tocado. Testei o `supabase/clientes.sql` no mesmo banco depois dos `schema.sql` e `schema-eu.sql` do Akasa: roda sem conflito e reaplica sem erro.
+- **Bucket próprio:** `cuida-clientes` (privado). As políticas em `storage.objects` têm nome próprio e só valem para esse bucket.
+- **Auth é um só.** Quem entra na área de clientes vira usuário do mesmo Auth do Akasa. Consequências que você precisa saber:
+  1. O gatilho `on_auth_user_created` do Akasa cria uma linha em `public.profiles` para cada usuário novo, inclusive cliente da Cuida. É inofensivo (linha vazia).
+  2. Quem tem conta no Akasa e entra em `/clientes/` não vê nada: a conta de cliente só vem de `cuida.membros_cliente`. O contrário também vale: cliente da Cuida consegue entrar no app do Akasa se o Akasa estiver aberto a qualquer login. Se isso não puder, o controle é do lado do Akasa.
+  3. Template de e-mail, SMTP, limites de e-mail, tamanho e validade do código, lista de Redirect URLs e Site URL são **do projeto inteiro**. Não trocar o que já está funcionando para o Akasa (veja o passo 4).
+  4. Não desligar "Allow new users to sign up": o Akasa precisa.
+- **Admin é outra lista:** `cuida.admins`. Estar em `cuida.admins` não dá poder nenhum no Akasa, e ser dono do Akasa não dá poder aqui.
+
 ## O que a Mozi faz, em ordem
 
-1. **Criar o projeto no Supabase.** supabase.com → New project. Região `South America (São Paulo)`. Guardar a senha do banco no gerenciador de senhas. Nada disso entra no repositório.
-2. **Rodar o SQL.** SQL Editor → New query → colar `supabase/clientes.sql` inteiro → Run. Pode rodar de novo sem quebrar. Cria as tabelas, a RLS, os gatilhos e o bucket privado `artefatos` (20 MB, só md, html, pdf).
-3. **Criar o primeiro admin.** Em outra query, com o e-mail da Mozi (o mesmo que ela vai usar para entrar):
+1. **Rodar o SQL.** No projeto do Akasa: SQL Editor → New query → colar `supabase/clientes.sql` inteiro → Run. Cria o schema `cuida`, as tabelas, a RLS, os gatilhos e o bucket privado `cuida-clientes` (20 MB, só md, html, pdf). Idempotente.
+2. **Expor o schema.** Project Settings → API → *Exposed schemas* (ou Data API Settings): adicionar `cuida` ao lado de `public` → Save. Sem isso o site recebe erro de schema. Se o painel pedir, conferir que `authenticated` e `service_role` têm uso no schema (o SQL já concede).
+3. **Criar o primeiro admin.** Em outra query, com o e-mail da Mozi (o mesmo com que ela entra, por link ou por Google):
    ```sql
-   insert into public.admins (email) values (lower('EMAIL-DA-MOZI')) on conflict do nothing;
+   insert into cuida.admins (email) values (lower('EMAIL-DA-MOZI')) on conflict do nothing;
    ```
-   Admin é só quem está nessa tabela. Não existe admin criado pelo site.
-4. **Ligar o login por link.** Authentication → Providers → Email: ligado. Authentication → Email Templates → *Magic Link*: usar o texto abaixo (o `{{ .Token }}` é o código para quem não consegue abrir o link no mesmo navegador). Em Providers → Email, deixar *Email OTP Length* em 6 e baixar *Email OTP Expiration* para 900 (15 min).
+4. **Código no e-mail do link (só acrescentar).** Authentication → Email Templates → *Magic Link*. **Não substituir** o template: ele também é o do Akasa. Acrescentar uma linha com o código, mantendo o `{{ .ConfirmationURL }}` e o texto que já existe, e sem citar nome de produto:
    ```html
-   <p>Aqui está o seu acesso à área de clientes da Cuida.</p>
-   <p><a href="{{ .ConfirmationURL }}">Entrar</a></p>
-   <p>Se o link não abrir (celular, outro navegador), digite este código na tela de entrada: <strong>{{ .Token }}</strong></p>
-   <p>O link e o código valem por pouco tempo e servem uma vez. Se você não pediu, ignore este e-mail.</p>
+   <p>Se o link não abrir (celular, outro navegador), use este código na tela de entrada: <strong>{{ .Token }}</strong></p>
    ```
-5. **Cadastrar os endereços de retorno.** Authentication → URL Configuration:
-   - *Site URL*: `https://DOMINIO-DA-CUIDA` (quando o domínio existir; até lá o `*.vercel.app` do projeto `cuidacompany`).
-   - *Redirect URLs* (uma por linha): `https://DOMINIO-DA-CUIDA/clientes/`, `https://cuidacompany.vercel.app/clientes/`, `http://localhost:4321/clientes/`. Para testar preview da Vercel: `https://*-SEU-TIME.vercel.app/clientes/`.
-   - O código usa `location.origin + location.pathname`, então o link volta sempre para `/clientes/` do endereço em que a pessoa estava.
-6. **SMTP próprio (recomendado antes do primeiro cliente real).** Authentication → SMTP Settings. O e-mail padrão do Supabase é só para teste (limite baixo, e pode entregar apenas a membros da equipe do projeto: conferir na documentação do dia). Qualquer provedor SMTP serve; o remetente deve ser da Cuida. Se aparecer abuso de pedidos de link, ligar CAPTCHA em Authentication → Attack Protection.
-7. **Colar as chaves públicas.** Project Settings → API. Em `js/clientes-config.js` trocar os dois `COLE-AQUI`:
-   - `SUPABASE_URL`: *Project URL*.
-   - `SUPABASE_ANON_KEY`: a chave **anon / publishable**. É pública por desenho: sem login ela não lê nada, porque a RLS bloqueia.
-   - **Nunca** colar a `service_role` (secret) ali nem em qualquer arquivo do repositório. Ela ignora a RLS.
-8. **Rodar a semente da KIRA** (só depois dos passos 1 a 3). No terminal, na raiz do site. A chave secreta é digitada na hora, sem aparecer na tela e sem ir para o histórico, e some ao final:
+   Sem essa linha o login por link continua funcionando; só some a alternativa do código.
+5. **Redirect URLs (acrescentar, sem apagar as do Akasa).** Authentication → URL Configuration → Redirect URLs: `https://DOMINIO-DA-CUIDA/clientes/`, `https://cuidacompany.vercel.app/clientes/`, `http://localhost:4321/clientes/` (e, para preview, `https://*-SEU-TIME.vercel.app/clientes/`). **Site URL fica como está** (é do Akasa). O site da Cuida volta sempre para `/clientes/` do endereço em que a pessoa estava.
+6. **SMTP.** Se o Akasa já tem SMTP próprio, vale para os dois. Se não tem, ver antes do primeiro cliente real (o e-mail padrão do Supabase é só para teste, com limite baixo; conferir a documentação do dia). Remetente do e-mail é do projeto, não da Cuida: pesar isso se o nome do remetente importar para o cliente.
+7. **Chaves:** já estão no `js/clientes-config.js` (URL e chave pública). **Nunca** colar a `service_role` ali.
+8. **Rodar a semente da KIRA** (só depois dos passos 1 a 3). No terminal, na raiz do site; a chave secreta é digitada na hora, sem aparecer na tela nem ir para o histórico, e some ao final (Project Settings → API → `service_role`):
    ```bash
-   export SUPABASE_URL="https://xxxx.supabase.co"
+   export SUPABASE_URL="https://hefmrbfnkaeivltcujqc.supabase.co"
    read -rs SUPABASE_SERVICE_ROLE_KEY && export SUPABASE_SERVICE_ROLE_KEY
    export KIRA_EMAIL="email-da-maria-clara@exemplo.com"
    node tools/semear-kira.mjs --dry-run
    node tools/semear-kira.mjs
    unset SUPABASE_SERVICE_ROLE_KEY
    ```
-   Cria a conta da KIRA (Maria Clara Teles, @kira.registrodemarca), o questionário `diagnostico-kira-2026-12` e sobe a apresentação mais os quatro `.md` de `projetos/kira-registro-de-marca/` como artefatos. Roda de novo sem duplicar. **Antes de rodar com o e-mail real**, decida se `mensagem-marcar-reuniao.md` (rascunho da Mozi) deve ficar visível para a cliente; se não, tire da lista `ARQUIVOS` no topo do script ou exclua depois pelo painel. `KIRA.md` (nota interna, com link do Notion) está fora de propósito.
+   Cria a conta da KIRA (Maria Clara Teles, @kira.registrodemarca), o questionário `diagnostico-kira-2026-12` e sobe a apresentação mais os quatro `.md` de `projetos/kira-registro-de-marca/`. Roda de novo sem duplicar. **Antes de rodar com o e-mail real**, decida se `mensagem-marcar-reuniao.md` (rascunho da Mozi) deve ficar visível para a cliente; se não, tire da lista `ARQUIVOS` no topo do script. `KIRA.md` (nota interna com link do Notion) está fora de propósito.
 9. **Conferir a RLS** (roteiro abaixo) e só então avisar a cliente.
-10. **Publicar.** Esta branch é `area-de-clientes`; nada foi feito merge nem deploy. Depois do merge a Vercel publica sozinha. `vercel.json` já manda `noindex`, `no-store` e `no-referrer` para tudo em `/clientes/`.
+10. **Publicar.** Rodar os passos 1 a 3 **antes** do deploy: com as chaves no código e o schema ainda inexistente, quem entrar em `/clientes/` veria erro. Antes de qualquer `vercel deploy`, conferir a lista de arquivos (o `.vercelignore` já exclui `supabase/`, este arquivo e a semente local). `vercel.json` manda `noindex`, `no-store` e `no-referrer` para `/clientes/*`.
 
 ## Como usar no dia a dia
 
@@ -49,12 +53,12 @@ Este arquivo e `supabase/` não vão para o ar (`.vercelignore`).
 - **Questionário na call:** abrir a conta → *Adicionar questionário* → abrir e preencher. Fica gravado com o e-mail da Mozi como autor. *Marcar como enviado* trava a edição para o cliente (a Mozi continua editando); o cliente pode reabrir.
 - **Artefato:** na conta, *Subir para a conta* (md, html ou pdf, até 20 MB). Quem abre vê o arquivo por link assinado de 60 segundos; o HTML roda em `iframe sandbox="allow-scripts"` **sem** `allow-same-origin` (ele não enxerga a conta, o `localStorage` nem a sessão). As telas de campos editáveis dentro de uma apresentação HTML **não gravam** na conta (o iframe não tem armazenamento): a fonte das respostas é o questionário da conta.
 - **Novo questionário (tipo):** copiar um bloco de `js/clientes-questionarios.js` com outro `codigo` e deploy. O banco guarda só o código; as perguntas moram no site. Não renomear o `id` de um campo já usado.
-- **Apagar um cliente (LGPD):** SQL Editor: `delete from public.clientes where slug = 'kira';` (leva junto membros, questionários, respostas e linhas de artefato). Depois, Storage → bucket `artefatos` → apagar a pasta com o id do cliente (as linhas somem, os arquivos precisam ser apagados à mão). A pedido do cliente, ver ou corrigir respostas: o admin vê tudo pelo painel.
+- **Apagar um cliente (LGPD):** SQL Editor: `delete from cuida.clientes where slug = 'kira';` (leva junto membros, questionários, respostas e linhas de artefato). Depois, Storage → bucket `cuida-clientes` → apagar a pasta com o id do cliente (as linhas somem, os arquivos precisam ser apagados à mão). A pedido do cliente, ver ou corrigir respostas: o admin vê tudo pelo painel.
 - **Tirar alguém da conta:** painel da conta → *Remover*.
 
 ## Modo local (sem Supabase)
 
-`http://localhost:4321/clientes/` liga o modo local sozinho enquanto as chaves forem `COLE-AQUI`; em qualquer endereço, `?local=1` força. Aviso fixo na tela: *dados só neste navegador*. Entrar: escolher a conta de teste (admin local: `mozi@local.teste`, definido em `ADMINS_LOCAIS`). Para ter a KIRA de teste com os arquivos reais:
+Com as chaves preenchidas, o site fala com o Supabase de verdade, inclusive em localhost. Para testar sem tocar no projeto, abra `/clientes/?local=1` (em qualquer endereço); sem chaves, o localhost cai no modo local sozinho. Aviso fixo na tela: *dados só neste navegador*. Entrar: escolher a conta de teste (admin local: `mozi@local.teste`, definido em `ADMINS_LOCAIS`). Para ter a KIRA de teste com os arquivos reais:
 
 ```bash
 node tools/semear-kira.mjs --local
@@ -87,7 +91,7 @@ Testado (15/12/2026): modo local de ponta a ponta no navegador embutido (criar c
 
 - **Login:** `signInWithOtp` com `shouldCreateUser: true` e o mesmo texto para qualquer e-mail (a tela não revela quem é cliente). Consequência: qualquer e-mail pode pedir link e ganha um usuário de Auth vazio, que não enxerga nada (a conta vem de `membros_cliente`). O risco é gasto de cota de e-mail. Se virar problema: CAPTCHA, ou desligar *Allow new users to sign up* e convidar cada cliente pelo painel do Supabase.
 - **Admin por e-mail verificado:** `eh_admin()` compara o e-mail do token com a tabela `admins`. A segurança do admin é a da caixa de e-mail da Mozi: ativar 2FA nela.
-- **Chaves:** só a `anon` vai ao navegador. A `service_role` só existe no terminal da Mozi durante a semente. Se vazar, rotacionar em Project Settings → API.
+- **Chaves:** só a chave pública vai ao navegador. A `service_role` só existe no terminal da Mozi durante a semente. Se vazar, rotacionar em Project Settings → API.
 - **Sem analytics** na área de clientes (o script de métricas da Vercel não está nessa página) e nenhuma resposta vai para o console.
 - **Dois editores no mesmo campo** (Mozi e cliente): vale a última gravação, por campo.
 - **Dado pessoal:** o questionário diz na tela quem vê as respostas (o cliente e a Cuida) e para que servem. O Supabase é operador dos dados; escolher a região (São Paulo) e registrar isso no aviso de privacidade do site quando ele existir.
@@ -97,13 +101,13 @@ Testado (15/12/2026): modo local de ponta a ponta no navegador embutido (criar c
 ```
 clientes/index.html                  página (noindex, mesmo cabeçalho e rodapé do site)
 css/clientes.css                     estilos (só tokens)
-js/clientes-config.js                SUPABASE_URL e SUPABASE_ANON_KEY (públicas), modo local, admins locais
+js/clientes-config.js                URL e chave pública do projeto, schema e bucket, modo local, admins locais
 js/clientes-api.js                   interface única + adaptadores Supabase e localStorage
 js/clientes-questionarios.js         perguntas de cada questionário (dados)
 js/clientes-md.js                    leitor de markdown seguro (DOM, sem innerHTML)
 js/clientes-app.js                   telas: login, clientes, painel, questionário, artefato
 js/vendor/supabase.js                supabase-js 2.120.1 (UMD, MIT), sem CDN
-supabase/clientes.sql                tabelas, RLS, gatilhos, bucket
+supabase/clientes.sql                schema cuida: tabelas, RLS, gatilhos, bucket cuida-clientes
 supabase/testes/                     rls.sql, stub-supabase.sql, rodar-local.sh
 tools/semear-kira.mjs                semente da KIRA (Supabase ou --local)
 ```

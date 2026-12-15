@@ -55,7 +55,8 @@
       if (!sb) {
         if (!window.supabase || !window.supabase.createClient) throw erro("A biblioteca do Supabase não carregou.");
         sb = window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_ANON_KEY, {
-          auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: "pkce" }
+          auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: "pkce" },
+          db: { schema: C.SCHEMA || "cuida" }
         });
       }
       return sb;

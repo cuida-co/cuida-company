@@ -71,9 +71,9 @@ Marcadores `{{confirmar}}` e `{{link}}` do briefing que ainda estão abertos. **
 - Troquei os travessões que eu tinha posto (título da página e texto para leitor de tela), porque a voz da Mozi não usa travessão.
 
 ## Área de clientes
-- [ ] **Projeto Supabase** (a Mozi cria) e as duas chaves públicas em `js/clientes-config.js`. Passo a passo em `clientes/LEIA-ME.md`.
-- [ ] **SMTP próprio** para o e-mail do link de entrada, antes do primeiro cliente real.
+- [ ] **Rodar `supabase/clientes.sql` no projeto do Akasa/Ether** (schema `cuida`), expor o schema na API e criar o primeiro admin. URL e chave pública já estão em `js/clientes-config.js`. Passo a passo em `clientes/LEIA-ME.md`.
+- [ ] **SMTP e template do e-mail do link** são do projeto inteiro (compartilhado com o Akasa): só acrescentar a linha do código, sem trocar o texto.
 - [ ] **E-mail da Maria Clara** (KIRA) para a semente; decidir se `mensagem-marcar-reuniao.md` fica visível para ela.
-- [ ] **Redirect URLs** do login: domínio da Cuida (quando existir), `*.vercel.app` do projeto e `localhost:4321`.
+- [ ] **Redirect URLs** do login (acrescentar às do Akasa): domínio da Cuida (quando existir), `*.vercel.app` do projeto e `localhost:4321`.
 - [ ] **Aviso de privacidade** no site (a área de clientes já diz, no questionário, quem vê as respostas).
 - [ ] Login por link e Storage reais **ainda não testados**: ver "o que não foi testado" no LEIA-ME.
