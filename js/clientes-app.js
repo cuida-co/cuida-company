@@ -21,8 +21,29 @@
     return b;
   }
   function chip(s) { return el("span", { class: "status", "data-status": s, text: STATUS[s] || s }); }
-  function msg(classe) { return el("p", { class: "cl__msg " + (classe || ""), role: "status" }); }
-  function fala(p, texto, ruim) { p.textContent = texto || ""; p.classList.toggle("is-erro", !!ruim); if (ruim) p.setAttribute("role", "alert"); else p.setAttribute("role", "status"); }
+  // Mensagem viva: dois parágrafos sempre no DOM (status e alerta). Trocar o role de um parágrafo já pronto não é anunciado por leitor de tela; escrever texto num que já existe é.
+  var contaMsg = 0;
+  function msg(classe) {
+    var n = ++contaMsg;
+    var st = el("p", { class: "cl__msg", role: "status" }), al = el("p", { class: "cl__msg is-erro", role: "alert", id: "erro-" + n });
+    var w = el("div", { class: "cl__msgs " + (classe || "") }, [st, al]);
+    w.st = st; w.al = al;
+    return w;
+  }
+  // Escreve numa mensagem. Se for erro e vier a entrada do campo, liga os dois (aria-invalid + aria-describedby) e limpa quando a pessoa volta a digitar.
+  function fala(w, texto, ruim, entrada) {
+    w.st.textContent = ruim ? "" : (texto || "");
+    w.al.textContent = ruim ? (texto || "") : "";
+    if (ruim && w.al.scrollIntoView) w.al.scrollIntoView({ block: "nearest" });
+    if (entrada) {
+      var base = (entrada.getAttribute("data-ajuda") || "").split(" ").filter(Boolean);
+      if (ruim) {
+        entrada.setAttribute("aria-invalid", "true"); entrada.setAttribute("aria-describedby", base.concat(w.al.id).join(" "));
+        entrada.addEventListener("input", function limpa() { entrada.removeAttribute("aria-invalid"); entrada.setAttribute("aria-describedby", base.join(" ")); entrada.removeEventListener("input", limpa); });
+      } else { entrada.removeAttribute("aria-invalid"); }
+    }
+  }
+  function avisa(texto) { recado = texto; }
   function quando(iso) { return iso ? DATAHORA.format(new Date(iso)) : ""; }
   function email() { return el("a", { href: "mailto:", "data-mail": true, "data-mostra": true, text: "e-mail da Cuida" }); }
   function nomeArquivo(a) { return (String(a.titulo).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "arquivo") + "." + a.tipo; }
@@ -33,13 +54,16 @@
     if (o.dica) entrada.placeholder = o.dica;
     if (o.autocomplete) entrada.setAttribute("autocomplete", o.autocomplete);
     if (o.accept) entrada.setAttribute("accept", o.accept);
-    return { caixa: el("div", { class: "campo" }, [el("label", { class: "campo__rotulo", for: id, text: rotulo }), o.ajuda ? el("p", { class: "campo__ajuda mono", text: o.ajuda }) : null, entrada]), entrada: entrada };
+    if (o.ajuda) { entrada.setAttribute("aria-describedby", id + "-ajuda"); entrada.setAttribute("data-ajuda", id + "-ajuda"); }
+    return { caixa: el("div", { class: "campo" }, [el("label", { class: "campo__rotulo", for: id, text: rotulo }), o.ajuda ? el("p", { class: "campo__ajuda mono", id: id + "-ajuda", text: o.ajuda }) : null, entrada]), entrada: entrada };
   }
+  function toqueGrosso() { return !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches); }
 
   function mostra(titulo, filhos, o) {
     o = o || {};
     document.title = titulo + " · Área de clientes · Cuida";
-    var blocos = [barra(o.voltar)];
+    var blocos = [barra(o.voltar)], quadro = null;
+    if (recado) { quadro = msg("cl__recado"); blocos.push(quadro); }
     if (API.modo === "local") blocos.push(avisoLocal());
     raiz.replaceChildren.apply(raiz, blocos.concat(filhos).filter(Boolean));
     raiz.removeAttribute("aria-busy");
@@ -47,25 +71,34 @@
     var h = raiz.querySelector("h1");
     if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
     window.scrollTo(0, 0);
+    // o texto entra depois do quadro já estar na página: assim o leitor de tela anuncia
+    if (quadro) { var t = recado; recado = ""; setTimeout(function () { fala(quadro, t); }, 80); }
   }
 
+  async function sair() {
+    // grava o que ainda está na fila (questionário) antes de derrubar a sessão
+    if (saida) { var s = saida; saida = null; try { await s(); } catch (e) { /* sem o que fazer */ } }
+    API.sair();
+  }
+
+  // Barra de cima: só aparece com pessoa logada ou com "voltar". No login não há nada a mostrar (o site já tem o cabeçalho).
   function barra(voltar) {
+    if (!perfil && !voltar) return null;
     var esq = voltar ? el("a", { class: "cl__voltar", href: voltar.href, text: "← " + voltar.texto }) : el("span", { text: "área de clientes" });
-    var dir = perfil ? [el("span", { class: "cl__quem" }, ["entrou como ", el("strong", { text: perfil.email }), perfil.admin ? " · admin" : ""]), botao("sair", "cta--sem-seta cta--pequeno", function () { API.sair(); })] : [];
+    var dir = perfil ? [el("span", { class: "cl__quem" }, ["entrou como ", el("strong", { text: perfil.email }), perfil.admin ? " · admin" : ""]), botao("Sair", "cta--sem-seta cta--pequeno", sair)] : [];
     return el("div", { class: "cl__barra mono" }, [esq, el("div", { class: "cl__barra-dir" }, dir)]);
   }
 
   function avisoLocal() {
     var m = msg();
-    if (recado) { fala(m, recado); recado = ""; }
     var caixa = el("div", { class: "cl__aviso", role: "note" }, [
-      el("p", {}, [el("strong", { text: "Modo local: dados só neste navegador. " }), "O que você escreve e sobe aqui não vai para nenhum servidor e some se você limpar o navegador. É só para testar."]),
+      el("p", {}, [el("strong", { text: "Modo local: dados só neste navegador. " }), "O que você escreve e sobe aqui não vai pra nenhum servidor e some se você limpar o navegador. É só pra testar."]),
       m
     ]);
     if (perfil && perfil.admin) {
       var acoes = el("div", { class: "cl__aviso-acoes" }, [
         botao("Importar semente da KIRA", "cta--sem-seta cta--pequeno", async function () {
-          try { var n = await API.importarSemente(); recado = n ? "Importei " + n + " registros." : "Nada novo para importar."; rota(); } catch (e) { fala(m, e.message, true); }
+          try { var n = await API.importarSemente(); avisa(n ? "Importei " + n + " registros." : "Nada novo pra importar."); rota(); } catch (e) { fala(m, e.message, true); }
         }),
         botao("Apagar dados locais", "cta--sem-seta cta--pequeno", async function () {
           if (window.confirm("Apagar todos os dados do modo local neste navegador?")) { await API.limparTudo(); }
@@ -77,70 +110,110 @@
   }
 
   /* ---------- login ---------- */
+  var EMAIL_OK = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  var ESPERA_REENVIO = 60; // o Supabase só aceita outro envio para o mesmo e-mail depois de ~60 s
+
   function viewLogin() {
     var local = API.modo === "local";
-    var e = campo("login-email", "Seu e-mail", { tipo: "email", required: true, autocomplete: "email", ajuda: "O e-mail que a Cuida cadastrou na sua conta." });
+    var e = campo("login-email", "Seu e-mail", { tipo: "email", required: true, autocomplete: "email", ajuda: "Usa o e-mail que você passou pra Cuida." });
+    e.entrada.setAttribute("inputmode", "email"); e.entrada.setAttribute("autocapitalize", "off"); e.entrada.setAttribute("spellcheck", "false");
     var m = msg();
-    var envia = el("button", { type: "submit", class: "cta cta--cheio", text: local ? "Entrar (modo local)" : "Receber o link" });
+    var envia = el("button", { type: "submit", class: "cta cta--cheio", text: local ? "Entrar (modo local)" : "Receber link e código" });
     var form = el("form", { class: "cl__form", novalidate: true }, [e.caixa, envia, m]);
     var apoio = el("div", { class: "cl__apoio" });
+    var titulo = el("h1", { class: "titulo-grande cl__titulo", text: "entra na sua conta." });
+    var lead = el("p", { class: "sec__apoio", text: local ? "Modo de teste: escolhe um e-mail e entra. Nenhum link é enviado." : "Seus questionários e as entregas da Cuida ficam aqui. Pra entrar não precisa de senha: a gente manda um link e um código pro seu e-mail." });
+    var leadInicial = lead.textContent;
 
     form.addEventListener("submit", async function (ev) {
       ev.preventDefault();
       var v = e.entrada.value.trim();
-      if (!v) { fala(m, "Escreve o seu e-mail.", true); e.entrada.focus(); return; }
-      envia.disabled = true; fala(m, local ? "Entrando…" : "Mandando o link…");
+      if (!v) { fala(m, "Escreve o seu e-mail.", true, e.entrada); e.entrada.focus(); return; }
+      if (!EMAIL_OK.test(v)) { fala(m, "Esse e-mail não parece completo. Confere o @ e o final (.com).", true, e.entrada); e.entrada.focus(); return; }
+      envia.disabled = true; fala(m, local ? "Entrando…" : "Mandando…");
       try {
         await API.entrar(v);
         if (!local) { fala(m, ""); passoCodigo(v); }
-      } catch (x) { fala(m, x.message, true); envia.disabled = false; }
+      } catch (x) { fala(m, x.message, true, e.entrada); envia.disabled = false; }
     });
 
+    // segunda tela: o e-mail foi, a pessoa abre o link ou digita o código
     function passoCodigo(v) {
-      var c = campo("login-codigo", "Código do e-mail", { required: true, autocomplete: "one-time-code", dica: "123456", ajuda: "Se o link não abrir (celular, outro navegador), digita aqui o código que veio no mesmo e-mail." });
+      var c = campo("login-codigo", "Código do e-mail", { required: true, autocomplete: "one-time-code", dica: "123456", ajuda: "Vem no mesmo e-mail do link. Se o link abrir em outro navegador ele não entra: usa o código." });
       c.entrada.setAttribute("inputmode", "numeric"); c.entrada.setAttribute("pattern", "[0-9 ]{6,12}");
-      var m2 = msg(), ok = el("button", { type: "submit", class: "cta", text: "Entrar com o código" });
+      var m2 = msg(), ok = el("button", { type: "submit", class: "cta cta--cheio", text: "Entrar" });
       var f2 = el("form", { class: "cl__form", novalidate: true }, [c.caixa, ok, m2]);
       f2.addEventListener("submit", async function (ev) {
-        ev.preventDefault(); ok.disabled = true; fala(m2, "Conferindo…");
-        try { await API.confirmarCodigo(v, c.entrada.value); } catch (x) { fala(m2, x.message, true); ok.disabled = false; c.entrada.focus(); }
+        ev.preventDefault();
+        if (!c.entrada.value.trim()) { fala(m2, "Digita o código que veio no e-mail.", true, c.entrada); c.entrada.focus(); return; }
+        ok.disabled = true; fala(m2, "Conferindo…");
+        try { await API.confirmarCodigo(v, c.entrada.value); } catch (x) { fala(m2, x.message, true, c.entrada); ok.disabled = false; c.entrada.focus(); }
       });
-      var aviso = el("p", { class: "cl__ok", role: "status" }, ["Mandei um link para ", el("strong", { text: v }), ". Abre no mesmo navegador em que você está agora."]);
-      form.hidden = true;
-      apoio.replaceChildren(aviso, f2, botao("Usar outro e-mail", "cta--sem-seta cta--pequeno", function () { form.hidden = false; apoio.replaceChildren(); envia.disabled = false; e.entrada.focus(); }));
+      var mReenvio = msg();
+      var reenvia = botao("Mandar de novo", "cta--sem-seta cta--pequeno", async function () {
+        reenvia.disabled = true; fala(mReenvio, "Mandando de novo…");
+        try { await API.entrar(v); fala(mReenvio, "Mandamos de novo. Pode levar um minuto."); esfria(reenvia); }
+        catch (x) { fala(mReenvio, x.message, true); reenvia.disabled = false; }
+      });
+      var outro = botao("Usar outro e-mail", "cta--sem-seta cta--pequeno", function () {
+        titulo.textContent = "entra na sua conta."; lead.textContent = leadInicial; document.title = "Entrar · Área de clientes · Cuida";
+        form.hidden = false; if (pe) pe.hidden = false; apoio.replaceChildren(); envia.disabled = false; e.entrada.focus();
+      });
+      titulo.textContent = "olha seu e-mail.";
+      lead.replaceChildren("Mandamos um link e um código para ", el("strong", { text: v }), ". Abre o link, ou digita o código aqui embaixo.");
+      lead.id = "login-lead"; c.entrada.setAttribute("aria-describedby", "login-lead login-codigo-ajuda"); c.entrada.setAttribute("data-ajuda", "login-lead login-codigo-ajuda");
+      document.title = "Confere seu e-mail · Área de clientes · Cuida";
+      form.hidden = true; if (pe) pe.hidden = true;
+      apoio.replaceChildren(
+        f2,
+        el("div", { class: "cl__acoes-linha" }, [reenvia, outro]), mReenvio,
+        el("p", { class: "cl__ajuda" }, ["Não chegou? Olha o spam e a aba de promoções. Se continuar sem chegar, fala com ", email(), "."])
+      );
+      if (window.CUIDA_APLICA_EMAIL) window.CUIDA_APLICA_EMAIL(apoio);
+      esfria(reenvia);
       c.entrada.focus();
     }
 
-    var filhos = [
-      el("h1", { class: "titulo-grande cl__titulo", text: "área de clientes" }),
-      el("p", { class: "sec__apoio" }, [local ? "Modo de teste: escolhe um e-mail e entra. Nenhum link é enviado." : "Aqui ficam os questionários e os arquivos que a gente faz junto. Sem senha: você recebe um link no e-mail."]),
-    ];
-    if (linkComErro) filhos.push(el("p", { class: "cl__msg is-erro", role: "alert", text: "O link venceu ou já foi usado. Pede outro abaixo." }));
+    // trava o botão de reenviar por ESPERA_REENVIO segundos, com contagem no próprio botão
+    function esfria(b) {
+      var s = ESPERA_REENVIO, base = "Mandar de novo";
+      b.disabled = true; b.textContent = base + " (" + s + "s)";
+      var t = setInterval(function () {
+        s--;
+        if (!b.isConnected || s <= 0) { clearInterval(t); b.disabled = false; b.textContent = base; } else b.textContent = base + " (" + s + "s)";
+      }, 1000);
+    }
+
+    var filhos = [titulo, lead], pe = null;
+    if (linkComErro) filhos.push(el("p", { class: "cl__msg is-erro", role: "alert", text: "Esse link não vale mais: venceu ou já foi aberto (alguns e-mails abrem o link antes de você). Pede outro abaixo, ou usa o código que veio junto." }));
     filhos.push(form, apoio);
     if (local) {
       var tes = API.emailsDeTeste(), chaves = Object.keys(tes);
       if (chaves.length) filhos.push(el("div", { class: "cl__rapido" }, [el("p", { class: "mono", text: "contas de teste" }), el("ul", {}, chaves.map(function (k) {
         return el("li", {}, [botao(k + " · " + tes[k], "cta--sem-seta cta--pequeno", function () { e.entrada.value = k; form.requestSubmit(); })]);
       }))]));
+    } else {
+      pe = el("p", { class: "cl__ajuda" }, ["Só entra quem a Cuida cadastrou. Se o seu e-mail não funcionar, fala com ", email(), "."]);
+      filhos.push(pe);
     }
-    filhos.push(el("p", { class: "cl__pe mono", text: "Sem senha guardada por nós. Só quem a Cuida cadastrou vê uma conta." }));
     mostra("Entrar", filhos);
-    e.entrada.focus({ preventScroll: true });
+    if (!toqueGrosso()) e.entrada.focus({ preventScroll: true });
   }
 
   function viewDesligado() {
     mostra("Em breve", [
-      el("h1", { class: "titulo-grande cl__titulo", text: "área de clientes" }),
-      el("p", { class: "sec__apoio", text: "Ainda não está no ar. Se você é cliente da Cuida, fala com a gente que a gente te avisa." }),
+      el("h1", { class: "titulo-grande cl__titulo", text: "ainda não abriu." }),
+      el("p", { class: "sec__apoio", text: "A área de clientes não está no ar. Se você é cliente da Cuida, fala com a gente e a gente avisa quando abrir." }),
       el("p", {}, [email()])
     ]);
   }
 
   function viewErro(e, voltar) {
     mostra("Não abriu", [
-      el("h1", { class: "titulo-grande cl__titulo", text: "não abriu" }),
+      el("h1", { class: "titulo-grande cl__titulo", text: "não deu pra abrir." }),
       el("p", { class: "cl__msg is-erro", role: "alert", text: (e && e.message) || "Não deu certo. Tenta de novo." }),
-      el("p", {}, [el("a", { class: "cta", href: "#/", text: "Voltar ao início" })])
+      el("div", { class: "cl__acoes-linha" }, [botao("Tentar de novo", "", function () { rota(); }), el("a", { class: "cta cta--sem-seta", href: "#/", text: "Ir pro início" })]),
+      el("p", { class: "cl__ajuda" }, ["Se continuar, fala com ", email(), "."])
     ], { voltar: voltar });
   }
 
