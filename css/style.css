@@ -185,24 +185,25 @@ img { max-width: 100%; display: block; }
 .is-accordion .band.is-open .band__photo { opacity: 1; visibility: visible; }
 
 /* ---------- 3. rodapé ---------- */
-.foot { background: var(--cor-destaque); color: var(--cor-sobre-destaque); padding: clamp(3rem, 8vw, 6rem) var(--pad) 2rem; }
+.foot { background: var(--cor-destaque); color: var(--cor-sobre-destaque); padding: clamp(2.5rem, 6vw, 4.5rem) var(--pad) 1.5rem; }
 .foot :focus-visible { outline-color: var(--cor-sobre-destaque); }
 .foot__call {
   font-weight: 900; text-transform: lowercase; letter-spacing: -.055em; line-height: .86;
-  font-size: clamp(3.5rem, 15.5vw, 17rem); text-wrap: balance; margin-left: -.02em;
+  font-size: clamp(2.75rem, 9vw, 8rem); text-wrap: balance; margin-left: -.02em;
 }
 .foot__mail-row { margin-top: clamp(1.5rem, 4vw, 3rem); }
 .foot__mail {
   display: inline-block; max-width: 100%; font-weight: 800; letter-spacing: -.035em; line-height: 1.05;
-  font-size: clamp(1.4rem, 5.6vw, 5.5rem); overflow-wrap: anywhere; text-decoration: none;
+  font-size: clamp(1.3rem, 3.6vw, 3rem); overflow-wrap: anywhere; text-decoration: none;
   border-bottom: .06em solid currentColor;
 }
 a.foot__mail:hover { background: var(--cor-sobre-destaque); color: var(--cor-destaque); border-bottom-color: var(--cor-sobre-destaque); }
-.foot__grid { margin-top: clamp(3rem, 8vw, 6rem); padding-top: 1.5rem; border-top: 2px solid var(--cor-sobre-destaque); display: grid; gap: 2rem; grid-template-columns: 1fr; }
-.foot__list { display: grid; gap: .25rem; align-content: start; }
+.foot__base { margin-top: clamp(2rem, 5vw, 4rem); padding-top: 1.25rem; border-top: 2px solid var(--cor-sobre-destaque); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem 2rem; }
+.foot__redes { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; }
+.foot__redes a { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; text-decoration: none; }
+.foot__redes a:hover { text-decoration: underline; }
 .foot a { text-underline-offset: .25em; }
 .foot a:hover { text-decoration-thickness: 2px; }
-@media (min-width: 760px) { .foot__grid { grid-template-columns: 2fr 1fr 1fr; gap: 3rem; } }
 
 /* ---------- 4. portfólio por setor, implantação e aplicação (adendo) ---------- */
 /* peças compartilhadas */

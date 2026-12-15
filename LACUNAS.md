@@ -1,3 +1,5 @@
+> 15/12/2026: os itens sobre Implantação (preços, formulário, lista de vaga) não valem mais, a oferta saiu do site.
+
 # Lacunas da fase 1
 
 Marcadores `{{confirmar}}` e `{{link}}` do briefing que ainda estão abertos. **Nenhum aparece na página** (regra da correção de 12/12/2026): ficam só aqui e em comentários do código (`grep -n "{{" index.html js/*.js`).

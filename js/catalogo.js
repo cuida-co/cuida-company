@@ -190,18 +190,6 @@
     atualiza(false);
   }
 
-  /* ---------- 9. como funciona ---------- */
-  var passos = $("passos-app");
-  if (passos) {
-    limpa(passos);
-    D.passos.forEach(function (p, i) {
-      passos.appendChild(el("li", { class: "passo" }, [
-        el("span", { class: "mono passo__num", "aria-hidden": "true", text: String(i + 1).padStart(2, "0") }),
-        el("h3", { text: p.titulo }), el("p", { text: p.texto })
-      ]));
-    });
-  }
-
   /* ---------- 11. dados e limites ---------- */
   var lim = $("limites-app");
   if (lim) { limpa(lim); D.limites.forEach(function (l) { lim.appendChild(el("article", { class: "ficha2" }, [el("h3", { text: l.titulo }), el("p", { text: l.texto })])); }); }
@@ -232,7 +220,7 @@
     }, true);
   }
 
-  /* ---------- 18. conteúdos e lista ---------- */
+  /* ---------- 18. conteúdos ---------- */
   var cg = $("conteudos-app");
   if (cg) {
     if (!D.conteudos.length) { cg.hidden = true; }
@@ -242,28 +230,5 @@
         cg.appendChild(el("article", { class: "dif" }, [el("p", { class: "mono", text: c.data }), el("h3", {}, [el("a", { href: c.link, text: c.titulo })])]));
       });
     }
-  }
-  var lf = $("lista-form"), lstatus = $("lista-estado");
-  if (lf && lstatus) {
-    lf.setAttribute("novalidate", "");
-    lf.addEventListener("submit", function (e) {
-      e.preventDefault();
-      var inp = lf.elements.email, v = inp.value.trim();
-      function msg(t, cls) { lstatus.hidden = false; lstatus.className = "aplic__estado " + (cls || ""); lstatus.textContent = t; }
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { inp.setAttribute("aria-invalid", "true"); msg("erro: confira o e-mail, falta algo, por exemplo o @ ou o domínio.", "is-erro"); inp.focus(); return; }
-      inp.setAttribute("aria-invalid", "false");
-      var d = D.lista.destino || {};
-      if (d.tipo === "mailto" && d.valor) {
-        window.location.href = "mailto:" + d.valor + "?subject=" + encodeURIComponent("Lista de vaga de implantação") + "&body=" + encodeURIComponent(v);
-        msg(D.lista.textoMailto || "abrimos o seu e-mail para você confirmar o envio.");
-      } else if (d.tipo === "post" && d.valor) {
-        fetch(d.valor, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: v }) })
-          .then(function (r) { if (!r.ok) throw new Error(); msg("pronto. quando abrir vaga ou lançar produto, a gente avisa."); })
-          .catch(function () { msg("não deu para enviar agora. tente de novo daqui a pouco.", "is-erro"); });
-      } else {
-        // sem destino configurado: não coleta e-mail e não finge sucesso
-        msg(D.lista.textoSemDestino || "não deu para abrir o envio por aqui. use o e-mail do rodapé.", "is-aviso");
-      }
-    });
   }
 })();

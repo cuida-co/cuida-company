@@ -1,17 +1,16 @@
 # Cuida Company
 
-> Casa criativa de Salvador, desde 2016 (antes chamada Nebu). Cria sistemas para criativos viverem em paz, em conjunto com a sua espiritualidade: kits que instalam no Claude, edição de vídeo falado e implantação sob medida.
+> Casa criativa de Salvador, desde 2016 (antes chamada Nebu). Cria sistemas para criativos viverem em paz, em conjunto com a sua espiritualidade: kits que instalam no Claude, edição de vídeo falado, plataformas e sistemas sob medida.
 
-A Cuida vende do degrau mais barato ao mais fundo: kits de R$ 19,90 e R$ 37,90, o Edita Core a R$ 197 e R$ 497, e a Implantação Cuida, por aplicação.
+A Cuida vende do degrau mais barato ao mais fundo: kits de R$ 19,90 e R$ 37,90, o Edita Core a R$ 197 e R$ 497. Sistema sob medida, sob conversa.
 
 ## Páginas
 
 - [Início](https://cuidacompany.com.br/): a escada de produtos, do mais barato ao mais fundo, e como a compra funciona
-- [Kits](https://cuidacompany.com.br/kits/): Kit Core (R$ 37,90) e Ajeita Meu Insta (R$ 19,90), pastas que você conecta ao Claude
+- [Kits](https://cuidacompany.com.br/kits/): Ajeita Meu Insta (R$ 19,90) e Kit Core (R$ 37,90), pastas que você conecta ao Claude
 - [Edita Core Basic](https://cuidacompany.com.br/edita-core-basic/): o Claude corta, legenda e enquadra vídeo falado, R$ 197
-- [Edita Core Pro](https://cuidacompany.com.br/edita-core-pro/): o mesmo com motion, 462 efeitos e estúdio no navegador, R$ 497
-- [Implantação Cuida](https://cuidacompany.com.br/implantacao/): um fluxo, um sistema rodando em quatro semanas, por aplicação
-- [Plataformas](https://cuidacompany.com.br/plataformas/): Ether, Órbitas e LARÔ.IA
+- [Edita Core Pro](https://cuidacompany.com.br/edita-core-pro/): o mesmo com motion, 76 efeitos e estúdio no navegador, R$ 497
+- [Sistemas e plataformas](https://cuidacompany.com.br/plataformas/): exemplos de painel por segmento, criação de agentes, WhatsApp, e as plataformas Ether, Órbitas e LARÔ.IA
 
 ## Contato
 

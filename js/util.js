@@ -1,4 +1,4 @@
-/* cuida: utilidades compartilhadas pelas duas versões do site (montar elementos, formatar reais, preencher valores da oferta). */
+/* cuida: utilidades compartilhadas pelas duas versões do site (montar elementos, formatar reais). */
 (function () {
   "use strict";
 
@@ -17,19 +17,13 @@
   var brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
   function money(v) { return brl.format(v).replace(/\s/g, " "); }
 
-  /* troca {diagnostico}, {implantacao}, {sustentacao} e {faixaAlta} pelos valores de CUIDA_DADOS.oferta */
-  function fill(s) {
-    var O = (window.CUIDA_DADOS || {}).oferta || {};
-    return String(s)
-      .replace(/\{diagnostico\}/g, O.diagnostico ? money(O.diagnostico.valor) : "")
-      .replace(/\{implantacao\}/g, O.implantacao ? money(O.implantacao.valor) : "")
-      .replace(/\{sustentacao\}/g, O.sustentacao ? money(O.sustentacao.valor) : "")
-      .replace(/\{faixaAlta\}/g, O.faixaAlta ? money(O.faixaAlta) : "");
-  }
+  /* mantido para os textos dos dados passarem por um lugar só */
+  function fill(s) { return String(s); }
 
   /* botão-link. c = { texto, destino, nome?, nomeVisivel?, pendente? }. "pendente" marca destino ainda não confirmado. */
   function cta(c, extra) {
     var a = el("a", { class: "cta " + (extra || ""), href: c.destino });
+    if (/^mailto:/.test(c.destino)) { a.setAttribute("data-mail", ""); a.setAttribute("data-assunto", c.nome || "Contato"); }
     if (c.nome && c.nomeVisivel) a.appendChild(el("span", { class: "cta__txt", text: c.texto + ", " + c.nome }));
     else {
       a.appendChild(document.createTextNode(c.texto));

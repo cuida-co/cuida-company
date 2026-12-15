@@ -36,3 +36,13 @@
 @media (max-width: 600px) {
   .escada__item a { grid-template-columns: 1fr; grid-template-areas: "n" "t" "d" "p"; }
 }
+
+/* seção logo depois de um bloco vermelho */
+.sec--topo { padding-top: var(--espaco-secao); }
+.sec__apoio--solto { margin-top: 0; }
+.convite { background: var(--c); color: var(--fg); padding: var(--espaco-secao) var(--pad); display: grid; gap: 1.5rem; justify-items: start; }
+.convite :focus-visible { outline-color: var(--fg); }
+.convite:last-child { border-bottom: var(--traco) solid var(--fg); }
+.cta__preco { text-transform: none; white-space: nowrap; }
+.top__menu a { white-space: nowrap; }
+.hero__acoes .cta { white-space: nowrap; }

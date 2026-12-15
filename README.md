@@ -1,3 +1,9 @@
+> **Atualização de 15/12/2026.** A Implantação Cuida (preços, prazo e formulário) saiu do site; `/implantacao/` redireciona para o convite em `/plataformas/`. `js/dados.js` e `js/implantacao.js` foram apagados. Onde este README falar deles, vale esta nota.
+>
+> - **E-mail:** trocar só em `js/contato.js` e rodar `python3 tools/monta.py`. O próximo é `oi@cuidacompany.com.br`, quando a caixa receber um e-mail de teste.
+> - **Blocos compartilhados:** vitrine, convite e rodapé moram em `tools/*.html`. Editar lá e rodar `python3 tools/monta.py`.
+> - **Ajeita Meu Insta:** ainda sem link no Asaas; o botão abre e-mail (`kits/index.html`).
+
 # cuida — site da casa
 
 Fase 1: uma página com abertura, iniciativas (acordeão de faixas) e rodapé-conversão.

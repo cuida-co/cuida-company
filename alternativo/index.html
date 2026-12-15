@@ -25,13 +25,14 @@
   <link rel="stylesheet" href="../css/fontes.css">
   <link rel="stylesheet" href="../css/tokens.css">
   <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/paginas.css">
   <link rel="stylesheet" href="../css/catalogo.css">
   <script>document.documentElement.classList.add('js')</script>
 </head>
 <body id="inicio">
   <a class="skip" href="#conteudo">pular para o conteúdo</a>
 
-  <!-- 1. CABEÇALHO. Menu: soluções (#catalogo), setores (#comece), implantação (#como), como funciona (#plataformas), sobre (#a-casa), contato (#contato). -->
+  <!-- 1. CABEÇALHO. Menu: soluções (#catalogo), setores (#comece), como funciona (#plataformas), sobre (#a-casa), contato (#contato). -->
   <header class="top top2" id="topo">
     <a class="top__brand top2__marca" href="#inicio" aria-label="Cuida Company, voltar ao topo">
       <img src="../assets/simbolo.svg" alt="" width="28" height="28"><span>cuida</span>
@@ -41,12 +42,11 @@
       <ul class="top__menu">
         <li><a href="#iniciativas">iniciativas</a></li>
         <li><a href="#comece">setores</a></li>
-        <li><a href="#como">implantação</a></li>
         <li><a href="#a-casa">sobre</a></li>
         <li><a href="#contato">contato</a></li>
       </ul>
     </nav>
-    <a class="cta cta--cheio top2__cta" href="#aplicacao">Aplicar</a>
+    <a class="cta cta--cheio top2__cta" href="#sob-medida">Conversar</a>
   </header>
 
   <main id="conteudo">
@@ -58,10 +58,10 @@
         <h1 class="titulo-grande hero2__titulo" id="nome">criamos sistemas para criativos viverem em paz.</h1>
         <p class="sec__apoio">Em conjunto com a sua espiritualidade. Página, fluxo, painel e automação para quem cria sem equipe e não aguenta mais fazer tudo na mão.</p>
         <p class="hero2__botoes">
-          <a class="cta cta--cheio" href="#aplicacao">Aplicar para a implantação</a>
-          <a class="cta" href="#iniciativas">Ver as iniciativas</a>
+          <a class="cta cta--cheio" href="#iniciativas">Ver as iniciativas</a>
+          <a class="cta" href="#sob-medida">Conversar com a Cuida</a>
         </p>
-        <p class="mono">Salvador/BA · desde 2016 · uma implantação por vez</p>
+        <p class="mono">Salvador/BA · desde 2016</p>
       </div>
       <div class="hero__heart hero2__coracao" id="heart-wrap">
         <!-- Símbolo da Mozi, o mesmo da versão enxuta. A pupila (#iris) e o olho (#olho) são movidos por js/main.js.
@@ -82,7 +82,7 @@
       <p class="mono sec__rotulo">comece por aqui</p>
       <h2 class="titulo-grande" id="h-comece">diga quem você é. a gente mostra o que resolve.</h2>
       <div id="perfis-app">
-        <noscript><p class="mono">esta seção precisa de JavaScript. para falar com a Cuida, use a aplicação abaixo.</p></noscript>
+        <noscript><p class="mono">esta seção precisa de JavaScript. para falar com a Cuida, use o e-mail do rodapé.</p></noscript>
       </div>
     </section>
 
@@ -107,15 +107,6 @@
       <div id="calc-app">
         <noscript><p class="mono">a calculadora precisa de JavaScript.</p></noscript>
       </div>
-      <p class="calc__botao"><a class="cta cta--cheio" href="#aplicacao">Aplicar para a implantação</a></p>
-    </section>
-
-    <!-- 9. COMO FUNCIONA -->
-    <section class="sec" id="como" aria-labelledby="h-como">
-      <p class="mono sec__rotulo">como funciona</p>
-      <h2 class="titulo-grande" id="h-como">um caminho claro, da aplicação à autonomia.</h2>
-      <ol class="passos" id="passos-app"></ol>
-      <p class="mono passos__fecho">Primeiro se organiza o fluxo, depois se automatiza. É nessa ordem.</p>
     </section>
 
     <!-- 10. FRENTE SETORIAL: cultura e instituições. Bloco em preto, como pede o briefing alternativo (tom definido em css/tokens.css). -->
@@ -145,15 +136,15 @@
     <!-- 15. PARCERIA E INDICAÇÃO. {{confirmar: modelo de parceria antes de publicar}}: sem comissão, percentual ou modelo prometido. -->
     <section class="indic" data-tom="vermelho" aria-labelledby="h-indic">
       <h2 class="titulo-grande" id="h-indic">conhece uma operação que precisa de sistema?</h2>
-      <p class="sec__apoio">Indicação boa é a que chega com contexto. Conta quem é, qual é o gargalo e por que você lembrou da Cuida. Se fechar implantação, a gente combina a contrapartida antes, por escrito.</p>
-      <p><a class="cta cta--branco" href="#aplicacao">Indicar uma operação</a></p>
+      <p class="sec__apoio">Indicação boa é a que chega com contexto. Conta quem é, qual é o gargalo e por que você lembrou da Cuida.</p>
+      <p><a class="cta cta--branco" data-mail data-assunto="Indicação" href="mailto:cuidacompany@gmail.com?subject=Indica%C3%A7%C3%A3o">Indicar uma operação</a></p>
     </section>
 
     <!-- 16. PRESENÇA -->
     <section class="sec" id="presenca" aria-labelledby="h-pres">
       <p class="mono sec__rotulo">presença</p>
       <h2 class="titulo-grande" id="h-pres">de salvador para onde você estiver.</h2>
-      <p class="sec__apoio">A Cuida opera de Salvador/BA e atende online. Implantação, treinamento e sustentação acontecem à distância, com uma sessão por semana e respostas em até dois dias úteis durante o projeto.</p>
+      <p class="sec__apoio">A Cuida opera de Salvador/BA e atende online.</p>
     </section>
 
     <!-- 17. PERGUNTAS FREQUENTES -->
@@ -163,95 +154,35 @@
       <div class="faq" id="faq-app"></div>
     </section>
 
-    <!-- 18. CONTEÚDOS E LISTA. Grade de conteúdos só com item real: {{confirmar: conteúdos para exibir}} (js/dados-v2.js). -->
-    <section class="sec" id="conteudos" aria-labelledby="h-cont">
-      <p class="mono sec__rotulo">conteúdos</p>
-      <h2 class="titulo-grande" id="h-cont">o que a Mozi está construindo, em público.</h2>
-      <div class="dif__grade" id="conteudos-app"></div>
-      <div class="lista">
-        <h3>quer saber quando abrir vaga de implantação?</h3>
-        <!-- {{confirmar: destino da lista de e-mails}}: sem destino, a lista não coleta e-mail. -->
-        <form class="lista__form" id="lista-form" aria-label="lista de vaga de implantação">
-          <label class="sr" for="lista-email">E-mail</label>
-          <input id="lista-email" name="email" type="email" autocomplete="email" placeholder="seu e-mail">
-          <button class="cta cta--cheio" type="submit">Avisar por e-mail</button>
-        </form>
-        <p class="aplic__estado" id="lista-estado" role="status" hidden></p>
-        <p class="mono">um e-mail quando abrir vaga ou lançar produto. sem spam.</p>
-      </div>
+    <!-- convite:inicio · editar em tools/convite.html -->
+    <section class="sec convite" id="sob-medida" data-tom="vermelho" aria-labelledby="h-medida">
+      <h2 class="titulo-grande" id="h-medida">Seu trabalho não coube em nenhum desses?</h2>
+      <p class="sec__apoio">Conta o que você faz e onde trava. A gente conversa e vê se faz sentido montar um sistema sob medida.</p>
+      <p><a class="cta cta--branco" data-mail data-assunto="Sistema sob medida" href="mailto:cuidacompany@gmail.com?subject=Sistema%20sob%20medida">Conversar sobre o meu caso</a></p>
     </section>
-
-    <!-- 19. APLICAÇÃO E CHAMADA FINAL. Formulário montado por js/implantacao.js com os campos de js/dados-v2.js. -->
-    <section class="aplic2" id="aplicacao" data-tom="vermelho" aria-labelledby="h-aplic">
-      <p class="mono sec__rotulo">aplicação</p>
-      <h2 class="titulo-grande aplic2__titulo" id="h-aplic">conta onde trava.</h2>
-      <p class="sec__apoio">A gente lê com calma e responde por e-mail. Se não houver vaga agora, sua aplicação entra na lista de espera.</p>
-      <div class="aplic__corpo aplic2__corpo">
-        <form id="aplic-form" class="aplic__form" aria-label="aplicação para a Implantação Cuida">
-          <noscript><p class="mono">o formulário precisa de JavaScript. para falar com a Cuida, use o e-mail abaixo.</p></noscript>
-        </form>
-        <p class="aplic__ok" id="aplic-ok" role="status" tabindex="-1" hidden></p>
-        <p class="aplic__espera mono" id="aplic-espera"></p>
-      </div>
-      <!-- E-mail provisório da fase 1 (cuidacompany@gmail.com), o mesmo do rodapé da página principal. Trocar quando houver e-mail institucional. -->
-      <p class="aplic2__mail"><a class="foot__mail" href="mailto:cuidacompany@gmail.com">cuidacompany@gmail.com</a></p>
-    </section>
+    <!-- convite:fim -->
 
   </main>
 
   <!-- 20. RODAPÉ -->
-  <footer class="rodape" id="contato">
-    <p class="rodape__nome" aria-hidden="true">cuida</p>
-    <div class="rodape__grade mono">
-      <nav aria-label="iniciativas">
-        <h2>iniciativas</h2>
-        <ul class="rodape__lista">
-          <li><a href="https://akasa-v1-app.vercel.app/">Ether</a></li>
-          <li><a href="https://orbitas.app.br">Órbitas</a></li>
-          <li><a href="https://laro.ia.br">LARÔ.IA</a></li>
-          <li><a href="../edita-core-basic/">Edita Core Basic</a></li>
-          <li><a href="../edita-core-pro/">Edita Core Pro</a></li>
-          <li><a href="https://www.asaas.com/c/fecavsge96hcbkv4">Kit Core</a></li>
-        </ul>
-      </nav>
-      <nav aria-label="a casa">
-        <h2>a casa</h2>
-        <ul class="rodape__lista">
-                    <li><a href="#calculadora">calculadora</a></li>
-          <li><a href="#como">como funciona</a></li>
-          <li><a href="#perguntas">perguntas</a></li>
-        </ul>
-      </nav>
-      <nav aria-label="setores">
-        <h2>setores</h2>
-        <ul class="rodape__lista">
-          <li><a href="#comece">espiritualidade e cuidado</a></li>
-          <li><a href="#comece">criadores e comunicação</a></li>
-          <li><a href="#comece">arquitetura e projetos</a></li>
-          <li><a href="#aplicacao">pequeno negócio</a></li>
-        </ul>
-      </nav>
-      <div>
-        <h2>contato</h2>
-        <ul class="rodape__lista">
-          <li><a href="#aplicacao">aplicação</a></li>
-          <li><a href="https://www.instagram.com/cuidacompany/" rel="noopener">Instagram @cuidacompany</a></li>
-          <li><a href="https://www.instagram.com/big.mozi/" rel="noopener">Instagram @big.mozi</a></li>
-        </ul>
-      </div>
+  <!-- rodape:inicio -->
+  <footer class="foot" id="contato">
+    <h2 class="foot__call">fala com a gente.</h2>
+    <p class="foot__mail-row"><a class="foot__mail" data-mail data-mostra href="mailto:cuidacompany@gmail.com">cuidacompany@gmail.com</a></p>
+    <div class="foot__base mono">
+      <p>Cuida Company, antes Nebu · Salvador/BA · desde 2016</p>
+      <ul class="foot__redes">
+        <li><a href="https://www.instagram.com/cuidacompany/" rel="noopener" aria-label="Instagram da Cuida, @cuidacompany"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".6" fill="currentColor"/></svg>@cuidacompany</a></li>
+        <li><a href="https://www.instagram.com/big.mozi/" rel="noopener" aria-label="Instagram da Mozi, @big.mozi"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".6" fill="currentColor"/></svg>@big.mozi</a></li>
+      </ul>
     </div>
-    <p class="rodape__inst mono">
-      Cuida Company · Salvador/BA · desde 2016<br>
-      Operou como Nebu, hoje assina Cuida. Mesmo CNPJ, mesma casa.
-    </p>
-    <!-- "uma iniciativa Cuida" é a assinatura de endosso dos OUTROS sites (Ether, Órbitas, LARÔ.IA...), registrada aqui só para consistência. -->
   </footer>
+  <!-- rodape:fim -->
 
   <script src="../js/util.js" defer></script>
-  <script src="../js/dados.js" defer></script>
   <script src="../js/dados-v2.js" defer></script>
   <script src="../js/catalogo.js" defer></script>
-  <script src="../js/implantacao.js" defer></script>
   <script src="../js/main.js" defer></script>
+  <script src="../js/contato.js" defer></script>
 </body>
 </html>

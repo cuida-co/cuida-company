@@ -1,4 +1,7 @@
 {
   "cleanUrls": true,
-  "trailingSlash": true
+  "trailingSlash": true,
+  "redirects": [
+    { "source": "/implantacao/", "destination": "/plataformas/#sob-medida", "permanent": false }
+  ]
 }
