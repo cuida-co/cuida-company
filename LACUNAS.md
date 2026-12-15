@@ -69,3 +69,11 @@ Marcadores `{{confirmar}}` e `{{link}}` do briefing que ainda estão abertos. **
 - Identidade da Mozi aplicada: preto `#0A0A0A` só em texto e traço (nunca campo), faixas em vermelho e branco, mono em JetBrains Mono. Usei só regras visuais do brandbook; o brandbook é interno ("não publicar") e nada dele foi copiado para o site.
 - O brandbook da Mozi pede título em caixa alta; o briefing da Cuida pede caixa baixa. Mantive caixa baixa (o wordmark "mozi" também é minúsculo). Me diga se prefere o contrário.
 - Troquei os travessões que eu tinha posto (título da página e texto para leitor de tela), porque a voz da Mozi não usa travessão.
+
+## Área de clientes
+- [ ] **Projeto Supabase** (a Mozi cria) e as duas chaves públicas em `js/clientes-config.js`. Passo a passo em `clientes/LEIA-ME.md`.
+- [ ] **SMTP próprio** para o e-mail do link de entrada, antes do primeiro cliente real.
+- [ ] **E-mail da Maria Clara** (KIRA) para a semente; decidir se `mensagem-marcar-reuniao.md` fica visível para ela.
+- [ ] **Redirect URLs** do login: domínio da Cuida (quando existir), `*.vercel.app` do projeto e `localhost:4321`.
+- [ ] **Aviso de privacidade** no site (a área de clientes já diz, no questionário, quem vê as respostas).
+- [ ] Login por link e Storage reais **ainda não testados**: ver "o que não foi testado" no LEIA-ME.

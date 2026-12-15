@@ -106,3 +106,7 @@ Reaproveita as mesmas camadas da versão enxuta (`tokens.css`, `style.css`, `mai
 - **Seções que ainda não vão ao ar.** Prova social (sem depoimento autorizado) fica só como comentário no HTML; a grade de conteúdos some enquanto `conteudos` estiver vazio.
 - **Tom preto.** O bloco de cultura usa `data-tom="preto"` (em `tokens.css`), como o briefing alternativo pede. A identidade da Mozi diz que preto nunca é campo; é decisão da Mozi manter ou trocar por `vermelho`.
 - A página está com `noindex` e não é linkada pela versão enxuta.
+
+## Área de clientes (`/clientes/`)
+
+Conta por cliente, com questionários e artefatos salvos dentro dela. Supabase (login por link, banco com RLS, Storage privado). Site continua estático e `noindex`; fora do `sitemap.xml` e do `llms.txt`. Passo a passo, testes e decisões em `clientes/LEIA-ME.md`; SQL em `supabase/clientes.sql`. Sem as chaves no `js/clientes-config.js`, funciona em modo local (`/clientes/?local=1`), só neste navegador.
