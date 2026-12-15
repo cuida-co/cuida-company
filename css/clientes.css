@@ -6,6 +6,8 @@
 .cl__titulo:focus { outline: none; }
 .cl__meta { margin-top: -.75rem; }
 .cl__ajuda { max-width: 40rem; }
+.cl__carregando { display: none; }
+.js .cl__carregando { display: block; }
 .cl .sec__apoio { margin-top: 0; }
 .cl .mono { font-size: .875rem; }
 
@@ -43,7 +45,9 @@ button.cta.cta--cheio:disabled:hover { background: var(--cor-destaque); color: v
 /* formulários */
 .cl .campo [aria-invalid="true"] { border-color: var(--cor-erro); }
 .cl__form { display: grid; gap: 1.25rem; max-width: 40rem; align-content: start; }
-.cl__form .campo input[type="file"] { padding: .6rem 1rem; }
+.cl .campo input[type="file"] { width: 100%; font: inherit; color: var(--cor-texto); background: var(--cor-campo); border: var(--traco) solid var(--cor-texto); border-radius: calc(var(--raio) / 2); padding: .6rem 1rem; min-height: 2.75rem; }
+.cl .campo input[type="file"]::file-selector-button { font: inherit; font-weight: 800; text-transform: lowercase; color: inherit; background: transparent; border: var(--traco) solid currentColor; border-radius: var(--raio-pilula); padding: .25rem .9rem; margin-right: .75rem; cursor: pointer; }
+.cl .campo input[type="file"]:focus-visible { outline: 3px solid var(--cor-destaque); outline-offset: 2px; }
 .cl__rapido { display: grid; gap: .5rem; }
 .cl__rapido ul { display: flex; flex-wrap: wrap; gap: .5rem; }
 .cl__grupo { border: 0; padding: 0; margin: 0; min-width: 0; display: grid; gap: 1.5rem; }

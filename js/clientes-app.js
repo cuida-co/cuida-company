@@ -351,7 +351,7 @@
     var usados = qs.map(function (q) { return q.codigo; });
     var livres = Object.keys(QDEFS).filter(function (k) { return usados.indexOf(k) < 0; });
     var sel = el("select", { id: "add-q" }, livres.map(function (k) { return el("option", { value: k, text: QDEFS[k].titulo + " (" + k + ")" }); }));
-    var addQ = el("div", { class: "campo" }, [el("label", { class: "campo__rotulo", for: "add-q", text: "Questionário do catálogo" }), livres.length ? sel : el("p", { class: "mono", text: "Todos os questionários do catálogo já estão nesta conta." })]);
+    var addQ = livres.length ? el("div", { class: "campo" }, [el("label", { class: "campo__rotulo", for: "add-q", text: "Questionário do catálogo" }), sel]) : el("p", { text: "Todos os questionários do catálogo já estão nesta conta." });
     var bq = livres.length ? botao("Adicionar à conta", "", async function () {
       try { await API.criarQuestionario(cli.id, QDEFS[sel.value]); avisa("Questionário adicionado."); rota(); } catch (x) { fala(m, x.message, true); }
     }) : null;
@@ -543,6 +543,7 @@
   /* ---------- rota ---------- */
   async function rota() {
     var r = ++rodada;
+    raiz.setAttribute("aria-busy", "true");
     if (saida) { var s = saida; saida = null; try { await s(); } catch (e) { /* sem o que fazer */ } }
     if (r !== rodada) return;
     var p = location.hash.replace(/^#\/?/, "").split("/");
