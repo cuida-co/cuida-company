@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Roda supabase/clientes.sql e supabase/testes/rls.sql num Postgres descartável (Docker). Não toca em nenhum Supabase.
+# Roda supabase/clientes.sql, supabase/demandas.sql e supabase/testes/rls.sql num Postgres descartável (Docker). Não toca em nenhum Supabase.
 # Uso, na raiz do site: bash supabase/testes/rodar-local.sh
 set -euo pipefail
 cd "$(dirname "$0")/../.."
@@ -13,5 +13,7 @@ P="docker exec -i $NOME psql -U postgres -d teste -v ON_ERROR_STOP=1 -q"
 $P < supabase/testes/stub-supabase.sql
 $P < supabase/clientes.sql
 $P < supabase/clientes.sql   # idempotente: rodar duas vezes não pode dar erro
+$P < supabase/demandas.sql
+$P < supabase/demandas.sql
 $P < supabase/testes/rls.sql
 echo "RLS: todos os testes passaram."

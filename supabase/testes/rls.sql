@@ -1,4 +1,4 @@
--- cuida: testes das políticas de acesso (RLS) da área de clientes.
+-- cuida: testes das políticas de acesso (RLS) da área de clientes e das demandas internas (admin-only).
 -- Roda no SQL Editor do Supabase (tudo dentro de uma transação que termina em ROLLBACK: não deixa dado) ou no
 -- Postgres local via supabase/testes/rodar-local.sh. Cada bloco imprime "ok: ..." ou aborta com "FALHA: ...".
 -- Regra de ouro: cliente A nunca lê nem escreve nada do cliente B.
@@ -21,6 +21,8 @@ insert into cuida.respostas (questionario_id, campo, valor) values
 insert into cuida.artefatos (id, cliente_id, titulo, tipo, caminho) values
   ('a2000000-0000-4000-8000-000000000001', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'Mapa A', 'md', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/mapa.md'),
   ('b2000000-0000-4000-8000-000000000001', 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'Mapa B', 'md', 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb/mapa.md');
+insert into cuida.demandas (id, slug, titulo, projeto, corpo_md) values
+  ('d0000000-0000-4000-8000-000000000001', 'demanda-interna', 'Demanda interna da Mozi', 'Cuida', 'texto interno');
 insert into storage.objects (bucket_id, name, owner) values
   ('cuida-clientes', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/mapa.md', null),
   ('cuida-clientes', 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb/mapa.md', null);
@@ -35,6 +37,8 @@ begin
   exception when insufficient_privilege then null; end;
   begin perform 1 from cuida.artefatos; raise exception 'FALHA: anon leu artefatos';
   exception when insufficient_privilege then null; end;
+  begin perform 1 from cuida.demandas; raise exception 'FALHA: anon leu demandas';
+  exception when insufficient_privilege then null; end;
   begin perform cuida.eh_admin(); raise exception 'FALHA: anon executou eh_admin';
   exception when insufficient_privilege then null; end;
   raise notice 'ok: anon não lê nada';
@@ -42,6 +46,7 @@ end $$;
 reset role;
 
 -- ---------- 2. cliente A ----------
+-- (as demandas internas ficam fora do alcance de qualquer cliente: bloco 2b logo abaixo)
 select set_config('request.jwt.claims', '{"role":"authenticated","email":"a@teste.dev"}', true);
 set local role authenticated;
 do $$
@@ -138,6 +143,9 @@ begin
   select count(*) into n from cuida.questionarios; if n <> 0 then raise exception 'FALHA: estranho vê questionários'; end if;
   select count(*) into n from cuida.artefatos; if n <> 0 then raise exception 'FALHA: estranho vê artefatos'; end if;
   select count(*) into n from storage.objects where bucket_id = 'cuida-clientes'; if n <> 0 then raise exception 'FALHA: estranho vê arquivos'; end if;
+  select count(*) into n from cuida.demandas; if n <> 0 then raise exception 'FALHA: estranho vê demandas'; end if;
+  begin insert into cuida.demandas (slug, titulo) values ('x', 'x'); raise exception 'FALHA: estranho criou demanda';
+  exception when insufficient_privilege or check_violation then null; end;
   raise notice 'ok: e-mail logado sem conta não vê nada';
 end $$;
 reset role;
@@ -149,6 +157,7 @@ do $$
 declare n int;
 begin
   select count(*) into n from cuida.clientes; if n <> 0 then raise exception 'FALHA: token sem e-mail vê clientes'; end if;
+  select count(*) into n from cuida.demandas; if n <> 0 then raise exception 'FALHA: token sem e-mail vê demandas'; end if;
   raise notice 'ok: token sem e-mail não vê nada';
 end $$;
 reset role;
@@ -170,6 +179,15 @@ begin
   update cuida.respostas set valor = 'ajuste do admin' where questionario_id = 'b1000000-0000-4000-8000-000000000001' and campo = 'f2';
   get diagnostics n = row_count; if n <> 1 then raise exception 'FALHA: admin não editou questionário enviado'; end if;
   insert into storage.objects (bucket_id, name) values ('cuida-clientes', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/novo.html');
+  select count(*) into n from cuida.demandas; if n <> 1 then raise exception 'FALHA: admin vê % demandas (esperado 1)', n; end if;
+  insert into cuida.demandas (slug, titulo, projeto, status, prioridade) values ('nova-do-admin', 'Criada pelo admin', 'KIRA', 'em_andamento', 'alta');
+  update cuida.demandas set status = 'feita' where slug = 'nova-do-admin';
+  get diagnostics n = row_count; if n <> 1 then raise exception 'FALHA: admin não atualizou demanda'; end if;
+  select count(*) into n from cuida.demandas where slug = 'nova-do-admin' and atualizado_por = 'admin@teste.dev'; if n <> 1 then raise exception 'FALHA: atualizado_por não veio do login'; end if;
+  begin insert into cuida.demandas (slug, titulo, status) values ('status-ruim', 'x', 'inventado'); raise exception 'FALHA: aceitou status fora da lista';
+  exception when check_violation then null; end;
+  delete from cuida.demandas where slug = 'nova-do-admin';
+  get diagnostics n = row_count; if n <> 1 then raise exception 'FALHA: admin não apagou demanda'; end if;
   select count(*) into n from cuida.admins; if n <> 1 then raise exception 'FALHA: admin não lê a lista de admins'; end if;
   begin insert into cuida.admins (email) values ('outro@teste.dev'); raise exception 'FALHA: admin se promoveu pela API';
   exception when insufficient_privilege then null; end;
@@ -185,6 +203,9 @@ declare n int;
 begin
   select count(*) into n from cuida.clientes; if n <> 1 then raise exception 'FALHA: C vê % clientes', n; end if;
   select count(*) into n from cuida.respostas; if n <> 0 then raise exception 'FALHA: C vê respostas alheias'; end if;
+  select count(*) into n from cuida.demandas; if n <> 0 then raise exception 'FALHA: C vê demandas internas'; end if;
+  delete from cuida.demandas; get diagnostics n = row_count; if n <> 0 then raise exception 'FALHA: C apagou demandas'; end if;
+  update cuida.demandas set titulo = 'hack'; get diagnostics n = row_count; if n <> 0 then raise exception 'FALHA: C editou demandas'; end if;
   raise notice 'ok: membro adicionado pelo admin vê só a conta dele';
 end $$;
 reset role;

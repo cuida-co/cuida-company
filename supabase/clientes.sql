@@ -1,4 +1,4 @@
--- cuida: área de clientes, no schema `cuida` do projeto compartilhado com o Akasa/Ether (nada em public, nada do Akasa é tocado).
+-- cuida: área de clientes (e base do banco da Cuida: demandas ficam em supabase/demandas.sql, depois deste), no schema `cuida` do projeto compartilhado com o Akasa/Ether (nada em public, nada do Akasa é tocado).
 -- Rodar INTEIRO no SQL Editor do Supabase (uma vez; pode rodar de novo, é idempotente).
 -- Modelo: cada cliente tem uma linha em `clientes`; quem entra é ligado a ela por e-mail em `membros_cliente`.
 -- A Mozi (e quem mais ela quiser) é admin por e-mail na tabela `admins`.

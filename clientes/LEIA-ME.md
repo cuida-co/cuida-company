@@ -19,7 +19,7 @@ A área de clientes usa o **mesmo projeto Supabase do Akasa/Ether** (a URL e a c
 
 ## O que a Mozi faz, em ordem
 
-1. **Rodar o SQL.** No projeto do Akasa: SQL Editor → New query → colar `supabase/clientes.sql` inteiro → Run. Cria o schema `cuida`, as tabelas, a RLS, os gatilhos e o bucket privado `cuida-clientes` (20 MB, só md, html, pdf). Idempotente.
+1. **Rodar o SQL.** No projeto do Akasa: SQL Editor → New query → colar `supabase/clientes.sql` inteiro → Run; depois, em outra query, `supabase/demandas.sql` inteiro → Run (o banco da Cuida, ver "Banco da Cuida inteira" abaixo). Cria o schema `cuida`, as tabelas, a RLS, os gatilhos e o bucket privado `cuida-clientes` (20 MB, só md, html, pdf). Idempotente.
 2. **Expor o schema.** Project Settings → API → *Exposed schemas* (ou Data API Settings): adicionar `cuida` ao lado de `public` → Save. Sem isso o site recebe erro de schema. Se o painel pedir, conferir que `authenticated` e `service_role` têm uso no schema (o SQL já concede).
 3. **Criar o primeiro admin.** Em outra query, com o e-mail da Mozi (o mesmo com que ela entra, por link ou por Google):
    ```sql
@@ -45,6 +45,26 @@ A área de clientes usa o **mesmo projeto Supabase do Akasa/Ether** (a URL e a c
    Cria a conta da KIRA (Maria Clara Teles, @kira.registrodemarca), o questionário `diagnostico-kira-2026-12` e sobe a apresentação mais os quatro `.md` de `projetos/kira-registro-de-marca/`. Roda de novo sem duplicar. **Antes de rodar com o e-mail real**, decida se `mensagem-marcar-reuniao.md` (rascunho da Mozi) deve ficar visível para a cliente; se não, tire da lista `ARQUIVOS` no topo do script. `KIRA.md` (nota interna com link do Notion) está fora de propósito.
 9. **Conferir a RLS** (roteiro abaixo) e só então avisar a cliente.
 10. **Publicar.** Rodar os passos 1 a 3 **antes** do deploy: com as chaves no código e o schema ainda inexistente, quem entrar em `/clientes/` veria erro. Antes de qualquer `vercel deploy`, conferir a lista de arquivos (o `.vercelignore` já exclui `supabase/`, este arquivo e a semente local). `vercel.json` manda `noindex`, `no-store` e `no-referrer` para `/clientes/*`.
+
+## Banco da Cuida inteira: demandas
+
+O schema `cuida` é o banco da Cuida, não só da área de clientes. Primeira peça além dos clientes: **`cuida.demandas`** (`supabase/demandas.sql`), com as demandas hoje espalhadas em `demandas/tarefas ativas/` do vault.
+
+- **Só admin.** Cliente, membro de conta e usuário do Akasa não enxergam nem escrevem nada (testado: anon, cliente A, e-mail sem conta, token sem e-mail e membro novo, todos com zero linhas e sem poder editar).
+- **Campos:** `slug` (nome do arquivo), `titulo`, `projeto`, `status` (`nova`, `em_andamento`, `aguardando_mozi`, `pausada`, `feita`, `backlog`), `prioridade`, `situacao` (a linha de andamento do Índice), `origem`, `aberto_em`, `prazo`, `cliente_id` (opcional, liga a uma conta da área de clientes), `corpo_md` (o texto inteiro) e `arquivo` (de onde veio). `atualizado_em` e `atualizado_por` são carimbados pelo banco.
+- **Ordem:** `supabase/clientes.sql` primeiro (a RLS usa `cuida.eh_admin()`), depois `supabase/demandas.sql`. Ambos idempotentes.
+- **Importar do vault** (depois do SQL, e depois de `cuida.admins` ter o e-mail da Mozi). A chave secreta é digitada na hora e some ao final:
+  ```bash
+  export SUPABASE_URL="https://hefmrbfnkaeivltcujqc.supabase.co"
+  read -rs SUPABASE_SERVICE_ROLE_KEY && export SUPABASE_SERVICE_ROLE_KEY
+  node tools/importar-demandas.mjs --dry-run
+  node tools/importar-demandas.mjs
+  unset SUPABASE_SERVICE_ROLE_KEY
+  ```
+  Lê `demandas/tarefas ativas/*.md` e o `demandas/Índice.md` (projeto, prioridade e andamento vêm do Índice; o frontmatter é o plano B; as seções "Em pausa" e "Concluídas" mandam no status). Hoje: 49 demandas (a cópia "versao do worktree" fica de fora). Roda de novo sem duplicar, **mas sobrescreve** título, texto, status e andamento com o que está no vault.
+- **Enquanto não houver tela:** o vault continua sendo onde se escreve, e o banco é o espelho consultável. Quando a Mozi quiser mexer pelo banco (tela de demandas no `/clientes/` para admin, ou o Ether lendo `cuida.demandas`), o sentido da importação precisa ser invertido ou desligado, senão a reimportação desfaz edição feita lá.
+- **Não duplicar o Ether.** O Ether já guarda tarefas em `public.items` (296, conferidas em 14/12). `cuida.demandas` é outra coisa: demandas da Cuida com texto completo, vindas do vault. Decidir se uma das duas vira a fonte única antes de a Mozi passar a editar nas duas.
+- **Dados pessoais.** As demandas incluem assuntos financeiros e de casa (`pagar-luz-area-casa`, `financeiro-metas-alocacao-entrada-sitio`, `cnae-cnpj-nebu-bloqueio-editais`). Ficam num projeto que já guarda dados pessoais do Akasa, só legíveis por admin. Se algo não deve sair do vault, tire do `tarefas ativas/` ou aceite pular: o script importa tudo que está lá.
 
 ## Como usar no dia a dia
 
@@ -83,7 +103,7 @@ Regra: o cliente A nunca lê nem escreve nada do cliente B.
 
 ## O que foi testado e o que não foi
 
-Testado (15/12/2026): modo local de ponta a ponta no navegador embutido (criar cliente, questionário com autosave e recarregar, enviar e reabrir, `.md` e `.html` sandboxed, isolamento entre contas, 1280 px e 375 px, sem erro no console); `rls.sql` contra Postgres 16 real (e a mesma suíte falha quando uma política é quebrada de propósito); o adaptador Supabase (`js/clientes-api.js`) contra PostgREST real com o schema do `clientes.sql` e JWTs de teste (clientes, questionários, respostas, status, membros, artefatos, negações de RLS); a semente contra o mesmo PostgREST, duas vezes (idempotente).
+Testado (15/12/2026; as demandas também: RLS admin-only com mutação, importador contra PostgREST real, duas rodadas sem duplicar, 49 linhas): modo local de ponta a ponta no navegador embutido (criar cliente, questionário com autosave e recarregar, enviar e reabrir, `.md` e `.html` sandboxed, isolamento entre contas, 1280 px e 375 px, sem erro no console); `rls.sql` contra Postgres 16 real (e a mesma suíte falha quando uma política é quebrada de propósito); o adaptador Supabase (`js/clientes-api.js`) contra PostgREST real com o schema do `clientes.sql` e JWTs de teste (clientes, questionários, respostas, status, membros, artefatos, negações de RLS); a semente contra o mesmo PostgREST, duas vezes (idempotente).
 
 **Não testado, só com o Supabase real:** envio do e-mail e login por link/código (GoTrue), troca do `?code=` por sessão (PKCE) e abrir o link em outro navegador, o Storage de verdade (upload, política em `storage.objects` no ambiente do Supabase, link assinado, limite de 20 MB, tipos permitidos), o SMTP, e o comportamento da Vercel com os cabeçalhos novos. O roteiro manual acima cobre isso.
 
@@ -108,6 +128,8 @@ js/clientes-md.js                    leitor de markdown seguro (DOM, sem innerHT
 js/clientes-app.js                   telas: login, clientes, painel, questionário, artefato
 js/vendor/supabase.js                supabase-js 2.120.1 (UMD, MIT), sem CDN
 supabase/clientes.sql                schema cuida: tabelas, RLS, gatilhos, bucket cuida-clientes
+supabase/demandas.sql                cuida.demandas (admin-only), roda depois do clientes.sql
+tools/importar-demandas.mjs          vault (demandas/) para cuida.demandas
 supabase/testes/                     rls.sql, stub-supabase.sql, rodar-local.sh
 tools/semear-kira.mjs                semente da KIRA (Supabase ou --local)
 ```
