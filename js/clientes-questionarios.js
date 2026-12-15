@@ -8,21 +8,21 @@
   Q["diagnostico-kira-2026-12"] = {
     codigo: "diagnostico-kira-2026-12",
     titulo: "Diagnóstico da KIRA",
-    intro: "Dá para responder aos poucos: tudo que você escreve fica salvo sozinho. Responde o que souber; o que não souber, deixa em branco e a gente resolve na conversa.",
+    intro: "Dá pra responder aos poucos: o que você escreve salva sozinho. Responde o que souber. O que não souber, deixa em branco e a gente resolve na conversa.",
     secoes: [
       {
         titulo: "O que precisamos saber de você",
         campos: [
-          { id: "f1", rotulo: "Como um pedido chega hoje, e por qual canal?", dica: "Escreva aqui" },
-          { id: "f2", rotulo: "Onde você controla pedidos e prazos hoje?", dica: "Escreva aqui" },
+          { id: "f1", rotulo: "Como um pedido chega hoje, e por qual canal?", dica: "Escreve aqui" },
+          { id: "f2", rotulo: "Onde você controla pedidos e prazos hoje?", dica: "Escreve aqui" },
           { id: "f3", rotulo: "Quantos pedidos ativos hoje, e quantos entram por mês?", dica: "Só o número que você tiver" },
-          { id: "f4", rotulo: "Quem trabalha na operação e quem faz cada etapa?", dica: "Escreva aqui" },
-          { id: "f5", rotulo: "Quem faz a busca de anterioridade, e como o resultado chega ao cliente?", dica: "Escreva aqui" },
-          { id: "f6", rotulo: "Como você acompanha a RPI e o BuscaWeb?", dica: "Escreva aqui" },
-          { id: "f7", rotulo: "Como você cobra, e quem paga a taxa oficial?", dica: "Escreva aqui" },
-          { id: "f8", rotulo: "Quem vai ver a dash: só você, a equipe ou o cliente?", dica: "Escreva aqui" },
-          { id: "f9", rotulo: "O que mais pesa na semana, e o que você nunca quer que a IA responda ao cliente?", dica: "Escreva aqui" },
-          { id: "f10", rotulo: "Que ferramentas você já usa (planilha, Notion, cobrança, assinatura, WhatsApp)?", dica: "Escreva aqui" }
+          { id: "f4", rotulo: "Quem trabalha na operação e quem faz cada etapa?", dica: "Escreve aqui" },
+          { id: "f5", rotulo: "Quem faz a busca de anterioridade, e como o resultado chega ao cliente?", dica: "Escreve aqui" },
+          { id: "f6", rotulo: "Como você acompanha a RPI e o BuscaWeb?", dica: "Escreve aqui" },
+          { id: "f7", rotulo: "Como você cobra, e quem paga a taxa oficial?", dica: "Escreve aqui" },
+          { id: "f8", rotulo: "Quem vai ver a dash: só você, a equipe ou o cliente?", dica: "Escreve aqui" },
+          { id: "f9", rotulo: "O que mais pesa na semana, e o que você nunca quer que a IA responda ao cliente?", dica: "Escreve aqui" },
+          { id: "f10", rotulo: "Que ferramentas você já usa (planilha, Notion, cobrança, assinatura, WhatsApp)?", dica: "Escreve aqui" }
         ]
       },
       {

@@ -9,11 +9,11 @@
 .cl .sec__apoio { margin-top: 0; }
 .cl .mono { font-size: .875rem; }
 
-/* barra de cima: quem entrou, voltar, sair */
-.cl__barra { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; border-bottom: var(--traco) solid var(--cor-texto); padding-bottom: .75rem; }
-.cl__barra-dir { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
-.cl__quem { overflow-wrap: anywhere; }
-.cl__voltar { text-decoration: none; border-bottom: var(--traco) solid var(--cor-destaque); padding: .5rem 0 .1rem; }
+/* barra de cima: voltar (ou o nome da área) e sair na primeira linha; quem entrou na segunda */
+.cl__barra { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .25rem 1rem; border-bottom: var(--traco) solid var(--cor-texto); padding-bottom: .75rem; }
+.cl__quem { grid-column: 1 / -1; overflow-wrap: anywhere; }
+@media (min-width: 640px) { .cl__barra { grid-template-columns: minmax(0, 1fr) auto auto; } .cl__quem { grid-column: auto; order: 2; text-align: right; } .cl__sair { order: 3; } }
+.cl__voltar { text-decoration: none; border-bottom: var(--traco) solid var(--cor-destaque); padding: .5rem 0 .1rem; justify-self: start; }
 .cl__voltar:hover { color: var(--cor-destaque); }
 
 /* botões menores e sem seta (ações secundárias) */
@@ -29,13 +29,14 @@ button.cta.cta--cheio:disabled:hover { background: var(--cor-destaque); color: v
 
 /* mensagens */
 .cl__msgs { display: grid; gap: .25rem; max-width: 40rem; }
-.cl__msg { min-height: 1.5em; font-weight: 800; }
-.cl__msg:empty { display: none; }
+/* mensagem vazia sai do fluxo mas fica na página (display:none tiraria o aviso do leitor de tela) */
+.cl__msgs:not(:has(.cl__msg:not(:empty))) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.cl__msg { font-weight: 800; }
 .cl__msg.is-erro { color: var(--cor-erro); }
-.cl__msg.is-erro::before { content: "• "; }
+.cl__msg.is-erro:not(:empty)::before { content: "• "; }
 .cl__recado .cl__msg:not(:empty) { border-left: calc(var(--traco) * 2) solid var(--cor-destaque); padding: .25rem 0 .25rem 1rem; }
 .cl__nota { border-left: calc(var(--traco) * 2) solid var(--cor-destaque); padding: .25rem 0 .25rem 1rem; max-width: 44rem; }
-.cl__lgpd { max-width: 44rem; border: var(--traco) solid var(--cor-texto); border-radius: calc(var(--raio) / 2); padding: .75rem 1rem; }
+.cl__lgpd { max-width: 44rem; border: var(--traco) solid var(--cor-texto); border-radius: calc(var(--raio) / 2); padding: .75rem 1rem; font-size: .95rem; }
 .cl__vazio { max-width: 36rem; }
 .cl__apoio { display: grid; gap: 1rem; justify-items: start; }
 
@@ -47,11 +48,12 @@ button.cta.cta--cheio:disabled:hover { background: var(--cor-destaque); color: v
 .cl__rapido ul { display: flex; flex-wrap: wrap; gap: .5rem; }
 .cl__grupo { border: 0; padding: 0; margin: 0; min-width: 0; display: grid; gap: 1.5rem; }
 .cl__grupo > legend { padding: 0; width: 100%; }
+.cl__grupo .campo { scroll-margin-bottom: 8rem; } /* a barra de salvar fica colada embaixo: o campo com foco não pode ficar atrás dela */
 .cl__grupo .campo textarea[readonly] { background: var(--cor-campo); border-style: dashed; }
 .cl__questionario { max-width: 44rem; gap: 2.5rem; }
 
 /* seções e cartões */
-.cl__sec { display: grid; gap: 1rem; margin-top: 1.5rem; }
+.cl__sec { display: grid; gap: 1rem; margin-top: .75rem; }
 .cl__sec .sec__rotulo { margin-bottom: .25rem; }
 .cartoes { display: grid; gap: .75rem; }
 .cartao { border: var(--traco) solid var(--cor-texto); border-radius: var(--raio); padding: 1.1rem 1.25rem; display: grid; gap: .9rem 1.5rem; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
@@ -107,5 +109,11 @@ button.cta.cta--cheio:disabled:hover { background: var(--cor-destaque); color: v
 .md table { border-collapse: collapse; min-width: 100%; font-size: .95rem; }
 .md th, .md td { text-align: left; vertical-align: top; padding: .6rem .6rem; border-bottom: var(--traco) solid var(--cor-texto); min-width: 7rem; }
 .md th { font-family: var(--mono); font-size: .78rem; font-weight: 400; }
+
+/* toque: alvos de pelo menos 44 px */
+@media (pointer: coarse) {
+  .cta--pequeno { min-height: 2.75rem; }
+  .cl__voltar { display: inline-flex; align-items: center; min-height: 2.75rem; padding-block: 0 .1rem; }
+}
 
 @media (prefers-reduced-motion: reduce) { .cl * { scroll-behavior: auto; } }
