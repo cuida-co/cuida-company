@@ -11,18 +11,44 @@
   var HORA = new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit" });
   var DATA = new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" });
   var DATAHORA = new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
-  var STATUS = { nao_iniciado: "não iniciado", em_andamento: "em andamento", enviado: "enviado" };
-  var TIPOS = { md: "documento", html: "página", pdf: "PDF" };
+  var STATUS = { nao_iniciado: "não começou", em_andamento: "em andamento", enviado: "enviado" };
+  // Dois tipos de arquivo na conta: app (HTML, o que a pessoa vê e abre) e doc (md e pdf, material interno da Cuida).
+  // Hoje o tipo vem da extensão: não existe campo "interno" no banco, e o filtro é só desta tela (ver LEIA-ME).
+  var TIPOS = { md: "doc", html: "app", pdf: "doc (PDF)" };
+  function ehApp(a) { return a.tipo === "html"; }
 
   /* ---------- peças pequenas ---------- */
-  function botao(texto, extra, fn) {
+  // contexto: texto só para leitor de tela, para botões repetidos em lista ("Excluir" vira "Excluir: Diagnóstico da KIRA")
+  function botao(texto, extra, fn, contexto) {
     var b = el("button", { type: "button", class: "cta " + (extra || ""), text: texto });
+    if (contexto) b.appendChild(el("span", { class: "sr", text: ": " + contexto }));
     if (fn) b.addEventListener("click", fn);
     return b;
   }
   function chip(s) { return el("span", { class: "status", "data-status": s, text: STATUS[s] || s }); }
-  function msg(classe) { return el("p", { class: "cl__msg " + (classe || ""), role: "status" }); }
-  function fala(p, texto, ruim) { p.textContent = texto || ""; p.classList.toggle("is-erro", !!ruim); if (ruim) p.setAttribute("role", "alert"); else p.setAttribute("role", "status"); }
+  // Mensagem viva: dois parágrafos sempre no DOM (status e alerta). Trocar o role de um parágrafo já pronto não é anunciado por leitor de tela; escrever texto num que já existe é.
+  var contaMsg = 0;
+  function msg(classe) {
+    var n = ++contaMsg;
+    var st = el("p", { class: "cl__msg", role: "status" }), al = el("p", { class: "cl__msg is-erro", role: "alert", id: "erro-" + n });
+    var w = el("div", { class: "cl__msgs " + (classe || "") }, [st, al]);
+    w.st = st; w.al = al;
+    return w;
+  }
+  // Escreve numa mensagem. Se for erro e vier a entrada do campo, liga os dois (aria-invalid + aria-describedby) e limpa quando a pessoa volta a digitar.
+  function fala(w, texto, ruim, entrada) {
+    w.st.textContent = ruim ? "" : (texto || "");
+    w.al.textContent = ruim ? (texto || "") : "";
+    if (ruim && w.al.scrollIntoView) w.al.scrollIntoView({ block: "nearest" });
+    if (entrada) {
+      var base = (entrada.getAttribute("data-ajuda") || "").split(" ").filter(Boolean);
+      if (ruim) {
+        entrada.setAttribute("aria-invalid", "true"); entrada.setAttribute("aria-describedby", base.concat(w.al.id).join(" "));
+        entrada.addEventListener("input", function limpa() { entrada.removeAttribute("aria-invalid"); entrada.setAttribute("aria-describedby", base.join(" ")); entrada.removeEventListener("input", limpa); });
+      } else { entrada.removeAttribute("aria-invalid"); }
+    }
+  }
+  function avisa(texto) { recado = texto; }
   function quando(iso) { return iso ? DATAHORA.format(new Date(iso)) : ""; }
   function email() { return el("a", { href: "mailto:", "data-mail": true, "data-mostra": true, text: "e-mail da Cuida" }); }
   function nomeArquivo(a) { return (String(a.titulo).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "arquivo") + "." + a.tipo; }
@@ -33,13 +59,16 @@
     if (o.dica) entrada.placeholder = o.dica;
     if (o.autocomplete) entrada.setAttribute("autocomplete", o.autocomplete);
     if (o.accept) entrada.setAttribute("accept", o.accept);
-    return { caixa: el("div", { class: "campo" }, [el("label", { class: "campo__rotulo", for: id, text: rotulo }), o.ajuda ? el("p", { class: "campo__ajuda mono", text: o.ajuda }) : null, entrada]), entrada: entrada };
+    if (o.ajuda) { entrada.setAttribute("aria-describedby", id + "-ajuda"); entrada.setAttribute("data-ajuda", id + "-ajuda"); }
+    return { caixa: el("div", { class: "campo" }, [el("label", { class: "campo__rotulo", for: id, text: rotulo }), o.ajuda ? el("p", { class: "campo__ajuda mono", id: id + "-ajuda", text: o.ajuda }) : null, entrada]), entrada: entrada };
   }
+  function toqueGrosso() { return !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches); }
 
   function mostra(titulo, filhos, o) {
     o = o || {};
     document.title = titulo + " · Área de clientes · Cuida";
-    var blocos = [barra(o.voltar)];
+    var blocos = [barra(o.voltar)], quadro = null;
+    if (recado) { quadro = msg("cl__recado"); blocos.push(quadro); }
     if (API.modo === "local") blocos.push(avisoLocal());
     raiz.replaceChildren.apply(raiz, blocos.concat(filhos).filter(Boolean));
     raiz.removeAttribute("aria-busy");
@@ -47,25 +76,68 @@
     var h = raiz.querySelector("h1");
     if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
     window.scrollTo(0, 0);
+    // o texto entra depois do quadro já estar na página: assim o leitor de tela anuncia
+    if (quadro) { var t = recado; recado = ""; setTimeout(function () { fala(quadro, t); }, 80); }
   }
 
+  // Cabeçalho e rodapé do site são de vitrine (produtos, kits, Instagram). Com a pessoa logada, trocam por um par de conta:
+  // início e ajuda em cima, o e-mail da Cuida embaixo. Sem login (ou ao sair), volta o que veio no HTML.
+  var moldura = { logado: false, nav: null, rodape: null };
+  function trocaMoldura() {
+    var nav = document.querySelector("header.top nav"), rodape = document.querySelector("footer.foot");
+    if (!nav || !rodape || moldura.logado === !!perfil) return;
+    if (!moldura.nav) {
+      moldura.nav = { filhos: [].slice.call(nav.childNodes), rotulo: nav.getAttribute("aria-label") };
+      moldura.rodape = [].slice.call(rodape.childNodes);
+    }
+    moldura.logado = !!perfil;
+    if (perfil) {
+      nav.setAttribute("aria-label", "sua conta");
+      nav.replaceChildren(el("ul", { class: "top__menu" }, [
+        el("li", {}, [el("a", { href: "#/", text: "início" })]),
+        el("li", {}, [el("a", { href: "mailto:", "data-mail": true, "data-assunto": "Área de clientes", text: "ajuda" })])
+      ]));
+      rodape.replaceChildren(
+        el("h2", { class: "foot__call", text: "dúvida? chama." }),
+        el("p", { class: "foot__mail-row" }, [el("a", { class: "foot__mail", href: "mailto:", "data-mail": true, "data-mostra": true, text: "e-mail da Cuida" })]),
+        el("div", { class: "foot__base mono" }, [
+          el("p", { text: "Cuida Company · Salvador/BA" }),
+          el("ul", { class: "foot__redes" }, [el("li", {}, [el("a", { href: "../", text: "site da Cuida" })])])
+        ])
+      );
+      if (window.CUIDA_APLICA_EMAIL) { window.CUIDA_APLICA_EMAIL(nav); window.CUIDA_APLICA_EMAIL(rodape); }
+    } else {
+      nav.setAttribute("aria-label", moldura.nav.rotulo);
+      nav.replaceChildren.apply(nav, moldura.nav.filhos);
+      rodape.replaceChildren.apply(rodape, moldura.rodape);
+    }
+  }
+
+  async function sair() {
+    // grava o que ainda está na fila (questionário) antes de derrubar a sessão
+    if (saida) { var s = saida; saida = null; try { await s(); } catch (e) { /* sem o que fazer */ } }
+    API.sair();
+  }
+
+  // Barra de cima: só aparece com pessoa logada ou com "voltar". No login não há nada a mostrar (o site já tem o cabeçalho).
   function barra(voltar) {
+    if (!perfil && !voltar) return null;
     var esq = voltar ? el("a", { class: "cl__voltar", href: voltar.href, text: "← " + voltar.texto }) : el("span", { text: "área de clientes" });
-    var dir = perfil ? [el("span", { class: "cl__quem" }, ["entrou como ", el("strong", { text: perfil.email }), perfil.admin ? " · admin" : ""]), botao("sair", "cta--sem-seta cta--pequeno", function () { API.sair(); })] : [];
-    return el("div", { class: "cl__barra mono" }, [esq, el("div", { class: "cl__barra-dir" }, dir)]);
+    var partes = [esq];
+    if (perfil) { partes.push(botao("Sair", "cta--sem-seta cta--pequeno cl__sair", sair)); partes.push(el("span", { class: "cl__quem" }, ["entrou como ", el("strong", { text: perfil.email }), perfil.admin ? " · admin" : ""])); }
+    return el("div", { class: "cl__barra mono" }, partes);
   }
 
   function avisoLocal() {
     var m = msg();
-    if (recado) { fala(m, recado); recado = ""; }
     var caixa = el("div", { class: "cl__aviso", role: "note" }, [
-      el("p", {}, [el("strong", { text: "Modo local: dados só neste navegador. " }), "O que você escreve e sobe aqui não vai para nenhum servidor e some se você limpar o navegador. É só para testar."]),
+      el("p", {}, [el("strong", { text: "Modo local: dados só neste navegador. " }), "O que você escreve e sobe aqui não vai pra nenhum servidor e some se você limpar o navegador. É só pra testar."]),
       m
     ]);
     if (perfil && perfil.admin) {
       var acoes = el("div", { class: "cl__aviso-acoes" }, [
         botao("Importar semente da KIRA", "cta--sem-seta cta--pequeno", async function () {
-          try { var n = await API.importarSemente(); recado = n ? "Importei " + n + " registros." : "Nada novo para importar."; rota(); } catch (e) { fala(m, e.message, true); }
+          try { var n = await API.importarSemente(); avisa(n ? "Importei " + n + " registros." : "Nada novo pra importar."); rota(); } catch (e) { fala(m, e.message, true); }
         }),
         botao("Apagar dados locais", "cta--sem-seta cta--pequeno", async function () {
           if (window.confirm("Apagar todos os dados do modo local neste navegador?")) { await API.limparTudo(); }
@@ -77,70 +149,110 @@
   }
 
   /* ---------- login ---------- */
+  var EMAIL_OK = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  var ESPERA_REENVIO = 60; // o Supabase só aceita outro envio para o mesmo e-mail depois de ~60 s
+
   function viewLogin() {
     var local = API.modo === "local";
-    var e = campo("login-email", "Seu e-mail", { tipo: "email", required: true, autocomplete: "email", ajuda: "O e-mail que a Cuida cadastrou na sua conta." });
+    var e = campo("login-email", "Seu e-mail", { tipo: "email", required: true, autocomplete: "email", ajuda: "Usa o e-mail que você passou pra Cuida." });
+    e.entrada.setAttribute("inputmode", "email"); e.entrada.setAttribute("autocapitalize", "off"); e.entrada.setAttribute("spellcheck", "false");
     var m = msg();
-    var envia = el("button", { type: "submit", class: "cta cta--cheio", text: local ? "Entrar (modo local)" : "Receber o link" });
+    var envia = el("button", { type: "submit", class: "cta cta--cheio", text: local ? "Entrar (modo local)" : "Receber link e código" });
     var form = el("form", { class: "cl__form", novalidate: true }, [e.caixa, envia, m]);
     var apoio = el("div", { class: "cl__apoio" });
+    var titulo = el("h1", { class: "titulo-grande cl__titulo", text: "entra na sua conta." });
+    var lead = el("p", { class: "sec__apoio", text: local ? "Modo de teste: escolhe um e-mail e entra. Nenhum link é enviado." : "Seus questionários e os apps da Cuida ficam aqui. Pra entrar não precisa de senha: a gente manda um link e um código pro seu e-mail." });
+    var leadInicial = lead.textContent;
 
     form.addEventListener("submit", async function (ev) {
       ev.preventDefault();
       var v = e.entrada.value.trim();
-      if (!v) { fala(m, "Escreve o seu e-mail.", true); e.entrada.focus(); return; }
-      envia.disabled = true; fala(m, local ? "Entrando…" : "Mandando o link…");
+      if (!v) { fala(m, "Escreve o seu e-mail.", true, e.entrada); e.entrada.focus(); return; }
+      if (!EMAIL_OK.test(v)) { fala(m, "Esse e-mail não parece completo. Confere o @ e o final (.com).", true, e.entrada); e.entrada.focus(); return; }
+      envia.disabled = true; fala(m, local ? "Entrando…" : "Mandando…");
       try {
         await API.entrar(v);
         if (!local) { fala(m, ""); passoCodigo(v); }
-      } catch (x) { fala(m, x.message, true); envia.disabled = false; }
+      } catch (x) { fala(m, x.message, true, e.entrada); envia.disabled = false; }
     });
 
+    // segunda tela: o e-mail foi, a pessoa abre o link ou digita o código
     function passoCodigo(v) {
-      var c = campo("login-codigo", "Código do e-mail", { required: true, autocomplete: "one-time-code", dica: "123456", ajuda: "Se o link não abrir (celular, outro navegador), digita aqui o código que veio no mesmo e-mail." });
+      var c = campo("login-codigo", "Código do e-mail", { required: true, autocomplete: "one-time-code", dica: "123456", ajuda: "Vem no mesmo e-mail do link. Se o link abrir em outro navegador ele não entra: usa o código." });
       c.entrada.setAttribute("inputmode", "numeric"); c.entrada.setAttribute("pattern", "[0-9 ]{6,12}");
-      var m2 = msg(), ok = el("button", { type: "submit", class: "cta", text: "Entrar com o código" });
+      var m2 = msg(), ok = el("button", { type: "submit", class: "cta cta--cheio", text: "Entrar" });
       var f2 = el("form", { class: "cl__form", novalidate: true }, [c.caixa, ok, m2]);
       f2.addEventListener("submit", async function (ev) {
-        ev.preventDefault(); ok.disabled = true; fala(m2, "Conferindo…");
-        try { await API.confirmarCodigo(v, c.entrada.value); } catch (x) { fala(m2, x.message, true); ok.disabled = false; c.entrada.focus(); }
+        ev.preventDefault();
+        if (!c.entrada.value.trim()) { fala(m2, "Digita o código que veio no e-mail.", true, c.entrada); c.entrada.focus(); return; }
+        ok.disabled = true; fala(m2, "Conferindo…");
+        try { await API.confirmarCodigo(v, c.entrada.value); } catch (x) { fala(m2, x.message, true, c.entrada); ok.disabled = false; c.entrada.focus(); }
       });
-      var aviso = el("p", { class: "cl__ok", role: "status" }, ["Mandei um link para ", el("strong", { text: v }), ". Abre no mesmo navegador em que você está agora."]);
-      form.hidden = true;
-      apoio.replaceChildren(aviso, f2, botao("Usar outro e-mail", "cta--sem-seta cta--pequeno", function () { form.hidden = false; apoio.replaceChildren(); envia.disabled = false; e.entrada.focus(); }));
+      var mReenvio = msg();
+      var reenvia = botao("Mandar de novo", "cta--sem-seta cta--pequeno", async function () {
+        reenvia.disabled = true; fala(mReenvio, "Mandando de novo…");
+        try { await API.entrar(v); fala(mReenvio, "Mandamos de novo. Pode levar um minuto."); esfria(reenvia); }
+        catch (x) { fala(mReenvio, x.message, true); reenvia.disabled = false; }
+      });
+      var outro = botao("Usar outro e-mail", "cta--sem-seta cta--pequeno", function () {
+        titulo.textContent = "entra na sua conta."; lead.textContent = leadInicial; document.title = "Entrar · Área de clientes · Cuida";
+        form.hidden = false; if (pe) pe.hidden = false; apoio.replaceChildren(); envia.disabled = false; e.entrada.focus();
+      });
+      titulo.textContent = "olha seu e-mail.";
+      lead.replaceChildren("Mandamos um link e um código para ", el("strong", { text: v }), ". Abre o link, ou digita o código aqui embaixo.");
+      lead.id = "login-lead"; c.entrada.setAttribute("aria-describedby", "login-lead login-codigo-ajuda"); c.entrada.setAttribute("data-ajuda", "login-lead login-codigo-ajuda");
+      document.title = "Confere seu e-mail · Área de clientes · Cuida";
+      form.hidden = true; if (pe) pe.hidden = true;
+      apoio.replaceChildren(
+        f2,
+        el("div", { class: "cl__acoes-linha" }, [reenvia, outro]), mReenvio,
+        el("p", { class: "cl__ajuda" }, ["Não chegou? Olha o spam e a aba de promoções. Se continuar sem chegar, fala com ", email(), "."])
+      );
+      if (window.CUIDA_APLICA_EMAIL) window.CUIDA_APLICA_EMAIL(apoio);
+      esfria(reenvia);
       c.entrada.focus();
     }
 
-    var filhos = [
-      el("h1", { class: "titulo-grande cl__titulo", text: "área de clientes" }),
-      el("p", { class: "sec__apoio" }, [local ? "Modo de teste: escolhe um e-mail e entra. Nenhum link é enviado." : "Aqui ficam os questionários e os arquivos que a gente faz junto. Sem senha: você recebe um link no e-mail."]),
-    ];
-    if (linkComErro) filhos.push(el("p", { class: "cl__msg is-erro", role: "alert", text: "O link venceu ou já foi usado. Pede outro abaixo." }));
+    // trava o botão de reenviar por ESPERA_REENVIO segundos, com contagem no próprio botão
+    function esfria(b) {
+      var s = ESPERA_REENVIO, base = "Mandar de novo";
+      b.disabled = true; b.textContent = base + " (" + s + "s)";
+      var t = setInterval(function () {
+        s--;
+        if (!b.isConnected || s <= 0) { clearInterval(t); b.disabled = false; b.textContent = base; } else b.textContent = base + " (" + s + "s)";
+      }, 1000);
+    }
+
+    var filhos = [titulo, lead], pe = null;
+    if (linkComErro) filhos.push(el("p", { class: "cl__msg is-erro", role: "alert", text: "Esse link não vale mais: venceu ou já foi aberto (alguns e-mails abrem o link antes de você). Pede outro abaixo, ou usa o código que veio junto." }));
     filhos.push(form, apoio);
     if (local) {
       var tes = API.emailsDeTeste(), chaves = Object.keys(tes);
       if (chaves.length) filhos.push(el("div", { class: "cl__rapido" }, [el("p", { class: "mono", text: "contas de teste" }), el("ul", {}, chaves.map(function (k) {
         return el("li", {}, [botao(k + " · " + tes[k], "cta--sem-seta cta--pequeno", function () { e.entrada.value = k; form.requestSubmit(); })]);
       }))]));
+    } else {
+      pe = el("p", { class: "cl__ajuda" }, ["Só entra quem a Cuida cadastrou. Se o seu e-mail não funcionar, fala com ", email(), "."]);
+      filhos.push(pe);
     }
-    filhos.push(el("p", { class: "cl__pe mono", text: "Sem senha guardada por nós. Só quem a Cuida cadastrou vê uma conta." }));
     mostra("Entrar", filhos);
-    e.entrada.focus({ preventScroll: true });
+    if (!toqueGrosso()) e.entrada.focus({ preventScroll: true });
   }
 
   function viewDesligado() {
     mostra("Em breve", [
-      el("h1", { class: "titulo-grande cl__titulo", text: "área de clientes" }),
-      el("p", { class: "sec__apoio", text: "Ainda não está no ar. Se você é cliente da Cuida, fala com a gente que a gente te avisa." }),
+      el("h1", { class: "titulo-grande cl__titulo", text: "ainda não abriu." }),
+      el("p", { class: "sec__apoio", text: "A área de clientes não está no ar. Se você é cliente da Cuida, fala com a gente e a gente avisa quando abrir." }),
       el("p", {}, [email()])
     ]);
   }
 
   function viewErro(e, voltar) {
     mostra("Não abriu", [
-      el("h1", { class: "titulo-grande cl__titulo", text: "não abriu" }),
+      el("h1", { class: "titulo-grande cl__titulo", text: "não deu pra abrir." }),
       el("p", { class: "cl__msg is-erro", role: "alert", text: (e && e.message) || "Não deu certo. Tenta de novo." }),
-      el("p", {}, [el("a", { class: "cta", href: "#/", text: "Voltar ao início" })])
+      el("div", { class: "cl__acoes-linha" }, [botao("Tentar de novo", "", function () { rota(); }), el("a", { class: "cta cta--sem-seta", href: "#/", text: "Ir pro início" })]),
+      el("p", { class: "cl__ajuda" }, ["Se continuar, fala com ", email(), "."])
     ], { voltar: voltar });
   }
 
@@ -151,32 +263,56 @@
     if (!perfil.admin && lista.length === 1) return viewPainel(r, lista[0].id, true);
     if (!perfil.admin && !lista.length) {
       return mostra("Sem conta", [
-        el("h1", { class: "titulo-grande cl__titulo", text: "sem conta ainda" }),
-        el("p", { class: "sec__apoio" }, ["O e-mail ", el("strong", { text: perfil.email }), " ainda não está ligado a nenhuma conta de cliente. Se isso é engano, fala com a Cuida: ", email(), "."])
+        el("h1", { class: "titulo-grande cl__titulo", text: "esse e-mail não tem conta." }),
+        el("p", { class: "sec__apoio" }, ["Você entrou com ", el("strong", { text: perfil.email }), ", mas ele não está ligado a nenhuma conta. Pode ser que a Cuida tenha cadastrado outro e-mail seu. Escreve pra ", email(), " dizendo qual, ou entra de novo com outro."]),
+        el("div", { class: "cl__acoes-linha" }, [botao("Entrar com outro e-mail", "", sair)])
       ]);
     }
-    var cartoes = lista.map(function (c) {
-      return el("li", { class: "cartao" }, [
-        el("div", { class: "cartao__corpo" }, [
-          el("h3", { class: "cartao__titulo", "data-grafia": "fixa", text: c.nome }),
-          el("p", { class: "mono", text: [c.contato, c.instagram].filter(Boolean).join(" · ") })
-        ]),
-        el("div", { class: "cartao__acoes" }, [el("a", { class: "cta", href: "#/c/" + c.id }, ["Abrir conta", el("span", { class: "sr", text: " de " + c.nome })])])
+    // lista em linhas compactas: nome, contato e o botão na mesma linha. Com 6 contas ou mais entra a busca.
+    var linhas = lista.map(function (c) {
+      var det = [c.contato, c.instagram].filter(Boolean).join(" · ");
+      var li = el("li", { class: "linha" }, [
+        el("h3", { class: "linha__nome", "data-grafia": "fixa", text: c.nome }),
+        el("p", { class: "mono linha__det", text: det }),
+        el("a", { class: "cta cta--pequeno", href: "#/c/" + c.id }, ["Abrir conta", el("span", { class: "sr", text: " de " + c.nome })])
       ]);
+      return { li: li, busca: sem(c.nome + " " + det) };
     });
-    var filhos = [
-      el("h1", { class: "titulo-grande cl__titulo", text: perfil.admin ? "clientes" : "suas contas" }),
-      lista.length ? el("ul", { class: "cartoes" }, cartoes) : el("p", { class: "sec__apoio", text: "Nenhum cliente ainda. Cria o primeiro abaixo." })
-    ];
-    if (perfil.admin) filhos.push(formNovoCliente());
+    var novo = perfil.admin ? formNovoCliente() : null;
+    var filhos = [el("div", { class: "cl__cab" }, [el("h1", { class: "titulo-grande cl__titulo", text: perfil.admin ? "clientes" : "suas contas" }), novo ? novo.abre : null])];
+    if (novo) filhos.push(novo.form);
+    if (!lista.length) {
+      filhos.push(el("p", { class: "sec__apoio", text: perfil.admin ? "Nenhum cliente ainda. Usa o botão “Novo cliente” pra criar o primeiro." : "Nenhuma conta por aqui." }));
+    } else {
+      var ul = el("ul", { class: "linhas" }, linhas.map(function (x) { return x.li; }));
+      if (lista.length >= 6) {
+        var b = campo("busca-cliente", "Buscar cliente", { tipo: "search", autocomplete: "off", dica: "nome, contato ou @" });
+        var conta = el("p", { class: "mono cl__conta", role: "status", text: lista.length + " clientes" });
+        var fb = el("form", { class: "cl__busca", role: "search", novalidate: true }, [b.caixa, conta]);
+        fb.addEventListener("submit", function (ev) { ev.preventDefault(); });
+        b.entrada.addEventListener("input", function () {
+          var q = sem(b.entrada.value).split(/\s+/).filter(Boolean), n = 0;
+          linhas.forEach(function (x) {
+            var bate = q.every(function (t) { return x.busca.indexOf(t) >= 0; });
+            x.li.hidden = !bate; if (bate) n++;
+          });
+          conta.textContent = !q.length ? lista.length + " clientes" : n ? n + " de " + lista.length + " clientes" : "Nenhum cliente com “" + b.entrada.value.trim() + "”.";
+        });
+        filhos.push(fb);
+      }
+      filhos.push(ul);
+    }
     mostra("Clientes", filhos);
   }
+
+  // minúsculas e sem acento, pra busca
+  function sem(t) { return String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
 
   function formNovoCliente() {
     var n = campo("nc-nome", "Nome do cliente", { required: true, autocomplete: "off", dica: "KIRA, registro de marca" });
     var c = campo("nc-contato", "Pessoa de contato", { autocomplete: "off", dica: "Maria Clara Teles" });
     var i = campo("nc-insta", "Instagram", { autocomplete: "off", dica: "@kira.registrodemarca" });
-    var e = campo("nc-email", "E-mail de quem vai entrar", { tipo: "email", required: true, autocomplete: "off", ajuda: "Esse e-mail é a chave da conta: quem entrar com ele vê esta conta e só ela." });
+    var e = campo("nc-email", "E-mail de quem vai entrar", { tipo: "email", required: true, autocomplete: "off", ajuda: "Quem entrar com esse e-mail vê esta conta, e só ela. Dá pra somar outros e-mails depois." });
     var m = msg(), ok = el("button", { type: "submit", class: "cta cta--cheio", text: "Criar cliente" });
     var form = el("form", { class: "cl__form", hidden: true, novalidate: true }, [n.caixa, c.caixa, i.caixa, e.caixa, ok, m]);
     var abre = botao("Novo cliente", "", function () {
@@ -186,69 +322,90 @@
     form.id = "form-novo";
     form.addEventListener("submit", async function (ev) {
       ev.preventDefault();
-      if (!n.entrada.value.trim() || !e.entrada.value.trim()) { fala(m, "Nome e e-mail são obrigatórios.", true); return; }
+      if (!n.entrada.value.trim()) { fala(m, "Falta o nome do cliente.", true, n.entrada); n.entrada.focus(); return; }
+      if (!e.entrada.value.trim()) { fala(m, "Falta o e-mail de quem vai entrar.", true, e.entrada); e.entrada.focus(); return; }
       ok.disabled = true; fala(m, "Criando…");
-      try { var novo = await API.criarCliente({ nome: n.entrada.value, contato: c.entrada.value, instagram: i.entrada.value, email: e.entrada.value }); location.hash = "#/c/" + novo.id; }
+      try { var novo = await API.criarCliente({ nome: n.entrada.value, contato: c.entrada.value, instagram: i.entrada.value, email: e.entrada.value }); avisa("Cliente criado. Agora dá pra adicionar um questionário ou subir um app ou doc."); location.hash = "#/c/" + novo.id; }
       catch (x) { fala(m, x.message, true); ok.disabled = false; }
     });
-    return el("section", { class: "cl__sec", "aria-label": "novo cliente" }, [abre, form]);
+    return { abre: abre, form: form };
   }
 
   /* ---------- painel do cliente ---------- */
   async function baixa(a, b, m) {
-    var rot = b.textContent; b.disabled = true; b.textContent = "baixando…";
+    var rot = b.firstChild.textContent; b.firstChild.textContent = "baixando…"; b.disabled = true;
     try {
       var res = await API.abrirApp(a), url = URL.createObjectURL(res.blob), l = el("a", { href: url, download: nomeArquivo(a) });
       document.body.appendChild(l); l.click(); l.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
     } catch (x) { if (m) fala(m, x.message, true); }
-    b.disabled = false; b.textContent = rot;
+    b.disabled = false; b.firstChild.textContent = rot;
+  }
+
+  // Cada área da conta é uma "seção": rótulo + conteúdo. Hoje são questionários, apps e (só pra Cuida) docs, mais "pedidos" com o e-mail.
+  // Quando entrar o pedido de software e o andamento, é mais uma seção nesta lista, sem mexer no resto da tela.
+  function secao(id, rotulo, filhos) {
+    return el("section", { class: "cl__sec", "aria-labelledby": "h-" + id }, [el("h2", { class: "mono sec__rotulo", id: "h-" + id, text: rotulo })].concat(filhos));
   }
 
   async function viewPainel(r, id, semLista) {
     var dados = await Promise.all([API.obterCliente(id), API.listarQuestionarios(id), API.listarApps(id)]);
     if (r !== rodada) return;
-    var cli = dados[0], qs = dados[1], arts = dados[2];
+    var cli = dados[0], qs = dados[1], todos = dados[2];
     if (!cli) throw new Error("Essa conta não existe ou você não tem acesso a ela.");
     var admin = perfil.admin, m = msg();
+    // docs são internos: só a Cuida vê. A cliente vê os apps.
+    var apps = todos.filter(ehApp), docs = admin ? todos.filter(function (a) { return !ehApp(a); }) : [];
+    var pendentes = qs.filter(function (q) { return q.status !== "enviado"; }).length;
 
     var listaQ = qs.length ? el("ul", { class: "cartoes" }, qs.map(function (q) {
       var rot = admin ? "Abrir" : q.status === "enviado" ? "Ver respostas" : q.status === "em_andamento" ? "Continuar" : "Responder";
       var acoes = [el("a", { class: "cta", href: "#/q/" + q.id }, [rot, el("span", { class: "sr", text: ": " + q.titulo })])];
       if (admin) acoes.push(botao("Excluir", "cta--sem-seta cta--pequeno", async function () {
-        if (!window.confirm("Excluir o questionário “" + q.titulo + "” e todas as respostas? Não dá para desfazer.")) return;
-        try { await API.excluirQuestionario(q.id); rota(); } catch (x) { fala(m, x.message, true); }
-      }));
+        if (!window.confirm("Excluir “" + q.titulo + "” e todas as respostas? Não tem como desfazer.")) return;
+        try { await API.excluirQuestionario(q.id); avisa("Questionário excluído."); rota(); } catch (x) { fala(m, x.message, true); }
+      }, q.titulo));
+      var quandoTxt = q.status === "enviado" ? " · em " + quando(q.enviado_em || q.atualizado_em) : q.atualizado_em && q.status !== "nao_iniciado" ? " · atualizado " + quando(q.atualizado_em) : "";
       return el("li", { class: "cartao" }, [
-        el("div", { class: "cartao__corpo" }, [el("h3", { class: "cartao__titulo", text: q.titulo }), el("p", { class: "mono" }, [chip(q.status), q.atualizado_em && q.status !== "nao_iniciado" ? " · atualizado " + quando(q.atualizado_em) : ""])]),
+        el("div", { class: "cartao__corpo" }, [el("h3", { class: "cartao__titulo", text: q.titulo }), el("p", { class: "mono" }, [chip(q.status), quandoTxt])]),
         el("div", { class: "cartao__acoes" }, acoes)
       ]);
-    })) : el("p", { class: "cl__vazio", text: "Nenhum questionário por aqui ainda." });
+    })) : el("p", { class: "cl__vazio", text: admin ? "Nenhum questionário nesta conta. Adiciona um lá embaixo." : "Nada pra responder por enquanto." });
 
-    var listaA = arts.length ? el("ul", { class: "cartoes" }, arts.map(function (a) {
-      var bx = botao("Baixar", "cta--sem-seta", null);
-      bx.addEventListener("click", function () { baixa(a, bx, m); });
-      var acoes = [el("a", { class: "cta", href: "#/a/" + a.id }, ["Abrir", el("span", { class: "sr", text: ": " + a.titulo })]), bx];
-      if (admin) acoes.push(botao("Excluir", "cta--sem-seta cta--pequeno", async function () {
-        if (!window.confirm("Excluir “" + a.titulo + "” da conta? O arquivo some e não dá para desfazer.")) return;
-        try { await API.excluirApp(a); rota(); } catch (x) { fala(m, x.message, true); }
-      }));
-      return el("li", { class: "cartao" }, [
-        el("div", { class: "cartao__corpo" }, [
-          el("h3", { class: "cartao__titulo", text: a.titulo }),
-          el("p", { class: "mono", text: TIPOS[a.tipo] + " · " + DATA.format(new Date(a.criado_em)) }),
-          a.descricao ? el("p", { class: "cartao__desc", text: a.descricao }) : null
-        ]),
-        el("div", { class: "cartao__acoes" }, acoes)
-      ]);
-    })) : el("p", { class: "cl__vazio", text: "Nenhum arquivo por aqui ainda." });
+    function lista(itens, vazio, excluido) {
+      return itens.length ? el("ul", { class: "cartoes" }, itens.map(function (a) {
+        var bx = botao("Baixar", "cta--sem-seta", null, a.titulo);
+        bx.addEventListener("click", function () { baixa(a, bx, m); });
+        var acoes = [el("a", { class: "cta", href: "#/a/" + a.id }, ["Abrir", el("span", { class: "sr", text: ": " + a.titulo })]), bx];
+        if (admin) acoes.push(botao("Excluir", "cta--sem-seta cta--pequeno", async function () {
+          if (!window.confirm("Excluir “" + a.titulo + "” desta conta? O arquivo some e não tem como desfazer.")) return;
+          try { await API.excluirApp(a); avisa(excluido); rota(); } catch (x) { fala(m, x.message, true); }
+        }, a.titulo));
+        return el("li", { class: "cartao" }, [
+          el("div", { class: "cartao__corpo" }, [
+            el("h3", { class: "cartao__titulo", text: a.titulo }),
+            el("p", { class: "mono", text: (TIPOS[a.tipo] || a.tipo) + " · " + DATA.format(new Date(a.criado_em)) }),
+            a.descricao ? el("p", { class: "cartao__desc", text: a.descricao }) : null
+          ]),
+          el("div", { class: "cartao__acoes" }, acoes)
+        ]);
+      })) : el("p", { class: "cl__vazio", text: vazio });
+    }
+    var listaA = lista(apps, admin ? "Nenhum app nesta conta. Sobe um lá embaixo (arquivo .html)." : "Ainda não tem nada aqui. Quando a Cuida entregar um app, ele aparece nesta lista.", "App excluído.");
+    var listaD = admin ? lista(docs, "Nenhum doc nesta conta. Sobe um lá embaixo (arquivo .md ou .pdf).", "Doc excluído.") : null;
+
+    var secQ = secao("q", "questionários", [listaQ]);
+    var secE = secao("e", "apps", [listaA]);
+    // quem ainda tem o que responder vê o questionário primeiro; depois que tudo foi enviado, o app sobe
+    var secoes = (pendentes || !apps.length) ? [secQ, secE] : [secE, secQ];
+    if (admin) secoes.push(secao("d", "docs · só a Cuida vê", [listaD]));
+    if (!admin) secoes.push(secao("p", "pedidos", [el("p", { class: "cl__vazio" }, ["Quer um ajuste num app, ou uma coisa nova? Escreve pra ", email(), "."])]));
 
     var filhos = [
       el("h1", { class: "titulo-grande cl__titulo", "data-grafia": "fixa", text: cli.nome }),
       el("p", { class: "mono cl__meta", text: [cli.contato, cli.instagram].filter(Boolean).join(" · ") }),
-      m,
-      el("section", { class: "cl__sec", "aria-labelledby": "h-q" }, [el("h2", { class: "mono sec__rotulo", id: "h-q", text: "questionários" }), listaQ]),
-      el("section", { class: "cl__sec", "aria-labelledby": "h-a" }, [el("h2", { class: "mono sec__rotulo", id: "h-a", text: "apps" }), listaA])
-    ];
+      pendentes ? el("p", { class: "sec__apoio", text: pendentes === 1 ? "1 questionário esperando resposta." : pendentes + " questionários esperando resposta." }) : null,
+      m
+    ].concat(secoes);
     if (admin) filhos.push(await painelAdmin(cli, qs, m));
     mostra(cli.nome, filhos, { voltar: semLista ? null : { href: "#/", texto: admin ? "clientes" : "suas contas" } });
   }
@@ -258,27 +415,28 @@
     var usados = qs.map(function (q) { return q.codigo; });
     var livres = Object.keys(QDEFS).filter(function (k) { return usados.indexOf(k) < 0; });
     var sel = el("select", { id: "add-q" }, livres.map(function (k) { return el("option", { value: k, text: QDEFS[k].titulo + " (" + k + ")" }); }));
-    var addQ = el("div", { class: "campo" }, [el("label", { class: "campo__rotulo", for: "add-q", text: "Adicionar questionário" }), livres.length ? sel : el("p", { class: "mono", text: "Todos os questionários do catálogo já estão nesta conta." })]);
+    var addQ = livres.length ? el("div", { class: "campo" }, [el("label", { class: "campo__rotulo", for: "add-q", text: "Questionário do catálogo" }), sel]) : el("p", { text: "Todos os questionários do catálogo já estão nesta conta." });
     var bq = livres.length ? botao("Adicionar à conta", "", async function () {
-      try { await API.criarQuestionario(cli.id, QDEFS[sel.value]); rota(); } catch (x) { fala(m, x.message, true); }
+      try { await API.criarQuestionario(cli.id, QDEFS[sel.value]); avisa("Questionário adicionado."); rota(); } catch (x) { fala(m, x.message, true); }
     }) : null;
 
-    // subir app
-    var t = campo("up-titulo", "Título do app", { required: true, autocomplete: "off" });
-    var d = campo("up-desc", "Descrição (opcional)", { autocomplete: "off", ajuda: "Uma linha: o que é e para que serve." });
-    var f = campo("up-arq", "Arquivo", { tipo: "file", required: true, accept: ".md,.markdown,.html,.htm,.pdf", ajuda: "md, html ou pdf, até 20 MB. HTML roda isolado: não enxerga a conta." });
+    // subir arquivo: .html vira app (a cliente vê), .md e .pdf viram doc (só a Cuida)
+    var t = campo("up-titulo", "Título", { required: true, autocomplete: "off" });
+    var d = campo("up-desc", "Descrição (opcional)", { autocomplete: "off", ajuda: "Uma linha: o que é e pra que serve." });
+    var f = campo("up-arq", "Arquivo", { tipo: "file", required: true, accept: ".md,.markdown,.html,.htm,.pdf", ajuda: "Até 20 MB. .html vira app e a cliente vê. .md e .pdf viram doc e ficam só com a Cuida. O app roda isolado e não enxerga a conta." });
     f.entrada.addEventListener("change", function () {
       var a = f.entrada.files[0]; if (a && !t.entrada.value) t.entrada.value = a.name.replace(/\.[a-z0-9]+$/i, "").replace(/[-_]+/g, " ");
     });
-    var mu = msg(), ok = el("button", { type: "submit", class: "cta cta--cheio", text: "Subir para a conta" });
-    var fu = el("form", { class: "cl__form", novalidate: true }, [t.caixa, d.caixa, f.caixa, ok, mu]);
+    var mu = msg(), ok = el("button", { type: "submit", class: "cta cta--cheio", text: "Subir pra conta" });
+    var fu = el("form", { class: "cl__form", novalidate: true }, [el("h3", { class: "campo__rotulo", text: "Subir app ou doc" }), t.caixa, d.caixa, f.caixa, ok, mu]);
     fu.addEventListener("submit", async function (ev) {
       ev.preventDefault();
       var arq = f.entrada.files[0];
-      if (!arq || !t.entrada.value.trim()) { fala(mu, "Título e arquivo são obrigatórios.", true); return; }
-      try { API.checaArquivo(arq); } catch (x) { fala(mu, x.message, true); return; }
+      if (!arq) { fala(mu, "Falta escolher o arquivo.", true, f.entrada); f.entrada.focus(); return; }
+      if (!t.entrada.value.trim()) { fala(mu, "Falta o título.", true, t.entrada); t.entrada.focus(); return; }
+      try { API.checaArquivo(arq); } catch (x) { fala(mu, x.message, true, f.entrada); return; }
       ok.disabled = true; fala(mu, "Subindo…");
-      try { await API.subirApp(cli.id, { titulo: t.entrada.value, descricao: d.entrada.value, arquivo: arq }); rota(); }
+      try { var titulo = t.entrada.value.trim(); await API.subirApp(cli.id, { titulo: titulo, descricao: d.entrada.value, arquivo: arq }); avisa((/\.html?$/i.test(arq.name) ? "App subido: " : "Doc subido: ") + titulo + "."); rota(); }
       catch (x) { fala(mu, x.message, true); ok.disabled = false; }
     });
 
@@ -286,23 +444,23 @@
     var membros = await API.listarMembros(cli.id), mm = msg();
     var lm = el("ul", { class: "cl__membros" }, membros.map(function (x) {
       return el("li", {}, [el("span", { text: x.email }), membros.length > 1 ? botao("Remover", "cta--sem-seta cta--pequeno", async function () {
-        if (!window.confirm("Tirar " + x.email + " desta conta?")) return;
-        try { await API.removerMembro(cli.id, x.email); rota(); } catch (e) { fala(mm, e.message, true); }
-      }) : null]);
+        if (!window.confirm("Tirar " + x.email + " desta conta? Essa pessoa deixa de ver o que está aqui.")) return;
+        try { await API.removerMembro(cli.id, x.email); avisa("E-mail removido da conta."); rota(); } catch (e) { fala(mm, e.message, true); }
+      }, x.email) : null]);
     }));
-    var ne = campo("add-membro", "Adicionar e-mail à conta", { tipo: "email", autocomplete: "off" });
+    var ne = campo("add-membro", "Adicionar e-mail à conta", { tipo: "email", autocomplete: "off", ajuda: "Quem entrar com esse e-mail passa a ver esta conta." });
     var fm = el("form", { class: "cl__form", novalidate: true }, [ne.caixa, el("button", { type: "submit", class: "cta", text: "Adicionar e-mail" }), mm]);
     fm.addEventListener("submit", async function (ev) {
-      ev.preventDefault(); if (!ne.entrada.value.trim()) { fala(mm, "Escreve o e-mail.", true); return; }
-      try { await API.adicionarMembro(cli.id, ne.entrada.value); rota(); } catch (x) { fala(mm, x.message, true); }
+      ev.preventDefault(); if (!ne.entrada.value.trim()) { fala(mm, "Escreve o e-mail.", true, ne.entrada); ne.entrada.focus(); return; }
+      try { await API.adicionarMembro(cli.id, ne.entrada.value); avisa("E-mail adicionado à conta."); rota(); } catch (x) { fala(mm, x.message, true, ne.entrada); }
     });
 
     return el("section", { class: "cl__sec cl__admin", "aria-labelledby": "h-adm" }, [
       el("h2", { class: "mono sec__rotulo", id: "h-adm", text: "só a Cuida vê esta parte" }),
       el("div", { class: "cl__admin-grade" }, [
-        el("div", { class: "cl__form" }, [addQ, bq]),
+        el("div", { class: "cl__form" }, [el("h3", { class: "campo__rotulo", text: "Adicionar questionário" }), addQ, bq]),
         fu,
-        el("div", { class: "cl__form" }, [el("p", { class: "campo__rotulo", text: "Quem entra nesta conta" }), lm, fm])
+        el("div", { class: "cl__form" }, [el("h3", { class: "campo__rotulo", text: "Quem entra nesta conta" }), lm, fm])
       ])
     ]);
   }
@@ -311,17 +469,18 @@
   async function viewQuestionario(r, id) {
     var dado = await API.obterQuestionario(id);
     if (r !== rodada) return;
-    if (!dado) throw new Error("Questionário não encontrado ou sem acesso.");
+    if (!dado) throw new Error("Não achei esse questionário, ou ele não é da sua conta.");
     var q = dado.q, def = QDEFS[q.codigo];
-    if (!def) throw new Error("Este site não tem as perguntas do questionário “" + q.codigo + "”.");
+    if (!def) throw new Error("As perguntas desse questionário não estão no site (código " + q.codigo + "). Avisa a Cuida.");
     var cli = await API.obterCliente(q.cliente_id);
     if (r !== rodada) return;
     var admin = perfil.admin, status = q.status, travado = !admin && status === "enviado";
     var pend = {}, timer = 0, voando = null, falhou = false;
-    var estadoP = el("p", { class: "cl__salvo mono", role: "status", "aria-live": "polite" });
+    // o texto de estado é só visual (muda a cada tecla); o leitor de tela recebe só o que importa, pela "voz"
+    var estadoP = el("p", { class: "cl__salvo mono" }), voz = msg("sr"), anunciarSalvo = false;
     var chipBox = el("span", { class: "cl__chip" }, [chip(status)]);
 
-    function estado(t, ruim) { estadoP.textContent = t; estadoP.classList.toggle("is-erro", !!ruim); }
+    function estado(t, ruim) { if (estadoP.textContent !== t) estadoP.textContent = t; estadoP.classList.toggle("is-erro", !!ruim); }
     function atualizaChip() { chipBox.replaceChildren(chip(status)); }
     function agenda(c, v) { pend[c] = v; falhou = false; estado("digitando…"); clearTimeout(timer); timer = setTimeout(descarrega, 800); }
     function descarrega() {
@@ -338,10 +497,15 @@
             if (pend[c] === v) delete pend[c];
             if (status === "nao_iniciado" && v.trim()) { status = "em_andamento"; atualizaChip(); }
           }
-          estado("salvo às " + HORA.format(new Date(t)));
+          estado("Salvo às " + HORA.format(new Date(t)));
+          if (anunciarSalvo) { anunciarSalvo = false; fala(voz, "Salvo."); }
         } catch (x) {
-          falhou = true; estado("Não salvou: " + x.message + " Vou tentar de novo.", true);
-          timer = setTimeout(descarrega, 5000);
+          // sem permissão não adianta insistir; o resto (rede, servidor) tenta de novo sozinho
+          var permanente = /permissão/.test(x.message), primeira = !falhou;
+          falhou = true;
+          estado("Não salvou. " + (permanente ? x.message : "Confere a conexão. Tento de novo sozinho."), true);
+          if (primeira) fala(voz, "Não salvou. " + (permanente ? x.message : "Vou tentar de novo sozinho."), true);
+          if (!permanente) timer = setTimeout(descarrega, 5000);
         } finally { voando = null; }
         if (Object.keys(pend).length && !falhou) return descarrega();
       })();
@@ -358,7 +522,7 @@
     };
 
     var ultima = Object.keys(dado.respostas).map(function (k) { return dado.respostas[k].atualizado_em; }).sort().pop();
-    estado(travado ? "Enviado" + (q.enviado_em ? " em " + quando(q.enviado_em) : "") + ". Para mudar, reabre." : ultima ? "última gravação " + quando(ultima) : "Tudo que você escreve é salvo sozinho.");
+    estado(travado ? "Enviado" + (q.enviado_em ? " em " + quando(q.enviado_em) : "") + ". Pra mudar alguma coisa, reabre." : ultima ? "Última gravação em " + quando(ultima) : "Salva sozinho enquanto você escreve.");
 
     var secoes = def.secoes.map(function (s, si) {
       var campos = s.campos.map(function (c) {
@@ -368,7 +532,7 @@
         var atual = dado.respostas[c.id]; if (atual) f.entrada.value = atual.valor;
         if (travado) f.entrada.readOnly = true;
         f.entrada.addEventListener("input", function () { agenda(c.id, f.entrada.value); });
-        f.entrada.addEventListener("blur", descarrega);
+        f.entrada.addEventListener("blur", function () { anunciarSalvo = true; descarrega(); });
         return f.caixa;
       });
       return el("fieldset", { class: "cl__grupo" }, [el("legend", { class: "mono sec__rotulo", text: String(si + 1).padStart(2, "0") + " · " + s.titulo })].concat(campos));
@@ -377,13 +541,18 @@
     var mAcao = msg();
     var principal;
     if (status === "enviado") {
-      principal = botao(admin ? "Reabrir" : "Reabrir para editar", "", async function () {
-        try { await API.definirStatus(q.id, "em_andamento"); rota(); } catch (x) { fala(mAcao, x.message, true); }
+      principal = botao(admin ? "Reabrir" : "Reabrir pra editar", "", async function () {
+        try { await API.definirStatus(q.id, "em_andamento"); avisa(admin ? "Questionário reaberto." : "Reaberto. Edita o que quiser e envia de novo quando terminar."); rota(); } catch (x) { fala(mAcao, x.message, true); }
       });
     } else {
-      principal = botao(admin ? "Marcar como enviado" : "Enviar para a Cuida", "cta--cheio", async function () {
+      principal = botao(admin ? "Marcar como enviado" : "Enviar pra Cuida", "cta--cheio", async function () {
         principal.disabled = true;
-        try { await descarrega(); if (Object.keys(pend).length) throw new Error("Ainda tem coisa sem salvar. Espera e tenta de novo."); await API.definirStatus(q.id, "enviado"); rota(); }
+        try {
+          await descarrega(); if (Object.keys(pend).length) throw new Error("Tem resposta que ainda não salvou. Espera um instante e tenta de novo.");
+          await API.definirStatus(q.id, "enviado");
+          avisa(admin ? "Marcado como enviado." : "Enviado. A Cuida já pode ver suas respostas. Se lembrar de mais alguma coisa, dá pra reabrir e editar.");
+          rota();
+        }
         catch (x) { fala(mAcao, x.message, true); principal.disabled = false; }
       });
     }
@@ -392,10 +561,10 @@
       el("h1", { class: "titulo-grande cl__titulo", text: def.titulo }),
       el("p", { class: "mono cl__meta" }, [cli ? el("span", { "data-grafia": "fixa", text: cli.nome }) : "", " · ", chipBox]),
       def.intro ? el("p", { class: "sec__apoio", text: def.intro }) : null,
-      admin ? el("p", { class: "cl__nota", role: "note", text: "Você está na visão da Cuida: o que você escrever aqui fica gravado na conta do cliente, com o seu e-mail como autor." }) : null,
-      el("p", { class: "cl__lgpd mono" }, ["Quem vê estas respostas: você e a Cuida. Elas servem para montar o seu diagnóstico e decidir o que entra primeiro; não têm outro uso. Para ver, corrigir ou apagar, pede por ", email(), "."]),
+      admin ? el("p", { class: "cl__nota", role: "note", text: "Você está na visão da Cuida. O que você escrever aqui fica gravado na conta do cliente, com o seu e-mail como autor." }) : null,
+      el("p", { class: "cl__lgpd" }, ["Só você e a Cuida veem estas respostas. Elas servem pra montar o seu diagnóstico e decidir o que entra primeiro, e mais nada. Pra ver, corrigir ou apagar, pede por ", email(), "."]),
       el("form", { class: "cl__form cl__questionario", novalidate: true, "aria-label": def.titulo }, secoes),
-      el("div", { class: "cl__acoes" }, [estadoP, el("div", { class: "cl__acoes-bt" }, [principal]), mAcao])
+      el("div", { class: "cl__acoes" }, [estadoP, el("div", { class: "cl__acoes-bt" }, [principal]), mAcao, voz])
     ];
     mostra(def.titulo, filhos, { voltar: { href: "#/c/" + q.cliente_id, texto: cli ? cli.nome : "conta" } });
     // enter dentro de input de uma linha não envia nada
@@ -406,7 +575,7 @@
   async function viewApp(r, id) {
     var a = await API.obterApp(id);
     if (r !== rodada) return;
-    if (!a) throw new Error("App não encontrado ou sem acesso.");
+    if (!a || (!perfil.admin && !ehApp(a))) throw new Error("Não achei esse app, ou ele não é da sua conta.");
     var res = await API.abrirApp(a);
     if (r !== rodada) return;
     var cli = await API.obterCliente(a.cliente_id), url = URL.createObjectURL(res.blob), m = msg(), corpo, extra = [];
@@ -421,15 +590,15 @@
     } else if (a.tipo === "html") {
       // sandbox SEM allow-same-origin: a página roda com origem opaca, sem acesso ao localStorage, cookies ou sessão desta conta
       var q = el("iframe", { class: "visor__quadro", src: url, sandbox: "allow-scripts", title: a.titulo, referrerpolicy: "no-referrer", allowfullscreen: true });
-      corpo = el("div", {}, [el("p", { class: "mono cl__nota", role: "note", text: "Esta página roda isolada, como um arquivo de fora: não enxerga a sua conta e não guarda nada neste navegador. Setas e Esc funcionam depois que você clica nela." }), q]);
-      if (document.fullscreenEnabled) acoes.push(botao("Tela cheia", "cta--sem-seta", function () { q.requestFullscreen().catch(function () { fala(m, "O navegador não deixou abrir em tela cheia.", true); }); }));
+      corpo = el("div", {}, [el("p", { class: "cl__nota", role: "note", text: "Esta página abre isolada: não vê a sua conta e não guarda nada neste navegador. Se as setas ou o Esc não responderem, clica na página antes." }), q]);
+      if (document.fullscreenEnabled) acoes.push(botao("Tela cheia", "cta--sem-seta", function () { q.requestFullscreen().catch(function () { fala(m, "Esse navegador não abriu em tela cheia.", true); }); }));
     } else {
       corpo = el("div", {}, [el("iframe", { class: "visor__quadro", src: url, title: a.titulo }), el("p", { class: "mono" }, [el("a", { href: url, target: "_blank", rel: "noopener", text: "Abrir o PDF em outra aba" })])]);
     }
 
     mostra(a.titulo, [
       el("h1", { class: "titulo-grande cl__titulo", text: a.titulo }),
-      el("p", { class: "mono cl__meta", text: TIPOS[a.tipo] + " · " + DATA.format(new Date(a.criado_em)) }),
+      el("p", { class: "mono cl__meta", text: (TIPOS[a.tipo] || a.tipo) + " · " + DATA.format(new Date(a.criado_em)) }),
       a.descricao ? el("p", { class: "sec__apoio", text: a.descricao }) : null,
       el("div", { class: "cl__acoes-linha" }, acoes), m, corpo
     ], { voltar: { href: "#/c/" + a.cliente_id, texto: cli ? cli.nome : "conta" } });
@@ -438,6 +607,8 @@
   /* ---------- rota ---------- */
   async function rota() {
     var r = ++rodada;
+    raiz.setAttribute("aria-busy", "true");
+    trocaMoldura();
     if (saida) { var s = saida; saida = null; try { await s(); } catch (e) { /* sem o que fazer */ } }
     if (r !== rodada) return;
     var p = location.hash.replace(/^#\/?/, "").split("/");
