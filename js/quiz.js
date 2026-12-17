@@ -37,6 +37,8 @@
     else if (r.foco === "video") ideal = (r.ramo === "assessoria" || (nivel >= 3 && Number(r.tempo) >= 2 && teto >= 497)) ? "pro" : "basic";
     else if (r.foco === "marca") ideal = nivel === 1 ? "ajeita" : "core";
     else if (r.foco === "perfil") ideal = "ajeita";
+    else if (r.foco === "projeto") ideal = nivel <= 2 ? "core" : "medida"; // dar o start: no começo, o /dna do Kit Core; com base, conversa sob medida
+    else if (r.foco === "migrar") ideal = nivel <= 2 ? "ajeita" : "core"; // o perfil é a vitrine de quem está começando no digital
     else ideal = (nivel <= 2 && r.ramo !== "zap") ? "ajeita" : "medida"; // naosei
 
     var c = D.caminhos[ideal];
@@ -65,7 +67,7 @@
       "Em mente: " + opcao("foco", r.foco).rotulo,
       "Tempo por semana: " + opcao("tempo", Number(r.tempo)).rotulo,
       "Investimento: " + opcao("investimento", r.investimento).rotulo,
-      "Claude: " + opcao("claude", r.claude).rotulo,
+      "Claude ou Codex: " + opcao("claude", r.claude).rotulo,
       "Caminho indicado: " + D.caminhos[ind.id].nome
     ].join("\n");
   }
@@ -161,14 +163,16 @@
     }
 
     var rodape = el("div", { class: "res__fim" });
-    var falar = el("a", { class: "cta cta--cheio", href: "../contato/?de=quiz", texto: "Falar com a gente sobre esse resultado" });
+    var zap = el("a", { class: "cta cta--cheio", href: "https://wa.me/", "data-whats": "", rel: "noopener", texto: "Mandar meu resultado no WhatsApp" });
+    var falar = el("a", { class: "cta", href: "../contato/?de=quiz", texto: "Escrever pelo formulário" });
     var refaz = el("button", { type: "button", class: "cta cta--discreto cta--sem-seta", texto: "Refazer o quiz" });
     refaz.addEventListener("click", function () { resp = {}; passo = 0; mostraPergunta(); });
-    rodape.appendChild(el("p", { class: "prod__botoes" }, [falar, refaz]));
+    rodape.appendChild(el("p", { class: "prod__botoes" }, [zap, falar, refaz]));
     rodape.appendChild(el("p", { class: "mono", texto: "Suas respostas ficam só neste navegador. Elas só viram mensagem se você mandar pelo contato." }));
 
     var secao = el("div", { class: "res" }, [topo, grade, caminho, rodape]);
     raiz.appendChild(secao);
+    if (window.CUIDA_APLICA_EMAIL) window.CUIDA_APLICA_EMAIL(document); // liga os botões de WhatsApp (resultado e rodapé) ao resumo
     foca(titulo);
   }
 

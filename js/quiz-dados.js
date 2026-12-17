@@ -44,14 +44,16 @@
         { valor: "video", rotulo: "Editar vídeo sem perder dias na linha do tempo", frase: "editar vídeo sem perder dias na linha do tempo" },
         { valor: "gestao", rotulo: "Organizar tarefa, rotina, publi e cobrança num lugar só", frase: "organizar tarefa, rotina, publi e cobrança num lugar só" },
         { valor: "repetido", rotulo: "Passar o trabalho repetido pra um agente ou atendimento automático", frase: "passar o trabalho repetido pra um agente ou atendimento automático" },
+        { valor: "projeto", rotulo: "Dar o start num projeto que hoje está só na cabeça", frase: "dar o start num projeto que hoje está só na cabeça" },
+        { valor: "migrar", rotulo: "Migrar pro digital e trabalhar remoto", frase: "migrar pro digital e trabalhar remoto" },
         { valor: "naosei", rotulo: "Não sei. Só sei que está pesado.", frase: "descobrir por onde começar, porque está pesado" }
       ]
     },
     {
       id: "tempo",
       rotulo: "tempo",
-      titulo: "Quanto tempo por semana cabe nisso?",
-      ajuda: "Conta o tempo real, não o que você gostaria de ter.",
+      titulo: "Quantas horas por semana você consegue dedicar a essa mudança?",
+      ajuda: "Pra instalar, aprender e usar o que a gente indicar, sem contar o seu trabalho de hoje. Conta o tempo real, não o que você gostaria de ter.",
       opcoes: [
         { valor: 0, rotulo: "Menos de 1 hora", frase: "menos de 1 hora por semana" },
         { valor: 1, rotulo: "De 1 a 3 horas", frase: "de 1 a 3 horas por semana" },
@@ -74,12 +76,12 @@
     {
       id: "claude",
       rotulo: "claude",
-      titulo: "Você já usa o Claude?",
-      ajuda: "Os kits funcionam dentro do Claude.",
+      titulo: "Você já usa o Claude ou o Codex?",
+      ajuda: "Os kits funcionam dentro dos dois.",
       opcoes: [
-        { valor: "pago", rotulo: "Uso, com conta paga, no computador", frase: "usa o Claude com conta paga" },
-        { valor: "gratis", rotulo: "Uso a versão grátis", frase: "usa a versão grátis do Claude" },
-        { valor: "nunca", rotulo: "Nunca usei", frase: "nunca usou o Claude" }
+        { valor: "pago", rotulo: "Uso um dos dois, com conta paga, no computador", frase: "usa o Claude ou o Codex com conta paga" },
+        { valor: "gratis", rotulo: "Uso a versão grátis", frase: "usa a versão grátis do Claude ou do Codex" },
+        { valor: "nunca", rotulo: "Nunca usei nenhum dos dois", frase: "nunca usou o Claude nem o Codex" }
       ]
     }
   ];
@@ -94,7 +96,7 @@
 
   // ---------- caminhos ----------
   // preco: número em reais (0 = sem custo agora). Mostra o texto de precoTxt.
-  // kit: precisa de Claude pago. minTempo: índice mínimo de tempo (0 a 3) pra o caminho caber na semana.
+  // kit: precisa de Claude ou Codex com conta paga. minTempo: índice mínimo de tempo (0 a 3) pra o caminho caber na semana.
   // cta: botão principal. Se compra, abre o checkout; se link, abre a página.
   D.caminhos = {
     ajeita: {
@@ -172,7 +174,7 @@
     medida: { caminho: "core", frase: "Se quiser começar menor enquanto a conversa acontece, o Kit Core custa R$ 37,90." }
   };
   D.aviso = {
-    claude: "Este kit funciona no app do Claude, com conta paga. Você respondeu que {claude}. A conta paga é pré-requisito.",
+    claude: "Este kit funciona no app do Claude ou do Codex, com conta paga. Você respondeu que {claude}. A conta paga é pré-requisito.",
     tempo: "Este caminho rende com mais tempo do que você tem hoje. Dá pra começar no ritmo que couber.",
     preco: "O {ideal} {preco} é o que resolve o que você quer, mas passa do que cabe agora. Começa por aqui."
   };

@@ -21,7 +21,7 @@ window.CUIDA_V2 = {
   novidades: [
     {
       id: "editacore", titulo: "Edita Core à venda",
-      texto: "Edição de vídeo pelo Claude. Edita Core Basic, corte e legenda, R$ 197. Edita Core Pro, com motion e efeitos, R$ 497.",
+      texto: "Edição de vídeo pelo Claude ou pelo Codex. Edita Core Basic, corte e legenda, R$ 197. Edita Core Pro, com motion e efeitos, R$ 497.",
       cta: { texto: "Ver o Edita Core", destino: "../edita-core-basic/", nome: "Edita Core" },
       expira: "2027-01-13"
     },
@@ -47,7 +47,7 @@ window.CUIDA_V2 = {
       id: "criadores", rotulo: "crio conteúdo sem equipe",
       dor: "Gravar é rápido. Editar, legendar e lembrar onde parou é o que come a semana.",
       iniciativa: "Edita Core e Ether",
-      solucao: "Edição de vídeo pelo Claude, no Edita Core Basic (corte e legenda) ou no Edita Core Pro (com motion e efeitos), e o Ether, um app de tarefa, rotina e metas num só lugar.",
+      solucao: "Edição de vídeo pelo Claude ou pelo Codex, no Edita Core Basic (corte e legenda) ou no Edita Core Pro (com motion e efeitos), e o Ether, um app de tarefa, rotina e metas num só lugar.",
       status: "Edita Core à venda. Ether em beta grátis até 07/01/2027.",
       ctas: [
         { texto: "Ver o Edita Core", destino: "../edita-core-basic/", nome: "Edita Core" },
@@ -81,13 +81,13 @@ window.CUIDA_V2 = {
       status: "teste de 7 dias, até 10 leituras grátis, sem cartão", ctas: [{ texto: "Conhecer o Órbitas", destino: "https://orbitas.app.br", nome: "Órbitas" }] },
     { id: "laroia", num: "03", nome: "LARÔ.IA", tom: "vermelho", funcao: "Agentes de IA para escritório de arquitetura, engenharia e interiores.",
       status: "diagnóstico gratuito como porta de entrada", ctas: [{ texto: "Conhecer a LARÔ.IA", destino: "https://laro.ia.br", nome: "LARÔ.IA" }] },
-    { id: "editacore", num: "04", nome: "Edita Core", tom: "branco", funcao: "Edição de vídeo pelo Claude. Basic para corte e legenda, Pro com motion e efeitos.",
+    { id: "editacore", num: "04", nome: "Edita Core", tom: "branco", funcao: "Edição de vídeo pelo Claude ou pelo Codex. Basic para corte e legenda, Pro com motion e efeitos.",
       status: "Basic R$ 197 · Pro R$ 497",
       ctas: [
         { texto: "Ver o Basic", destino: "../edita-core-basic/", nome: "Edita Core Basic" },
         { texto: "Ver o Pro", destino: "../edita-core-pro/", nome: "Edita Core Pro" }
       ] },
-    { id: "kitcore", num: "05", nome: "kits e criando em paz", tom: "vermelho", funcao: "Produtos da Mozi. O Ajeita Meu Insta arruma o seu perfil. O Kit Core traz os sistemas que a casa usa no dia a dia, em comandos que rodam dentro do Claude Code.",
+    { id: "kitcore", num: "05", nome: "kits e criando em paz", tom: "vermelho", funcao: "Produtos da Mozi. O Ajeita Meu Insta arruma o seu perfil. O Kit Core traz os sistemas que a casa usa no dia a dia, em comandos que rodam dentro do Claude Code ou do Codex.",
       status: "Ajeita Meu Insta R$ 19,90 · Kit Core R$ 37,90",
       ctas: [
         { texto: "Ver o kit", destino: "../ajeita-meu-insta/", nome: "Ajeita Meu Insta", nomeVisivel: true },
@@ -139,17 +139,17 @@ window.CUIDA_V2 = {
     { nome: "LARÔ.IA", funcao: "Agentes de IA para escritório de arquitetura, engenharia e interiores.", selo: "no ar",
       marcadores: ["arquitetura, engenharia e interiores", "diagnóstico gratuito como porta de entrada", "no ar"],
       cta: { texto: "Conhecer a LARÔ.IA", destino: "https://laro.ia.br", nome: "LARÔ.IA" } },
-    { nome: "Edita Core Basic", funcao: "Corte, legenda e enquadramento pelo Claude, R$ 197.", selo: "à venda",
+    { nome: "Edita Core Basic", funcao: "Corte, legenda e enquadramento pelo Claude ou pelo Codex, R$ 197.", selo: "à venda",
       marcadores: ["corta pausa, respiro e erro", "legenda palavra por palavra", "R$ 197"],
       cta: { texto: "Ver o Basic", destino: "../edita-core-basic/", nome: "Edita Core Basic" } },
-    { nome: "Edita Core Pro", funcao: "Edição completa com motion e efeitos pelo Claude, R$ 497.", selo: "à venda",
+    { nome: "Edita Core Pro", funcao: "Edição completa com motion e efeitos pelo Claude ou pelo Codex, R$ 497.", selo: "à venda",
       marcadores: ["tudo do Basic", "motion, efeitos e trilha", "R$ 497"],
       cta: { texto: "Ver o Pro", destino: "../edita-core-pro/", nome: "Edita Core Pro" } },
     { nome: "Ajeita Meu Insta", funcao: "Diagnóstico, posicionamento e 30 dias de posts para o seu perfil, R$ 19,90.", selo: "à venda",
       marcadores: ["diagnóstico, bio e calendário", "o Claude aplica no celular com a sua aprovação", "R$ 19,90"],
       cta: { texto: "Ver o kit", destino: "../ajeita-meu-insta/", nome: "Ajeita Meu Insta" } },
-    { nome: "Kit Core", funcao: "Os sistemas da casa em comandos que rodam dentro do Claude Code, R$ 37,90.", selo: "no ar",
-      marcadores: ["comandos para imagem, campanha, marca e redes sociais", "pagamento único, garantia de 7 dias", "roda no computador, com conta paga do Claude"],
+    { nome: "Kit Core", funcao: "Os sistemas da casa em comandos que rodam dentro do Claude Code ou do Codex, R$ 37,90.", selo: "no ar",
+      marcadores: ["comandos para imagem, campanha, marca e redes sociais", "pagamento único, garantia de 7 dias", "roda no computador, com conta paga do Claude ou do Codex"],
       cta: { texto: "Comprar", destino: "https://www.asaas.com/c/fecavsge96hcbkv4", nome: "Kit Core" } },
     { nome: "Criando em Paz", funcao: "Produto assinado pela Mozi.", selo: "produto da Mozi",
       marcadores: ["produto da Mozi", "assinado pela Mozi"],
