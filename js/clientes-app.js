@@ -609,7 +609,7 @@
       m
     ].concat(secoes);
     if (admin) filhos.push(await painelAdmin(cli, qs, m));
-    mostra(cli.nome, filhos, { voltar: semLista ? null : { href: admin ? "#/bm/projetos" : "#/", texto: admin ? "Business Manager" : "suas contas" } });
+    mostra(cli.nome, filhos, { voltar: (semLista || admin) ? null : { href: "#/", texto: "suas contas" } });
   }
 
   async function painelAdmin(cli, qs, m) {

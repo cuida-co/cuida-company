@@ -1485,7 +1485,7 @@
         el("span", { class: "bm-sw__ico" }, [svg('<rect x="3" y="5" width="15" height="14" rx="2"/><path d="m18 10 4-2v8l-4-2"/>', 18)]),
         el("span", { text: "Studio" })
       ]),
-      el("a", { class: "bm-sw__item", href: "./" }, [
+      el("a", { class: "bm-sw__item", href: "#/clientes-lista" }, [
         el("span", { class: "bm-sw__ico" }, [svg('<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.5"/>', 18)]),
         el("span", { text: "Clientes" })
       ]),
