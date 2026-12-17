@@ -1090,33 +1090,7 @@
         }
         if (n.etapa === "fechado") {
           var btConv = el("button", { type: "button", class: "bm-btn bm-btn--sm bm-btn--ok", text: "Virar projeto + cobrança" });
-          btConv.addEventListener("click", async function () {
-            var proj = await BM.salvarProjeto({
-              cliente_id: n.cliente_id || null,
-              nome: n.nome,
-              tipo: n.embalagem === "conteudo" ? "conteudo" : n.embalagem === "consultoria" || n.embalagem === "criando_em_paz" ? "consultoria" : "cliente",
-              status: "ativo",
-              fase: "execucao",
-              valor_contrato: Number(n.valor_setup) || Number(n.valor_mensal) || 0,
-              modelo_cobranca: Number(n.valor_mensal) > 0 ? "recorrente" : "fechado",
-              proximo_marco: n.proximo_passo || "Onboarding e kick-off"
-            });
-            var valorIni = Number(n.valor_setup) || Number(n.valor_mensal) || 0;
-            if (valorIni > 0) {
-              await BM.salvarCobranca({
-                cliente_id: n.cliente_id || null,
-                projeto_id: proj.id,
-                negocio_id: n.id,
-                cliente_nome: n.nome,
-                descricao: Number(n.valor_setup) > 0 ? "Setup / entrada" : "1ª mensalidade",
-                tipo: Number(n.valor_setup) > 0 ? "setup" : "recorrente",
-                valor: valorIni,
-                vencimento: BM.hojeIso(),
-                status: "a_vencer"
-              });
-            }
-            await recarregar("Projeto e cobrança inicial criados para “" + n.nome + "”.");
-          });
+          btConv.addEventListener("click", function () { converterNegocio(n); });
           acs.push(btConv);
         } else {
           var btZap = el("button", { type: "button", class: "bm-btn bm-btn--sm bm-btn--ghost", text: "Follow-up" });
@@ -1169,6 +1143,35 @@
       ]));
     }
     return blocos;
+  }
+
+  // negócio fechado vira projeto ativo + cobrança inicial (usado no pipeline antigo e no Embalo)
+  async function converterNegocio(n) {
+    var proj = await BM.salvarProjeto({
+              cliente_id: n.cliente_id || null,
+              nome: n.nome,
+              tipo: n.embalagem === "conteudo" ? "conteudo" : n.embalagem === "consultoria" || n.embalagem === "criando_em_paz" ? "consultoria" : "cliente",
+              status: "ativo",
+              fase: "execucao",
+              valor_contrato: Number(n.valor_setup) || Number(n.valor_mensal) || 0,
+              modelo_cobranca: Number(n.valor_mensal) > 0 ? "recorrente" : "fechado",
+              proximo_marco: n.proximo_passo || "Onboarding e kick-off"
+            });
+            var valorIni = Number(n.valor_setup) || Number(n.valor_mensal) || 0;
+            if (valorIni > 0) {
+              await BM.salvarCobranca({
+                cliente_id: n.cliente_id || null,
+                projeto_id: proj.id,
+                negocio_id: n.id,
+                cliente_nome: n.nome,
+                descricao: Number(n.valor_setup) > 0 ? "Setup / entrada" : "1ª mensalidade",
+                tipo: Number(n.valor_setup) > 0 ? "setup" : "recorrente",
+                valor: valorIni,
+                vencimento: BM.hojeIso(),
+                status: "a_vencer"
+              });
+            }
+    await recarregar("Projeto e cobrança inicial criados para “" + n.nome + "”.");
   }
 
   /* ============================================================ Visão 5: Caixa & Metas */
@@ -1330,11 +1333,19 @@
   // tudo que os módulos do Embalo (js/embalo-modulos.js) precisam do BM
   function kitEmbalo(m) {
     return {
-      el: el, svg: svg, estado: estado, m: m, BM: BM, API: API, perfil: ctxAtual.perfil,
+      el: el, svg: svg, get estado() { return estado; }, m: m, BM: BM, API: API, perfil: ctxAtual.perfil,
       recarregar: recarregar, pintar: pintar, notifica: notifica,
       modalDemanda: modalDemanda, abreModal: abreModal, fechaModal: fechaModal,
       campo: campo, selectDe: selectDe, dataBr: dataBr, brl: brl, sem: sem,
-      studioHref: studioHref, LABEL_STATUS_DEM: LABEL_STATUS_DEM
+      studioHref: studioHref, LABEL_STATUS_DEM: LABEL_STATUS_DEM,
+      sub: ctxAtual.sub || "",
+      modalProjeto: modalProjeto, modalNovoCliente: modalNovoCliente, modalNegocio: modalNegocio,
+      modalCobranca: modalCobranca, modalCusto: modalCusto, modalRecado: modalRecado,
+      converterNegocio: converterNegocio, copiarTexto: copiarTexto, baixarTexto: baixarTexto,
+      LABEL_STATUS_PROJ: LABEL_STATUS_PROJ, LABEL_FASE: LABEL_FASE, LABEL_TIPO_PROJ: LABEL_TIPO_PROJ,
+      LABEL_ETAPA: LABEL_ETAPA, ORDEM_ETAPAS: ORDEM_ETAPAS, LABEL_EMBALAGEM: LABEL_EMBALAGEM,
+      LABEL_CONTRATO: LABEL_CONTRATO, LABEL_COB_STATUS: LABEL_COB_STATUS, LABEL_CAT_CUSTO: LABEL_CAT_CUSTO,
+      caixaMes: function (v) { if (v) ui.caixaMes = v; return ui.caixaMes; }
     };
   }
 
@@ -1467,7 +1478,7 @@
         el("span", { class: "bm-tag bm-crumb__opc", text: API.modo === "local" ? "LOCAL" : "SUPABASE" })
       ]),
       el("div", { class: "bm-topbar__dir" }, [
-        m.horasTotal > m.teto ? el("a", { class: capTagCls + " bm-topbar__carga", href: "#/bm/demandas", title: "semana acima do teto", text: m.horasTotal + "h / " + m.teto + "h" }) : null,
+        m.horasTotal > m.teto && (sec === "inicio" || sec === "caixa" || sec === "semana") ? el("a", { class: "bm-tag bm-topbar__carga", href: "#/bm/semana", title: "semana acima do teto", text: "semana cheia: " + m.horasTotal + "h pra " + m.teto + "h" }) : null,
         el("span", { class: "bm-topbar__opc" }, [btTemaTxt]),
         el("span", { class: "bm-mono bm-muted bm-topbar__opc", text: ctxAtual.perfil.email }),
         btSair

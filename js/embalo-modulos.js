@@ -15,7 +15,8 @@
     projetos: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 4v16"/>',
     studio: '<rect x="3" y="5" width="15" height="14" rx="2"/><path d="m18 10 4-2v8l-4-2"/>',
     comercial: '<path d="M3 17 9 11l4 4 8-8"/><path d="M16 7h5v5"/>',
-    caixa: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>'
+    caixa: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>',
+    whiteboard: '<path d="M4 20c3-1 4-4 6-6s5-3 7-6l2-3"/><path d="M14 4l6 6"/><rect x="2" y="2" width="20" height="20" rx="3" opacity=".35"/>'
   };
   var NAV = [
     { id: "hoje", rotulo: "hoje", itens: [
@@ -26,7 +27,8 @@
     ] },
     { id: "trabalho", rotulo: "embalo · trabalho", itens: [
       { secao: "projetos", nome: "Projetos & clientes", icone: I.projetos },
-      { secao: "studio", nome: "Conteúdo · Studio", icone: I.studio, externo: true },
+      { secao: "conteudo", nome: "Conteúdo · Studio", icone: I.studio },
+      { secao: "whiteboard", nome: "Whiteboard", icone: I.whiteboard },
       { secao: "comercial", nome: "Comercial & cobranças", icone: I.comercial },
       { secao: "caixa", nome: "Caixa & métricas", icone: I.caixa }
     ] },
@@ -35,7 +37,7 @@
   ];
   var TITULOS = {
     inicio: "Início", mesa: "Início", semana: "Sua semana", demandas: "Tarefas & demandas", agenda: "Agenda",
-    projetos: "Projetos & clientes", comercial: "Comercial & cobranças", caixa: "Caixa & métricas"
+    projetos: "Projetos & clientes", conteudo: "Conteúdo · Studio", whiteboard: "Whiteboard", comercial: "Comercial & cobranças", caixa: "Caixa & métricas"
   };
 
   /* ============================================================ Datas */
@@ -1146,6 +1148,10 @@
     TITULOS: TITULOS,
     temTela: function (sec) { return !!VIEWS[sec]; },
     render: function (sec, kit) { kitPomo = kit; return VIEWS[sec] ? VIEWS[sec](kit) : null; },
-    captura: capturaGlobal
+    captura: capturaGlobal,
+    // entrega 3b (js/embalo-trabalho.js) registra telas aqui e reaproveita os helpers
+    registrar: function (sec, fn) { VIEWS[sec] = fn; },
+    util: { painel: painel, cabeca: cabeca, botao: botao, ws: ws, grava: grava, falha: falha, toast: toast,
+      hoje: hoje, soma: soma, iso: iso, deIso: deIso, diaCurto: diaCurto, uid: uid, MESES: MESES, reduzImagem: reduzImagem }
   };
 })();
