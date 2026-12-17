@@ -490,7 +490,7 @@
     ["Que conta eu preciso?", "Uma conta paga do Claude ou do Codex, com o app instalado no computador."],
     ["É assinatura?", "Não. Pagamento único."],
     ["Como recebo depois de pagar?", "Por e-mail, em um arquivo zip. Qualquer dúvida, responde a mensagem que a gente atende."],
-    ["E se eu não gostar?", "Você tem 7 dias pra desistir e receber tudo de volta."]
+    ["E se eu não gostar?", "Confio no que entrego. Se quiser cancelar, o dinheiro volta: você tem 7 dias pra pedir."]
   ];
   const PRECISA = ["Computador com o app do Claude ou do Codex e uma conta paga de um deles"];
   const KITS = {
@@ -650,7 +650,7 @@
     <div class="mod"><div class="tm"><span class="rotulo">01</span>${ico("card")}</div><div class="cena-box">${CENAS[0]}</div><div><h3>Paga</h3><p>Pix ou cartão, uma vez só. O acesso chega por e-mail.</p></div></div>
     <div class="mod"><div class="tm"><span class="rotulo">02</span>${ico("download")}</div><div class="cena-box">${CENAS[1]}</div><div><h3>Baixa e conecta</h3><p>Descompacta e conecta a pasta no app do Claude ou do Codex. Sem terminal.</p></div></div>
     <div class="mod"><div class="tm"><span class="rotulo">03</span>${ico("chat")}</div><div class="cena-box">${CENAS[2]}</div><div><h3>Pede</h3><p>Manda o comando de instalação, responde a entrevista e já usa.</p></div></div></div>
-    <p class="rotulo gar" style="margin-top:1rem">${ico("shield", "ico-peq")} 7 dias pra desistir e receber tudo de volta</p>`;
+    <p class="rotulo gar" style="margin-top:1rem">${ico("shield", "ico-peq")} Confio no que entrego. Se quiser cancelar, é só pedir.</p>`;
   const listaKits = () => `<ul class="linhas">${Object.values(KITS).map((k, i) => `<li><a class="linha" href="#${k.route}"><span class="n">${k.num}</span><h3>${k.nome}</h3><p class="d">${k.curto}</p><span class="p">${k.preco}</span></a></li>`).join("")}</ul>`;
 
   /* ============ TELAS ============ */
@@ -708,7 +708,7 @@
     <h1>${k.h1[0]}<span class="ac">${k.h1[1]}</span></h1>
     <p class="sub">${k.lead}</p>
     <div class="acao">${btnSaida("Comprar o " + k.nome, "Checkout (Asaas) · " + k.asaas, "btn--cheio")}<a class="lnk" href="#k-leva" data-ancora="k-leva">Ver o que vem ↓</a></div>
-    <p class="rotulo" style="grid-column:1/-1;margin-top:1.5rem">funciona no Claude e no Codex · pagamento único · 7 dias pra desistir</p>
+    <p class="rotulo" style="grid-column:1/-1;margin-top:1.5rem">funciona no Claude e no Codex · pagamento único · cancela se quiser</p>
   </div></section>
   <section class="sec wrap">${cabec("cenário", esc(k.cenario[0]))}<div class="duas"><div></div><p>${esc(k.cenario[1])}</p></div></section>
   <section class="sec wrap">${cabec("pra quem é", "Pra quem é o <span class='ac'>" + k.nome + ".</span>")}
@@ -721,7 +721,7 @@
   <section class="sec wrap">${cabec("como instala", "Sem terminal.")}${comoFunciona}
     <div class="duas" style="margin-top:2rem"><div><p class="rotulo">o que você precisa</p></div><ul class="lista-simples">${k.precisa.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div></section>
   <section class="sec wrap"><div class="viva"><div style="grid-column:1/span 6"><p class="rotulo" style="color:var(--sobre-destaque-2)">investimento</p><h2 style="margin-top:.6rem">${k.nome}</h2></div>
-    <div class="dir"><p style="font:400 clamp(2.5rem,6vw,4.5rem)/1 var(--sans);letter-spacing:-.05em;color:#fff">${k.preco}</p><p>pagamento único · sem mensalidade · 7 dias pra desistir e receber tudo de volta</p>
+    <div class="dir"><p style="font:400 clamp(2.5rem,6vw,4.5rem)/1 var(--sans);letter-spacing:-.05em;color:#fff">${k.preco}</p><p>pagamento único · sem mensalidade · confio no que entrego, e se quiser cancelar é só pedir</p>
     <div class="acao">${btnSaida("Comprar o " + k.nome, "Checkout (Asaas) · " + k.asaas, "btn--branco")}</div></div></div></section>
   <section class="sec wrap">${cabec("dúvidas", "Perguntas antes de <span class='ac'>comprar.</span>")}${faq(k.faq)}</section>`;
 
