@@ -1472,10 +1472,37 @@
     ]));
 
     // Topbar
-    var btTemaTxt = el("button", { type: "button", class: "bm-btn bm-btn--sm bm-btn--ghost", text: tema === "escuro" ? "tema claro" : "tema escuro" });
-    btTemaTxt.addEventListener("click", function () { aplicaTema(temaAtual() === "escuro" ? "claro" : "escuro"); pintar(); });
-    var btSair = el("button", { type: "button", class: "bm-btn bm-btn--sm", text: "Sair" });
+    var btSair = el("button", { type: "button", class: "bm-btn-ico", "aria-label": "Sair", title: "Sair" },
+      [svg('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/>', 18)]);
     btSair.addEventListener("click", function () { if (ctxAtual.sair) ctxAtual.sair(); });
+
+    var swMenu = el("div", { class: "bm-sw__menu", id: "bm-sw-menu", hidden: true }, [
+      el("a", { class: "bm-sw__item is-atual", href: "#/bm/inicio" }, [
+        el("span", { class: "bm-sw__ico" }, [svg('<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>', 18)]),
+        el("span", { text: "Embalo" })
+      ]),
+      el("a", { class: "bm-sw__item", href: studioUrl }, [
+        el("span", { class: "bm-sw__ico" }, [svg('<rect x="3" y="5" width="15" height="14" rx="2"/><path d="m18 10 4-2v8l-4-2"/>', 18)]),
+        el("span", { text: "Studio" })
+      ]),
+      el("a", { class: "bm-sw__item", href: "./" }, [
+        el("span", { class: "bm-sw__ico" }, [svg('<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.5"/>', 18)]),
+        el("span", { text: "Clientes" })
+      ]),
+      el("a", { class: "bm-sw__item", href: "../" }, [
+        el("span", { class: "bm-sw__ico" }, [svg('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>', 18)]),
+        el("span", { text: "Site" })
+      ])
+    ]);
+    var btSw = el("button", { type: "button", class: "bm-btn-ico", "aria-label": "Alternar aplicativo Cuida", "aria-expanded": "false", "aria-controls": "bm-sw-menu", title: "Aplicativos Cuida" },
+      [svg('<circle cx="5" cy="5" r="1.8" fill="currentColor" stroke="none"/><circle cx="12" cy="5" r="1.8" fill="currentColor" stroke="none"/><circle cx="19" cy="5" r="1.8" fill="currentColor" stroke="none"/><circle cx="5" cy="12" r="1.8" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.8" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.8" fill="currentColor" stroke="none"/><circle cx="5" cy="19" r="1.8" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.8" fill="currentColor" stroke="none"/><circle cx="19" cy="19" r="1.8" fill="currentColor" stroke="none"/>', 18)]);
+    btSw.addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      var abrir = swMenu.hasAttribute("hidden");
+      if (abrir) swMenu.removeAttribute("hidden"); else swMenu.setAttribute("hidden", "");
+      btSw.setAttribute("aria-expanded", String(abrir));
+    });
+    var swWrap = el("div", { class: "bm-sw" }, [btSw, swMenu]);
 
     var capTagCls = m.pctCarga > 100 ? "bm-tag bm-tag--acento" : m.pctCarga > 80 ? "bm-tag bm-tag--aviso" : "bm-tag bm-tag--ok";
     var lockup = el("button", { type: "button", class: "bm-brand-lockup", title: "Cuida Business — Mesa da Semana" }, [
@@ -1498,8 +1525,8 @@
       ]),
       el("div", { class: "bm-topbar__dir" }, [
         m.horasTotal > m.teto && (sec === "inicio" || sec === "caixa" || sec === "semana") ? el("a", { class: "bm-tag bm-topbar__carga", href: "#/bm/semana", title: "semana acima do teto", text: "semana cheia: " + m.horasTotal + "h pra " + m.teto + "h" }) : null,
-        el("span", { class: "bm-topbar__opc" }, [btTemaTxt]),
         el("span", { class: "bm-mono bm-muted bm-topbar__opc", text: ctxAtual.perfil.email }),
+        swWrap,
         btSair
       ])
     ]);

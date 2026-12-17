@@ -221,52 +221,120 @@
   }
 
   let workerUrl = null;
+  let ultimoDiagnostico = { ok: false, motivo: "offline", detalhe: "Ainda não verificado." };
+  let onWorkerReconectadoCb = null;
 
-  async function tentarWorkerLocal() {
-    const urls = [WORKER_DEFAULT, "http://127.0.0.1:4330"];
-    for (const u of urls) {
+  async function sondarUrl(u, timeoutMs) {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), timeoutMs);
+    try {
+      const r = await fetch(`${u}/api/health`, { signal: ctrl.signal, cache: "no-store" });
+      clearTimeout(t);
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      const j = await r.json();
+      if (j && j.app === "cuida-studio") return { url: u, health: j };
+      throw new Error("app-invalido");
+    } catch (err) {
+      clearTimeout(t);
+      throw err;
+    }
+  }
+
+  async function tentarWorkerLocal(opts = {}) {
+    const timeoutMs = opts.timeoutMs || 2500;
+    const grupos = [
+      ["http://127.0.0.1:4335", "http://localhost:4335"],
+      ["http://127.0.0.1:4330", "http://localhost:4330"]
+    ];
+    let ultimoErro = null;
+    for (const urls of grupos) {
+      try {
+        const res = await Promise.any(urls.map(u => sondarUrl(u, timeoutMs)));
+        workerUrl = res.url;
+        ultimoDiagnostico = { ok: true, motivo: "conectado", url: res.url, detalhe: `Conectado em ${res.url}` };
+        return { online: true, url: res.url, health: res.health };
+      } catch (agg) {
+        const erros = agg && agg.errors ? agg.errors : [agg];
+        ultimoErro = erros[0];
+      }
+    }
+
+    // Diagnóstico: se falhou em HTTPS, testa no-cors rápido pra saber se é CORS ou bloqueio do navegador
+    let motivo = "offline";
+    let detalhe = "Worker local não respondeu em 127.0.0.1:4335.";
+    if (ultimoErro && ultimoErro.name === "AbortError") {
+      motivo = "timeout";
+      detalhe = `Tempo esgotado (${timeoutMs}ms) ao conectar em 127.0.0.1:4335.`;
+    } else if (typeof location !== "undefined" && location.protocol === "https:") {
       try {
         const ctrl = new AbortController();
-        const t = setTimeout(() => ctrl.abort(), 900);
-        const r = await fetch(`${u}/api/health`, { signal: ctrl.signal });
+        const t = setTimeout(() => ctrl.abort(), 1200);
+        await fetch(`${WORKER_DEFAULT}/api/health`, { mode: "no-cors", cache: "no-store", signal: ctrl.signal });
         clearTimeout(t);
-        if (r.ok) {
-          const j = await r.json();
-          if (j && j.app === "cuida-studio") {
-            workerUrl = u;
-            return { online: true, url: u, health: j };
-          }
-        }
-      } catch (_) {}
+        motivo = "cors";
+        detalhe = "O worker local está ligado, mas bloqueou a origem HTTPS por CORS.";
+      } catch (_) {
+        motivo = "bloqueado-navegador-https";
+        detalhe = "O navegador bloqueou ou não achou http://127.0.0.1:4335 a partir de HTTPS (ex.: Safari/Brave ou permissão de rede local negada).";
+      }
     }
     workerUrl = null;
-    return { online: false, url: null, health: null };
+    ultimoDiagnostico = { ok: false, motivo, detalhe };
+    return { online: false, url: null, health: null, diagnostico: ultimoDiagnostico };
+  }
+
+  async function garantirWorker(opts = {}) {
+    if (workerUrl) return { online: true, url: workerUrl, reconectou: false };
+    const w = await tentarWorkerLocal({ timeoutMs: opts.timeoutMs || 5000 });
+    if (w.online) {
+      if (typeof onWorkerReconectadoCb === "function") {
+        try { await onWorkerReconectadoCb(w); } catch (_) {}
+      }
+      return { online: true, url: w.url, reconectou: true };
+    }
+    return { online: false, url: null, reconectou: false, diagnostico: w.diagnostico };
   }
 
   async function fetchWorker(path, opts = {}) {
-    const init = { headers: { "Content-Type": "application/json" }, ...opts };
+    const init = { headers: { "Content-Type": "application/json" }, cache: "no-store", ...opts };
     if (init.body && typeof init.body !== "string") init.body = JSON.stringify(init.body);
-    const r = await fetch(`${workerUrl}${path}`, init);
+    let r;
+    try {
+      r = await fetch(`${workerUrl}${path}`, init);
+    } catch (err) {
+      workerUrl = null;
+      ultimoDiagnostico = { ok: false, motivo: "offline", detalhe: err.message || "Falha de rede com o worker local." };
+      throw err;
+    }
     const d = await r.json();
     if (!r.ok) throw new Error(d.erro || `HTTP ${r.status}`);
     return d;
   }
 
   const API = {
+    diagnosticarWorker() { return { ...ultimoDiagnostico, workerUrl }; },
+    onWorkerReconectado(cb) { onWorkerReconectadoCb = cb; },
+    async garantirWorker(opts) { return garantirWorker(opts); },
+
     async boot() {
-      const w = await tentarWorkerLocal();
+      const w = await tentarWorkerLocal({ timeoutMs: 2500 });
       if (w.online) {
-        const [st, mod] = await Promise.all([fetchWorker("/api/estado"), fetchWorker("/api/modelos")]);
-        return {
-          modo: "worker-local",
-          workerUrl: w.url,
-          health: w.health,
-          clientes: st.clientes,
-          projetos: st.projetos,
-          pendencias: st.pendencias,
-          estilos: mod.estilos,
-          efeitos: mod.efeitos.map(e => ({ ...e, thumb_url: e.thumb_url ? `${w.url}${e.thumb_url}` : null }))
-        };
+        try {
+          const [st, mod] = await Promise.all([fetchWorker("/api/estado"), fetchWorker("/api/modelos")]);
+          return {
+            modo: "worker-local",
+            workerUrl: w.url,
+            health: w.health,
+            clientes: st.clientes,
+            projetos: st.projetos,
+            pendencias: st.pendencias,
+            estilos: mod.estilos,
+            efeitos: mod.efeitos.map(e => ({ ...e, thumb_url: e.thumb_url ? `${w.url}${e.thumb_url}` : null }))
+          };
+        } catch (err) {
+          workerUrl = null;
+          ultimoDiagnostico = { ok: false, motivo: "erro-estado", detalhe: err.message || "Erro ao carregar estado do worker." };
+        }
       }
       const d = loadLocal();
       return {
@@ -326,12 +394,15 @@
 
     // Seletor de arquivo: com o worker ligado abre o seletor do Mac e devolve o caminho real.
     async escolherArquivo(tipo) {
-      if (!workerUrl) return { semWorker: true };
-      return fetchWorker("/api/escolher-arquivo", { method: "POST", body: { tipo } });
+      const w = await garantirWorker();
+      if (!w.online) return { semWorker: true, diagnostico: w.diagnostico };
+      const res = await fetchWorker("/api/escolher-arquivo", { method: "POST", body: { tipo } });
+      return { ...res, reconectou: w.reconectou };
     },
 
     async ingerirMidia(pid, body) {
-      if (workerUrl) return fetchWorker(`/api/projetos/${pid}/ingerir`, { method: "POST", body });
+      const w = await garantirWorker();
+      if (w.online) return fetchWorker(`/api/projetos/${pid}/ingerir`, { method: "POST", body });
       const d = loadLocal();
       const p = d.projetos.find(x => x.id === pid);
       if (p) {
@@ -386,7 +457,8 @@
     },
 
     async renderizar(pid, body = {}) {
-      if (workerUrl) return fetchWorker(`/api/projetos/${pid}/render`, { method: "POST", body });
+      const w = await garantirWorker();
+      if (w.online) return fetchWorker(`/api/projetos/${pid}/render`, { method: "POST", body });
       const d = loadLocal();
       const p = d.projetos.find(x => x.id === pid);
       const reels = (p?.pecas || []).filter(pc => pc.tipo === "reel" && pc.selecionado !== false && (!body.peca_ids || body.peca_ids.includes(pc.id)));
@@ -411,7 +483,8 @@
     },
 
     async transcrever(pid) {
-      if (!workerUrl) return { semWorker: true };
+      const w = await garantirWorker();
+      if (!w.online) return { semWorker: true, diagnostico: w.diagnostico };
       return fetchWorker(`/api/projetos/${pid}/transcrever`, { method: "POST", body: {} });
     },
     legendaUrl(pid) { return workerUrl ? `${workerUrl}/api/projetos/${pid}/legenda.srt` : null; },
@@ -473,8 +546,9 @@
       return { ok: true, cliente: cli };
     },
 
-    baixarZip(proj, cli) {
-      if (workerUrl) {
+    async baixarZip(proj, cli) {
+      const w = await garantirWorker();
+      if (w.online) {
         window.location.href = `${workerUrl}/api/projetos/${proj.id}/pacote.zip`;
         return;
       }

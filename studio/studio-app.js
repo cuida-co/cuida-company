@@ -75,18 +75,76 @@
     }
     const proj = getProjeto();
     if (proj) {
-      if (!estado.clienteId) estado.clienteId = proj.cliente_id;
-      const first = getLote(proj)[0];
-      if (!estado.pecaId && first) estado.pecaId = first.id;
-      if (!estado.clPecaId && first) estado.clPecaId = first.id;
+      if (!estado.clientes.find(c => c.id === estado.clienteId)) estado.clienteId = proj.cliente_id;
+      const lote = getLote(proj);
+      const first = lote[0];
+      if ((!estado.pecaId || !lote.find(p => p.id === estado.pecaId)) && first) estado.pecaId = first.id;
+      if ((!estado.clPecaId || !lote.find(p => p.id === estado.clPecaId)) && first) estado.clPecaId = first.id;
     }
     renderTudo();
   }
 
+  if (API.onWorkerReconectado) {
+    API.onWorkerReconectado(async () => {
+      await carregarTudo();
+      toast("worker local conectado!");
+    });
+  }
+
+  const RAIL_KEY = "cuida-studio-rail";
+  function railEstaAberto() {
+    try { return localStorage.getItem(RAIL_KEY) !== "fechado"; } catch (_) { return true; }
+  }
+  function aplicarRail(aberto) {
+    const shell = $("#appShell");
+    const bt = $("#btnToggleRail");
+    if (shell) shell.classList.toggle("is-rail-aberto", aberto);
+    if (bt) {
+      const nome = aberto ? "Recolher menu" : "Abrir menu";
+      bt.setAttribute("aria-expanded", String(aberto));
+      bt.setAttribute("aria-label", nome);
+      bt.setAttribute("data-dica", nome);
+      const txt = bt.querySelector(".rail__txt");
+      if (txt) txt.textContent = nome;
+      const seta = bt.querySelector("svg path:last-child");
+      if (seta) seta.setAttribute("d", aberto ? "m16 10-2 2 2 2" : "m13 10 2 2-2 2");
+    }
+  }
+  window.alternarRail = function () {
+    const prox = !railEstaAberto();
+    try { localStorage.setItem(RAIL_KEY, prox ? "aberto" : "fechado"); } catch (_) {}
+    aplicarRail(prox);
+  };
+  aplicarRail(railEstaAberto());
+
   function setTema(tema) {
     document.documentElement.setAttribute("data-tema", tema);
-    $("#btnTemaTexto").textContent = tema === "escuro" ? "tema claro" : "tema escuro";
+    const btRail = $("#btnRailTema");
+    if (btRail) {
+      const cap = tema === "escuro" ? "Tema claro" : "Tema escuro";
+      btRail.setAttribute("data-dica", cap);
+      btRail.setAttribute("aria-label", cap);
+      const txt = btRail.querySelector(".rail__txt");
+      if (txt) txt.textContent = cap;
+    }
   }
+
+  (function initAppSwitcher() {
+    const bt = $("#btnAppSwitcher");
+    const menu = $("#appSwMenu");
+    if (!bt || !menu) return;
+    const fechar = () => { menu.hidden = true; bt.setAttribute("aria-expanded", "false"); };
+    bt.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const abrir = menu.hidden;
+      menu.hidden = !abrir;
+      bt.setAttribute("aria-expanded", String(abrir));
+    });
+    document.addEventListener("click", (e) => {
+      if (!menu.hidden && !menu.contains(e.target) && e.target !== bt) fechar();
+    });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !menu.hidden) fechar(); });
+  })();
 
   window.alternarTema = function () {
     const prox = document.documentElement.getAttribute("data-tema") === "escuro" ? "claro" : "escuro";
@@ -411,9 +469,27 @@
     $$(".etapa-pane").forEach(p => p.classList.toggle("ativa", p.id === `etapa-${estado.etapa}`));
 
     $("#tagModoProjeto").textContent = proj.modo === "video_avulso" ? "vídeo avulso (pula caçador)" : "episódio longo";
+    const ws1 = $("#workerStatusEtapa1");
+    if (ws1) {
+      const online = estado.modo === "worker-local";
+      const diag = API.diagnosticarWorker ? API.diagnosticarWorker() : {};
+      if (online) {
+        ws1.innerHTML = `<span class="tag tag--ok">worker conectado (${estado.workerUrl || "127.0.0.1:4335"})</span>`;
+      } else {
+        const aviso = diag.motivo === "bloqueado-navegador-https"
+          ? "navegador bloqueou HTTPS → 127.0.0.1 (ex.: Safari/Brave)"
+          : (diag.detalhe || "worker local offline");
+        ws1.innerHTML = `
+          <span class="tag tag--aviso">${aviso}</span>
+          <button type="button" class="btn btn--sm btn--ghost" onclick="reconectarWorker()">↻ checar</button>
+          <a class="btn btn--sm btn--ghost" href="http://127.0.0.1:4335" target="_blank" rel="noopener noreferrer">abrir editor local ↗</a>
+        `;
+      }
+    }
     $("#inSourceVideo").value = proj.source_video || "";
     $("#inSourceAudio").value = proj.source_audio || "";
     $("#inSourceMeta").textContent = proj.source_meta || "";
+    mostraSrt(API.legendaUrl ? API.legendaUrl(proj.id) : null);
     $("#btnAvancarEtapa1").textContent = proj.modo === "video_avulso" ? "pular caçador → ir direto pra copy & capa →" : "avançar para seleção de cortes →";
     $("#btnAvancarEtapa1").onclick = () => window.abrirEsteira(proj.modo === "video_avulso" ? 3 : 2);
     $("#resumoKitEtapa1").innerHTML = cli ? `
@@ -592,15 +668,23 @@
         try {
           const r = await escolher(bt.dataset.escolher);
           if (r && r.caminho) preenche(r.caminho);
+          else if (r && r.cancelado) return;
           else if (r && r.semWorker && arq) arq.click();
-        } catch (e) { if (arq) arq.click(); }
-        finally { bt.disabled = false; }
+        } catch (e) {
+          toast("erro ao abrir seletor: " + (e.message || "falha no worker local"));
+          renderEsteira();
+        } finally { bt.disabled = false; }
       });
       if (arq) arq.addEventListener("change", () => {
         const f = arq.files && arq.files[0];
         if (!f) return;
         alvo.value = f.name; arq.value = "";
-        toast("nome do arquivo guardado. Pra validar e renderizar, liga o editor local no Mac e seleciona de novo.");
+        const diag = API.diagnosticarWorker ? API.diagnosticarWorker() : {};
+        if (diag.motivo === "bloqueado-navegador-https") {
+          toast("nome guardado. Esse navegador bloqueou o editor local em HTTPS — usa 'abrir editor local ↗' ou Chrome.");
+        } else {
+          toast("nome do arquivo guardado. Pra validar e renderizar, liga o editor local no Mac e seleciona de novo.");
+        }
       });
       alvo.addEventListener("dragover", (e) => { e.preventDefault(); alvo.classList.add("drag-over"); });
       alvo.addEventListener("dragleave", () => alvo.classList.remove("drag-over"));
@@ -623,9 +707,16 @@
     try {
       const r = await API.transcrever(proj.id);
       if (r && r.semWorker) { msg.textContent = "liga o editor local no Mac (run.sh) pra transcrever"; return; }
-      const fim = await new Promise((ok) => {
+      let falhas = 0;
+      const fim = await new Promise((ok, rej) => {
         const t = setInterval(async () => {
-          let job; try { job = await API.obterJob(r.job.id); } catch (e) { return; }
+          let job;
+          try { job = await API.obterJob(r.job.id); falhas = 0; }
+          catch (e) {
+            falhas += 1;
+            if (falhas >= 5) { clearInterval(t); rej(e); }
+            return;
+          }
           const ult = (job.log || []).slice(-1)[0] || "";
           msg.textContent = `${job.progresso}% · ${ult.replace(/^\[[^\]]+\]\s*/, "").slice(0, 90)}`;
           if (job.estado === "pronto" || job.estado === "erro") { clearInterval(t); ok(job); }
@@ -643,10 +734,18 @@
   $("#buscaFala").addEventListener("input", renderEsteira);
   $("#btnInspecionarMidia").addEventListener("click", async () => {
     const proj = getProjeto();
-    const res = await API.ingerirMidia(proj.id, { source_video: $("#inSourceVideo").value.trim(), source_audio: $("#inSourceAudio").value.trim() });
-    if (res.projeto) Object.assign(proj, res.projeto);
-    renderEsteira();
-    toast(res.midia?.existe ? `arquivo validado (${res.midia.tamanho_mb} MB)` : "caminho registrado");
+    const bt = $("#btnInspecionarMidia");
+    bt.disabled = true;
+    try {
+      const res = await API.ingerirMidia(proj.id, { source_video: $("#inSourceVideo").value.trim(), source_audio: $("#inSourceAudio").value.trim() });
+      if (res.projeto) Object.assign(proj, res.projeto);
+      renderEsteira();
+      if (res.midia?.existe) toast(`arquivo validado (${res.midia.tamanho_mb} MB · 0 MB upload)`);
+      else if (estado.modo === "worker-local") toast(res.midia?.erro || "caminho não encontrado no Mac — usa selecionar…");
+      else toast("caminho registrado (modo web)");
+    } catch (e) {
+      toast("erro ao inspecionar: " + (e.message || "falha no worker"));
+    } finally { bt.disabled = false; }
   });
 
   window.clicarFalaTranscricao = async function (tId, pecaId) {
