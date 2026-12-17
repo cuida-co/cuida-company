@@ -43,7 +43,7 @@ img { max-width: 100%; display: block; }
 .hero {
   --reserva: 25rem;
   --coracao: clamp(6.5rem, min(22vw, 25svh), 20rem);
-  --balao: clamp(4.5rem, 9vw, 9.5rem);
+  --balao: clamp(5rem, 10vw, 10.5rem);
   position: relative;
   min-height: 100svh; display: flex; flex-direction: column;
   padding: 4.5rem var(--pad) clamp(1rem, 3svh, 2.5rem);

@@ -1,9 +1,10 @@
 /* cuida: coração-balão da abertura.
-   Um coração inflado e brilhante, em 3D de verdade, que quica pelas paredes da primeira dobra como o logo do DVD.
-   Clicou, estoura e espalha mini-corações pela tela; uns segundos depois entra outro.
+   O símbolo da marca (coração com olho, traço à mão) inflado em 3D, como letra de balão, quicando pelas paredes da
+   primeira dobra como o logo do DVD. Clicou, estoura e espalha mini-símbolos pela tela; uns segundos depois entra outro.
 
-   Sem biblioteca: o site não tem dependência, então o 3D é WebGL cru (uma malha, um shader). A forma é a mesma curva
-   do símbolo da marca, inflada: duas folhas espelhadas que se encontram na borda. A cor sai do token --cor-destaque.
+   A forma sai do próprio arquivo do símbolo (assets/simbolo-balao.png, cópia de brand/logos/sem-fundo/cuida-simbolo-vermelho.png):
+   a transparência vira um mapa de altura suavizado, então o traço à mão vira um tubo cheio de ar, a pupila vira uma bolota
+   e as cores vêm do arquivo. Sem biblioteca (o site não tem dependência): WebGL cru, uma malha, um shader.
    É melhoria pura e decorativa: sem JS, sem WebGL ou com "reduzir movimento" ele simplesmente não existe. */
 (function () {
   "use strict";
@@ -13,114 +14,55 @@
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
   if (reduced.matches) return;
 
+  var IMAGEM = "assets/simbolo-balao.png";
   var TAU = Math.PI * 2;
   var VELOCIDADE = 190;   // px por segundo, no estilo DVD
-  var VOLTA_EM = 3.2;     // segundos até entrar outro coração
-  var N_MINI = 46;        // mini-corações por estouro
-  var TOPO_FIXO = 56;     // altura do cabeçalho fixo (3.5rem): o coração quica por baixo dele
+  var VOLTA_EM = 3.2;     // segundos até entrar outro símbolo
+  var N_MINI = 46;        // mini-símbolos por estouro
+  var TOPO_FIXO = 56;     // altura do cabeçalho fixo (3.5rem): o balão quica por baixo dele
 
-  /* ---------- cor: vem dos tokens, nunca escrita aqui ---------- */
+  /* forma do tubo */
+  var GRADE = 288;        // células na largura do mapa de altura
+  var BORRA = 3;          // raio de cada passada do borrão (3 passadas): quanto maior, mais gordo e redondo o traço
+  var CORTE = 0.3;        // o que está abaixo disso no borrão fica chapado (o contorno do balão)
+  var ALTURA = 0.13;      // meia espessura máxima, em unidades do modelo (a largura do símbolo é 1,88)
+  var METADE = 1.106;     // meia largura do quadro da imagem no modelo (o símbolo ocupa 85% dele)
+
+  /* ---------- cor do anel do estouro: nasce do token, depois vira a do arquivo ---------- */
   function token(nome, reserva) {
     var v = getComputedStyle(document.documentElement).getPropertyValue(nome).trim(), m;
     if ((m = /^#([0-9a-f]{6})$/i.exec(v))) {
       return [parseInt(m[1].slice(0, 2), 16), parseInt(m[1].slice(2, 4), 16), parseInt(m[1].slice(4, 6), 16)];
     }
-    if ((m = /^#([0-9a-f])([0-9a-f])([0-9a-f])$/i.exec(v))) {
-      return [parseInt(m[1] + m[1], 16), parseInt(m[2] + m[2], 16), parseInt(m[3] + m[3], 16)];
-    }
-    if ((m = /^rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)/i.exec(v))) return [+m[1], +m[2], +m[3]];
     return reserva;
   }
   var VERMELHO = token("--cor-destaque", [168, 22, 22]);
-  var TINTA = token("--cor-texto", [10, 10, 10]);
-
-  /* ---------- a malha: o coração da marca, inflado ---------- */
-  function malha() {
-    var N = 192, R = 44, ALTURA = 0.5;
-    var DESLOC = 2.5;                  // centra a caixa da curva na origem
-    var cx = 0, cy = (1 + DESLOC) / 17; // as fatias saem deste ponto, de dentro do coração
-    var borda = [], i, j;
-    for (i = 0; i < N; i++) {
-      var t = (i / N) * TAU, s = Math.sin(t);
-      var x = 16 * s * s * s;
-      var y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
-      borda.push([x / 17, (y + DESLOC) / 17]);
-    }
-
-    var pos = new Float32Array(2 * (R + 1) * N * 3);
-    var k = 0;
-    for (var lado = 1; lado >= -1; lado -= 2) {
-      for (i = 0; i <= R; i++) {
-        var f = Math.sin((i / R) * Math.PI / 2);                       // mais fatias perto da borda, onde a curva fecha
-        var h = ALTURA * Math.sqrt(Math.max(0, 1 - Math.pow(f, 2.2))); // perfil de almofada cheia de ar
-        for (j = 0; j < N; j++) {
-          pos[k++] = cx + f * (borda[j][0] - cx);
-          pos[k++] = cy + f * (borda[j][1] - cy);
-          pos[k++] = lado * h;
-        }
-      }
-    }
-    var vid = function (l, a, b) { return ((l * (R + 1) + a) * N + (b % N)) * 3; };
-
-    /* descobre o sentido das faces olhando uma da frente: a normal dela tem de apontar para quem vê */
-    var A = vid(0, R >> 1, 0) / 3, B = vid(0, (R >> 1) + 1, 0) / 3, Cc = vid(0, R >> 1, 1) / 3;
-    var nz = (pos[B * 3] - pos[A * 3]) * (pos[Cc * 3 + 1] - pos[A * 3 + 1]) -
-             (pos[B * 3 + 1] - pos[A * 3 + 1]) * (pos[Cc * 3] - pos[A * 3]);
-    var inverte = nz < 0;
-
-    var idx = [];
-    for (var l = 0; l < 2; l++) {
-      for (i = 0; i < R; i++) {
-        for (j = 0; j < N; j++) {
-          var a = vid(l, i, j) / 3, b = vid(l, i + 1, j) / 3, c = vid(l, i, j + 1) / 3, d = vid(l, i + 1, j + 1) / 3;
-          if (inverte === (l === 0)) { idx.push(a, c, b, c, d, b); } else { idx.push(a, b, c, c, b, d); }
-        }
-      }
-    }
-
-    /* normais por vértice: soma das normais das faces */
-    var nor = new Float32Array(pos.length);
-    for (i = 0; i < idx.length; i += 3) {
-      var p0 = idx[i] * 3, p1 = idx[i + 1] * 3, p2 = idx[i + 2] * 3;
-      var ux = pos[p1] - pos[p0], uy = pos[p1 + 1] - pos[p0 + 1], uz = pos[p1 + 2] - pos[p0 + 2];
-      var vx = pos[p2] - pos[p0], vy = pos[p2 + 1] - pos[p0 + 1], vz = pos[p2 + 2] - pos[p0 + 2];
-      var nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nzz = ux * vy - uy * vx;
-      for (j = 0; j < 3; j++) {
-        var q = idx[i + j] * 3;
-        nor[q] += nx; nor[q + 1] += ny; nor[q + 2] += nzz;
-      }
-    }
-    for (i = 0; i < nor.length; i += 3) {
-      var m = Math.hypot(nor[i], nor[i + 1], nor[i + 2]) || 1;
-      nor[i] /= m; nor[i + 1] /= m; nor[i + 2] /= m;
-    }
-    var dados = new Float32Array((pos.length / 3) * 6);
-    for (i = 0; i < pos.length / 3; i++) {
-      dados.set([pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2], nor[i * 3], nor[i * 3 + 1], nor[i * 3 + 2]], i * 6);
-    }
-    return { dados: dados, idx: new Uint16Array(idx) };
-  }
+  var TINTA = [10, 10, 10];
 
   /* ---------- o shader: luz, brilho de janela e borda ---------- */
   var VERT =
-    "attribute vec3 aPos; attribute vec3 aNor;" +
-    "uniform mat3 uRot; uniform float uEscala;" +
-    "varying vec3 vN;" +
+    "attribute vec2 aXY; attribute float aH; attribute vec2 aGrad; attribute float aTinta;" +
+    "uniform mat3 uRot; uniform float uEscala; uniform float uLado;" +
+    "varying vec3 vN; varying float vTinta;" +
     "void main(){" +
-    "  vec3 p = uRot * aPos; vN = uRot * aNor;" +
+    "  vec3 p = uRot * vec3(aXY, uLado * aH);" +
+    "  vN = uRot * normalize(vec3(-aGrad, uLado));" +   // normal de fora, nas duas faces
+    "  vTinta = aTinta;" +
     "  gl_Position = vec4(p.xy * uEscala, -p.z * 0.2, 1.0 - p.z * 0.16);" +
     "}";
   var FRAG =
     "precision mediump float;" +
-    "varying vec3 vN; uniform vec3 uCor;" +
+    "varying vec3 vN; varying float vTinta; uniform vec3 uCor; uniform vec3 uTinta;" +
     "void main(){" +
     "  vec3 n = normalize(vN); vec3 v = vec3(0.0, 0.0, 1.0);" +
+    "  float tk = smoothstep(0.35, 0.65, vTinta);" +
+    "  vec3 base = mix(uCor, uTinta, tk);" +
     "  vec3 L = normalize(vec3(-0.55, 0.65, 0.75));" +
     "  float luz = smoothstep(-0.6, 1.0, dot(n, L));" +
-    "  vec3 c = mix(uCor * 0.22, uCor * 1.5, luz);" +
-    "  c += vec3(0.10, 0.018, 0.018) * (n.y * 0.5 + 0.5);" +                     // céu rosado vindo de cima
+    "  vec3 c = mix(base * 0.22, base * 1.5, luz);" +
+    "  c += vec3(0.10, 0.018, 0.018) * (n.y * 0.5 + 0.5) * (1.0 - tk);" +                     // céu rosado vindo de cima
     "  vec3 L2 = normalize(vec3(0.7, -0.55, 0.45));" +
-    "  c += uCor * 0.5 * pow(max(dot(n, L2), 0.0), 1.6);" +                       // luz rebatida embaixo à direita
+    "  c += base * 0.5 * pow(max(dot(n, L2), 0.0), 1.6);" +                       // luz rebatida embaixo à direita
     "  float fr = pow(1.0 - max(n.z, 0.0), 3.0);" +
     "  vec3 r = reflect(-v, n);" +
     "  vec2 d = abs(r.xy - vec2(-0.40, 0.52));" +
@@ -136,10 +78,9 @@
   var cv = document.createElement("canvas");
   cv.className = "coracao-balao";
   cv.setAttribute("aria-hidden", "true");
-  cv.hidden = true;
   var gl = null;
   try { gl = cv.getContext("webgl", { alpha: true, antialias: true, premultipliedAlpha: true }); } catch (e) { gl = null; }
-  if (!gl) return;
+  if (!gl || !gl.getExtension("OES_element_index_uint")) return;
 
   function compila(tipo, fonte) {
     var s = gl.createShader(tipo);
@@ -153,21 +94,104 @@
   if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
   gl.useProgram(prog);
 
-  var M = malha();
-  var vbo = gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER, vbo); gl.bufferData(gl.ARRAY_BUFFER, M.dados, gl.STATIC_DRAW);
-  var ebo = gl.createBuffer();
-  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ebo); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, M.idx, gl.STATIC_DRAW);
-  var aPos = gl.getAttribLocation(prog, "aPos"), aNor = gl.getAttribLocation(prog, "aNor");
-  gl.enableVertexAttribArray(aPos); gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, 24, 0);
-  gl.enableVertexAttribArray(aNor); gl.vertexAttribPointer(aNor, 3, gl.FLOAT, false, 24, 12);
-  var uRot = gl.getUniformLocation(prog, "uRot");
+  var loc = {
+    xy: gl.getAttribLocation(prog, "aXY"), h: gl.getAttribLocation(prog, "aH"),
+    grad: gl.getAttribLocation(prog, "aGrad"), tinta: gl.getAttribLocation(prog, "aTinta"),
+    rot: gl.getUniformLocation(prog, "uRot"), lado: gl.getUniformLocation(prog, "uLado"),
+    cor: gl.getUniformLocation(prog, "uCor"), tintaCor: gl.getUniformLocation(prog, "uTinta")
+  };
   gl.uniform1f(gl.getUniformLocation(prog, "uEscala"), 0.82);
-  // a cor entra em espaço linear; o shader devolve em sRGB
-  gl.uniform3f(gl.getUniformLocation(prog, "uCor"),
-    Math.pow(VERMELHO[0] / 255, 2.2), Math.pow(VERMELHO[1] / 255, 2.2), Math.pow(VERMELHO[2] / 255, 2.2));
-  gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK);
+  gl.enable(gl.DEPTH_TEST);   // sem corte de faces: a malha é fechada e a profundidade resolve
   gl.clearColor(0, 0, 0, 0);
+
+  var nIdx = 0;               // quantos índices a malha tem; zero até a imagem chegar
+  var vivoNoDom = false;
+
+  /* ---------- a malha: o símbolo, inflado ---------- */
+  function borra(a, L, A, r) {   // borrão de caixa em duas direções, três passadas
+    var t = new Float32Array(a.length), i, j, k, soma, n = 2 * r + 1;
+    for (var passe = 0; passe < 3; passe++) {
+      for (j = 0; j < A; j++) {
+        for (i = 0; i < L; i++) {
+          soma = 0;
+          for (k = -r; k <= r; k++) soma += a[j * L + Math.min(L - 1, Math.max(0, i + k))];
+          t[j * L + i] = soma / n;
+        }
+      }
+      for (i = 0; i < L; i++) {
+        for (j = 0; j < A; j++) {
+          soma = 0;
+          for (k = -r; k <= r; k++) soma += t[Math.min(A - 1, Math.max(0, j + k)) * L + i];
+          a[j * L + i] = soma / n;
+        }
+      }
+    }
+    return a;
+  }
+
+  function constroi(img) {
+    var L = GRADE + 1, A = Math.round(GRADE * img.naturalHeight / img.naturalWidth) + 1;
+    var c = document.createElement("canvas"); c.width = L; c.height = A;
+    var g = c.getContext("2d", { willReadFrequently: true });
+    g.drawImage(img, 0, 0, L, A);
+    var px = g.getImageData(0, 0, L, A).data, n = L * A, i, j;
+
+    var alfa = new Float32Array(n), escuro = new Float32Array(n);
+    var sv = [0, 0, 0], nv = 0, st = [0, 0, 0], nt = 0;
+    for (i = 0; i < n; i++) {
+      var a = px[i * 4 + 3] / 255, lum = (px[i * 4] + px[i * 4 + 1] + px[i * 4 + 2]) / 765;
+      alfa[i] = a;
+      if (a > 0.95) {
+        if (lum < 0.2) { escuro[i] = 1; st[0] += px[i * 4]; st[1] += px[i * 4 + 1]; st[2] += px[i * 4 + 2]; nt++; }
+        else { sv[0] += px[i * 4]; sv[1] += px[i * 4 + 1]; sv[2] += px[i * 4 + 2]; nv++; }
+      }
+    }
+    if (!nv) return false;
+    VERMELHO = [sv[0] / nv, sv[1] / nv, sv[2] / nv];
+    if (nt) TINTA = [st[0] / nt, st[1] / nt, st[2] / nt];
+
+    var suave = borra(Float32Array.from(alfa), L, A, BORRA);
+    var tintaB = borra(escuro, L, A, BORRA);
+    var alfaB = borra(Float32Array.from(alfa), L, A, BORRA);
+    var h = new Float32Array(n);
+    for (i = 0; i < n; i++) h[i] = ALTURA * Math.sqrt(Math.max(0, (suave[i] - CORTE) / (1 - CORTE)));
+
+    var passo = (2 * METADE) / GRADE, W = new Float32Array(n * 6);
+    for (j = 0; j < A; j++) {
+      for (i = 0; i < L; i++) {
+        var k = j * L + i, o = k * 6;
+        var hx = (h[j * L + Math.min(L - 1, i + 1)] - h[j * L + Math.max(0, i - 1)]) / (2 * passo);
+        var hy = (h[Math.max(0, j - 1) * L + i] - h[Math.min(A - 1, j + 1) * L + i]) / (2 * passo);   // y do modelo sobe
+        W[o] = (i - GRADE / 2) * passo; W[o + 1] = -(j - (A - 1) / 2) * passo;
+        W[o + 2] = h[k]; W[o + 3] = hx; W[o + 4] = hy;
+        W[o + 5] = alfaB[k] > 0.02 ? tintaB[k] / alfaB[k] : 0;
+      }
+    }
+
+    var idx = [];
+    for (j = 0; j < A - 1; j++) {
+      for (i = 0; i < L - 1; i++) {
+        var a0 = j * L + i, b0 = a0 + 1, c0 = a0 + L, d0 = c0 + 1;
+        if (h[a0] > 0 || h[b0] > 0 || h[c0] > 0 || h[d0] > 0) idx.push(a0, c0, b0, b0, c0, d0);
+      }
+    }
+    if (!idx.length) return false;
+
+    var vbo = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, vbo); gl.bufferData(gl.ARRAY_BUFFER, W, gl.STATIC_DRAW);
+    var ebo = gl.createBuffer();
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ebo); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(idx), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(loc.xy); gl.vertexAttribPointer(loc.xy, 2, gl.FLOAT, false, 24, 0);
+    gl.enableVertexAttribArray(loc.h); gl.vertexAttribPointer(loc.h, 1, gl.FLOAT, false, 24, 8);
+    gl.enableVertexAttribArray(loc.grad); gl.vertexAttribPointer(loc.grad, 2, gl.FLOAT, false, 24, 12);
+    gl.enableVertexAttribArray(loc.tinta); gl.vertexAttribPointer(loc.tinta, 1, gl.FLOAT, false, 24, 20);
+    nIdx = idx.length;
+    // a cor entra em espaço linear; o shader devolve em sRGB
+    var lin = function (v) { return Math.pow(v / 255, 2.2); };
+    gl.uniform3f(loc.cor, lin(VERMELHO[0]), lin(VERMELHO[1]), lin(VERMELHO[2]));
+    gl.uniform3f(loc.tintaCor, lin(TINTA[0]), lin(TINTA[1]), lin(TINTA[2]));
+    return true;
+  }
 
   function rot(ax, ay, az) {   // Rz · Ry · Rx, em coluna para o GL
     var cx = Math.cos(ax), sx = Math.sin(ax), cy = Math.cos(ay), sy = Math.sin(ay), cz = Math.cos(az), sz = Math.sin(az);
@@ -178,13 +202,11 @@
     ]);
   }
 
-  hero.appendChild(cv);
-
   /* ---------- estado ---------- */
-  var C = 0, S = 0;    // lado do canvas e diâmetro visível do coração, em px CSS (o coração ocupa 77% do canvas)
+  var C = 0, S = 0;    // lado do canvas e largura visível do símbolo, em px CSS (ele ocupa 77% do canvas)
   var b = { x: 0, y: 0, vx: 0, vy: 0, t: 0, vivo: false, nasce: 0, ha: 0, vha: 0, va: 0, vva: 0, ex: 0, vex: 0, ey: 0, vey: 0, folga: 0 };
-  var voltaEm = 0;     // contagem até o próximo coração, depois de um estouro
-  var particulas = [], anel = null;
+  var voltaEm = 0;     // contagem até o próximo símbolo, depois de um estouro
+  var particulas = [], anel = null, spriteLogo = null;
   var raf = 0, ultimo = 0, naTela = true;
 
   function medida() {
@@ -257,40 +279,13 @@
     var rz = 0.18 * Math.sin(b.t * 0.45 + 2) + lean;
     cv.style.transform = "translate3d(" + (b.x - C / 2).toFixed(1) + "px," + (b.y - C / 2).toFixed(1) + "px,0) scale(" + sx.toFixed(3) + "," + sy.toFixed(3) + ")";
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    gl.uniformMatrix3fv(uRot, false, rot(rx, ry, rz));
-    gl.drawElements(gl.TRIANGLES, M.idx.length, gl.UNSIGNED_SHORT, 0);
+    gl.uniformMatrix3fv(loc.rot, false, rot(rx, ry, rz));
+    gl.uniform1f(loc.lado, 1); gl.drawElements(gl.TRIANGLES, nIdx, gl.UNSIGNED_INT, 0);
+    gl.uniform1f(loc.lado, -1); gl.drawElements(gl.TRIANGLES, nIdx, gl.UNSIGNED_INT, 0);
   }
 
-  /* ---------- o estouro: mini-corações pela tela inteira ---------- */
-  function mistura(a, c, t) { return [a[0] + (c[0] - a[0]) * t, a[1] + (c[1] - a[1]) * t, a[2] + (c[2] - a[2]) * t]; }
+  /* ---------- o estouro: mini-símbolos pela tela inteira ---------- */
   function rgb(a) { return "rgb(" + Math.round(a[0]) + "," + Math.round(a[1]) + "," + Math.round(a[2]) + ")"; }
-
-  function figura(g, n) {   // a mesma curva do coração grande, para o mini ser da mesma família
-    var p = new Path2D(), k = n / 36;
-    for (var i = 0; i <= 72; i++) {
-      var t = (i / 72) * TAU, s = Math.sin(t);
-      var x = 16 * s * s * s;
-      var y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
-      var X = n / 2 + x * k, Y = n / 2 + (y - 2.5) * k;
-      if (i === 0) p.moveTo(X, Y); else p.lineTo(X, Y);
-    }
-    p.closePath();
-    return p;
-  }
-  function sprite(cor) {
-    var n = 96, c = document.createElement("canvas"), g;
-    c.width = c.height = n; g = c.getContext("2d");
-    var grad = g.createRadialGradient(n * 0.36, n * 0.32, n * 0.04, n * 0.5, n * 0.5, n * 0.6);
-    grad.addColorStop(0, rgb(mistura(cor, [255, 255, 255], 0.5)));
-    grad.addColorStop(0.45, rgb(cor));
-    grad.addColorStop(1, rgb(mistura(cor, [0, 0, 0], 0.5)));
-    g.fillStyle = grad; g.fill(figura(g, n));
-    g.save(); g.translate(n * 0.34, n * 0.3); g.rotate(-0.55);
-    g.fillStyle = "rgba(255,255,255,.6)"; g.beginPath(); g.ellipse(0, 0, n * 0.1, n * 0.05, 0, 0, TAU); g.fill();
-    g.restore();
-    return c;
-  }
-  var spriteVermelho = sprite(VERMELHO), spriteTinta = sprite(mistura(TINTA, [255, 255, 255], 0.12));
 
   var chuva = null, cctx = null;
   function camadaChuva() {
@@ -315,8 +310,8 @@
       var a = Math.random() * TAU, v = 260 + Math.pow(Math.random(), 0.6) * 900;
       particulas.push({
         x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 220,
-        tam: 14 + Math.random() * 24, rot: Math.random() * TAU, vr: (Math.random() - 0.5) * 10,
-        idade: 0, vida: 2.4 + Math.random() * 1.6, img: Math.random() < 0.8 ? spriteVermelho : spriteTinta
+        tam: 16 + Math.random() * 22, rot: (Math.random() - 0.5) * 1.2, vr: (Math.random() - 0.5) * 6,
+        idade: 0, vida: 2.4 + Math.random() * 1.6
       });
     }
   }
@@ -342,7 +337,7 @@
       if (p.y > H - p.tam / 2 && p.vy > 0) { p.y = H - p.tam / 2; p.vy *= -0.45; }   // o chão da janela também quica
       var vida = Math.min(1, (p.vida - p.idade) / 0.6), entra = Math.min(1, p.idade / 0.12);
       cctx.save(); cctx.globalAlpha = vida; cctx.translate(p.x, p.y); cctx.rotate(p.rot);
-      cctx.scale(entra, entra); cctx.drawImage(p.img, -p.tam / 2, -p.tam / 2, p.tam, p.tam); cctx.restore();
+      cctx.scale(entra, entra); cctx.drawImage(spriteLogo, -p.tam / 2, -p.tam / 2, p.tam, p.tam); cctx.restore();
     }
     if (!particulas.length && !anel) { cctx.clearRect(0, 0, W, H); chuva.hidden = true; }
   }
@@ -360,7 +355,7 @@
     if (chovendo) chove(dt);
     raf = requestAnimationFrame(tick);
   }
-  function parte() { if (!raf && !document.hidden) { ultimo = 0; raf = requestAnimationFrame(tick); } }
+  function parte() { if (vivoNoDom && !raf && !document.hidden) { ultimo = 0; raf = requestAnimationFrame(tick); } }
 
   /* ---------- clique ---------- */
   function acerta(e) {
@@ -380,13 +375,34 @@
   }, { passive: true });
   hero.addEventListener("pointerleave", function () { hero.classList.remove("is-sobre-coracao"); });
 
-  /* ---------- liga ---------- */
-  window.addEventListener("resize", medida);
-  document.addEventListener("visibilitychange", parte);
-  if ("IntersectionObserver" in window) {
-    new IntersectionObserver(function (en) { naTela = en[0].isIntersecting; if (naTela) parte(); }).observe(hero);
+  /* o símbolo em tamanho de mini: reduzido em passos de metade, porque de 904 px direto para 20 px o traço some */
+  function reduz(fonte, lado) {
+    var atual = fonte, w = fonte.naturalWidth, h = fonte.naturalHeight;
+    while (w / 2 > lado) {
+      var t = document.createElement("canvas"); t.width = w = Math.round(w / 2); t.height = h = Math.round(h / 2);
+      var g = t.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(atual, 0, 0, w, h);
+      atual = t;
+    }
+    var f = document.createElement("canvas"); f.width = lado; f.height = Math.round(lado * h / w);
+    var gf = f.getContext("2d"); gf.imageSmoothingQuality = "high"; gf.drawImage(atual, 0, 0, f.width, f.height);
+    return f;
   }
-  medida();
-  nasce();
-  parte();
+
+  /* ---------- liga: só depois que a imagem do símbolo chega ---------- */
+  var img = new Image();
+  img.onload = function () {
+    if (!constroi(img)) return;
+    spriteLogo = reduz(img, 128);
+    hero.appendChild(cv);
+    vivoNoDom = true;
+    window.addEventListener("resize", medida);
+    document.addEventListener("visibilitychange", parte);
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (en) { naTela = en[0].isIntersecting; if (naTela) parte(); }).observe(hero);
+    }
+    medida();
+    nasce();
+    parte();
+  };
+  img.src = IMAGEM;
 })();
