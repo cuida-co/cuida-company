@@ -28,6 +28,7 @@
     temaEstudio: "escuro",
     shelf: "estilos",
     clienteId: null,
+    clienteFiltro: null,
     projetoId: null,
     pecaId: null,
     clPecaId: null,
@@ -67,6 +68,13 @@
     estado.clientes = data.clientes;
     estado.projetos = data.projetos;
     estado.pendencias = data.pendencias;
+    if (estado.clienteFiltro) {
+      estado.clientes = estado.clientes.filter(c => c.id === estado.clienteFiltro);
+      estado.projetos = estado.projetos.filter(p => p.cliente_id === estado.clienteFiltro);
+      const ids = new Set(estado.projetos.map(p => p.id));
+      estado.pendencias = (estado.pendencias || []).filter(p => ids.has(p.projeto_id));
+      estado.clienteId = estado.clienteFiltro;
+    }
     estado.estilos = data.estilos;
     estado.efeitos = data.efeitos;
 
@@ -945,12 +953,14 @@
       <div class="box__title"><span>${cli.nome}</span><span class="mono faint">brand kit · ${cli.id}</span></div>
       <div class="col-2" style="margin-bottom:12px;">
         <div><label class="label">contato</label><input class="input" id="bkContato" value="${cli.contato || ""}"></div>
+        <div><label class="label">e-mail de acesso</label><input class="input" id="bkEmail" value="${cli.email || ""}"></div>
         <div><label class="label">instagram</label><input class="input" id="bkHandle" value="${cli.handle || ""}"></div>
         <div><label class="label">fonte / alfabeto</label><input class="input" id="bkFonte" value="${cli.fonte || ""}"></div>
         <div><label class="label">estilo padrão Edita Core Pro</label>
           <select class="input" id="bkEstilo">${estado.estilos.map(e => `<option value="${e.id}" ${e.id === cli.estilo_padrao ? "selected" : ""}>${e.nome}</option>`).join("")}</select>
         </div>
       </div>
+      <div style="margin-bottom:12px;"><label class="label">link de acesso direto (só projetos deste cliente)</label><input class="input mono" readonly value="${location.origin}${location.pathname}?cliente=${encodeURIComponent(cli.id)}" onclick="this.select(); navigator.clipboard?.writeText(this.value).catch(()=>{}); toast('link de acesso copiado');"></div>
       <div style="margin-bottom:12px;"><label class="label">palavras banidas extras (vírgula)</label><input class="input" id="bkBanidas" value="${(cli.palavras_banidas || []).join(", ")}"></div>
       <div style="margin-bottom:14px;"><label class="label">travas de linguagem e aprendizados (1 por linha)</label><textarea class="input" id="bkRegras" rows="4">${(cli.regras || []).join("\n")}</textarea></div>
       <button class="btn btn--primario btn--sm" onclick="salvarBrandKit('${cli.id}')">salvar alterações</button>
@@ -961,6 +971,7 @@
   window.salvarBrandKit = async function (cid) {
     await API.salvarCliente(cid, {
       contato: $("#bkContato").value.trim(),
+      email: $("#bkEmail").value.trim(),
       handle: $("#bkHandle").value.trim(),
       fonte: $("#bkFonte").value.trim(),
       estilo_padrao: $("#bkEstilo").value,
@@ -1142,8 +1153,11 @@
     renderVisaoCliente();
   }
 
+  const qsInit = new URLSearchParams(location.search);
+  estado.clienteFiltro = qsInit.get("cliente") || qsInit.get("conta") || null;
+
   carregarTudo().then(() => {
-    const qs = new URLSearchParams(location.search);
+    const qs = qsInit;
     if (qs.get("entrega")) {
       const found = estado.projetos.find(p => p.slug === qs.get("entrega") || p.id === qs.get("entrega"));
       if (found) { estado.projetoId = found.id; estado.clienteId = found.cliente_id; }
