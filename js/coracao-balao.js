@@ -41,24 +41,25 @@
   
   /* ---------- o shader: luz, brilho de janela e borda ---------- */
   var VERT =
-    "attribute vec2 aXY; attribute float aH; attribute vec2 aGrad; attribute float aImp;" +
+    "attribute vec2 aXY; attribute float aH; attribute vec2 aGrad; attribute float aImp; attribute float aTinta;" +
     "uniform mat3 uRot; uniform float uEscala; uniform float uLado;" +
-    "varying vec3 vN; varying float vImp;" +
+    "varying vec3 vN; varying float vImp; varying float vTinta;" +
     "void main(){" +
     "  vec3 p = uRot * vec3(aXY, uLado * aH);" +
     "  vN = uRot * normalize(vec3(-aGrad, uLado));" +   // normal de fora, nas duas faces
-    "  vImp = aImp;" +
+    "  vImp = aImp; vTinta = aTinta;" +
     "  gl_Position = vec4(p.xy * uEscala, -p.z * 0.2, 1.0 - p.z * 0.16);" +
     "}";
   /* A cor do vermelho é a do arquivo e o sombreado só escurece ou clareia, sem mudar o matiz: nada de rosa na luz.
      O brilho (janela, ponto, borda) é que soma branco por cima. */
   var FRAG =
     "precision mediump float;" +
-    "varying vec3 vN; varying float vImp; uniform vec3 uCor;" +
+    "varying vec3 vN; varying float vImp; varying float vTinta; uniform vec3 uCor;" +
     "void main(){" +
     "  vec3 n = normalize(vN); vec3 v = vec3(0.0, 0.0, 1.0);" +
     "  float tinta = smoothstep(0.3, 0.7, vImp);" +
     "  vec3 base = mix(uCor, vec3(0.92), tinta);" +                               // o traço do logo, em branco, impresso
+    "  base = mix(base, vec3(0.004), smoothstep(0.3, 0.7, vTinta));" +            // a pupila, preta, como no favicon
     "  vec3 L = normalize(vec3(-0.55, 0.65, 0.75));" +
     "  float luz = smoothstep(-0.7, 1.0, dot(n, L));" +
     "  vec3 c = base * mix(0.3, 1.18, luz);" +
@@ -96,7 +97,7 @@
 
   var loc = {
     xy: gl.getAttribLocation(prog, "aXY"), h: gl.getAttribLocation(prog, "aH"),
-    grad: gl.getAttribLocation(prog, "aGrad"), imp: gl.getAttribLocation(prog, "aImp"),
+    grad: gl.getAttribLocation(prog, "aGrad"), imp: gl.getAttribLocation(prog, "aImp"), tinta: gl.getAttribLocation(prog, "aTinta"),
     rot: gl.getUniformLocation(prog, "uRot"), lado: gl.getUniformLocation(prog, "uLado"),
     cor: gl.getUniformLocation(prog, "uCor")
   };
@@ -186,10 +187,11 @@
     g.drawImage(img, 0, 0, L, A);
     var px = g.getImageData(0, 0, L, A).data, n = L * A, i, j;
 
-    var alfa = new Float32Array(n), sv = [0, 0, 0], nv = 0;
+    var alfa = new Float32Array(n), pupila = new Float32Array(n), sv = [0, 0, 0], nv = 0;
     for (i = 0; i < n; i++) {
       alfa[i] = px[i * 4 + 3] / 255;
-      if (alfa[i] > 0.95) { sv[0] += px[i * 4]; sv[1] += px[i * 4 + 1]; sv[2] += px[i * 4 + 2]; nv++; }
+      pupila[i] = alfa[i] > 0.5 && (px[i * 4] + px[i * 4 + 1] + px[i * 4 + 2]) / 765 < 0.25 ? 1 : 0;   // o pixel escuro do arquivo é a pupila
+      if (alfa[i] > 0.95 && !pupila[i]) { sv[0] += px[i * 4]; sv[1] += px[i * 4 + 1]; sv[2] += px[i * 4 + 2]; nv++; }
     }
     if (!nv) return false;
     VERMELHO = [sv[0] / nv, sv[1] / nv, sv[2] / nv];
@@ -206,15 +208,16 @@
     }
     h = borra(h, L, A, 2);   // alisa os vincos do eixo central
 
-    var passo = (2 * METADE) / GRADE, W = new Float32Array(n * 6);
+    var passo = (2 * METADE) / GRADE, W = new Float32Array(n * 7);
     for (j = 0; j < A; j++) {
       for (i = 0; i < L; i++) {
-        var k = j * L + i, o = k * 6;
+        var k = j * L + i, o = k * 7;
         var hx = (h[j * L + Math.min(L - 1, i + 1)] - h[j * L + Math.max(0, i - 1)]) / (2 * passo);
         var hy = (h[Math.max(0, j - 1) * L + i] - h[Math.min(A - 1, j + 1) * L + i]) / (2 * passo);   // y do modelo sobe
         W[o] = (i - GRADE / 2) * passo; W[o + 1] = -(j - (A - 1) / 2) * passo;
         W[o + 2] = h[k]; W[o + 3] = hx; W[o + 4] = hy;
         W[o + 5] = alfa[k];   // quanto do traço do logo cai aqui, para a tinta branca
+        W[o + 6] = pupila[k]; // e quanto dele é a pupila, que fica preta
       }
     }
 
@@ -231,10 +234,11 @@
     gl.bindBuffer(gl.ARRAY_BUFFER, vbo); gl.bufferData(gl.ARRAY_BUFFER, W, gl.STATIC_DRAW);
     var ebo = gl.createBuffer();
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ebo); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(idx), gl.STATIC_DRAW);
-    gl.enableVertexAttribArray(loc.xy); gl.vertexAttribPointer(loc.xy, 2, gl.FLOAT, false, 24, 0);
-    gl.enableVertexAttribArray(loc.h); gl.vertexAttribPointer(loc.h, 1, gl.FLOAT, false, 24, 8);
-    gl.enableVertexAttribArray(loc.grad); gl.vertexAttribPointer(loc.grad, 2, gl.FLOAT, false, 24, 12);
-    gl.enableVertexAttribArray(loc.imp); gl.vertexAttribPointer(loc.imp, 1, gl.FLOAT, false, 24, 20);
+    gl.enableVertexAttribArray(loc.xy); gl.vertexAttribPointer(loc.xy, 2, gl.FLOAT, false, 28, 0);
+    gl.enableVertexAttribArray(loc.h); gl.vertexAttribPointer(loc.h, 1, gl.FLOAT, false, 28, 8);
+    gl.enableVertexAttribArray(loc.grad); gl.vertexAttribPointer(loc.grad, 2, gl.FLOAT, false, 28, 12);
+    gl.enableVertexAttribArray(loc.imp); gl.vertexAttribPointer(loc.imp, 1, gl.FLOAT, false, 28, 20);
+    gl.enableVertexAttribArray(loc.tinta); gl.vertexAttribPointer(loc.tinta, 1, gl.FLOAT, false, 28, 24);
     nIdx = idx.length;
     // a cor entra em espaço linear; o shader devolve em sRGB
     var lin = function (v) { return Math.pow(v / 255, 2.2); };
@@ -256,8 +260,12 @@
     sombra.addColorStop(0, "rgba(0,0,0,0)"); sombra.addColorStop(1, "rgba(0,0,0,.32)");
     mg.fillStyle = sombra; mg.fillRect(0, 0, L, A);
     var branco = document.createElement("canvas"); branco.width = L; branco.height = A;
-    var bg = branco.getContext("2d");
-    bg.drawImage(img, 0, 0, L, A); bg.globalCompositeOperation = "source-in"; bg.fillStyle = "#fff"; bg.fillRect(0, 0, L, A);
+    var bg = branco.getContext("2d"), tin = bg.createImageData(L, A);
+    for (i = 0; i < n; i++) {
+      var cor = pupila[i] ? 10 : 255;
+      tin.data[i * 4] = cor; tin.data[i * 4 + 1] = cor; tin.data[i * 4 + 2] = cor; tin.data[i * 4 + 3] = alfa[i] * 255;
+    }
+    bg.putImageData(tin, 0, 0);
     mg.globalCompositeOperation = "source-over"; mg.drawImage(branco, 0, 0);
     miniBalao = mini;
     return true;
