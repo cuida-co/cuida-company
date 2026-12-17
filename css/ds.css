@@ -1,5 +1,5 @@
 /* cuida: página do design system (/ds/). Só a moldura da vitrine; as peças mostradas vêm do CSS do próprio site. */
-.ds { padding: calc(3.5rem + var(--espaco-secao) / 2) var(--pad) var(--espaco-secao); display: grid; gap: var(--espaco-secao); }
+.ds { padding: calc(var(--topo-h) + var(--espaco-secao) / 2) var(--lateral, var(--pad)) var(--espaco-secao); display: grid; gap: var(--espaco-secao); }
 .ds > * { min-width: 0; }
 .ds__sec { display: grid; gap: 1.5rem; }
 .ds__sec > * { min-width: 0; }
@@ -24,7 +24,7 @@
 .ds__raio--cartao { border-radius: var(--raio); }
 .ds__raio--campo { border-radius: var(--raio-campo); }
 .ds__raio--mini { border-radius: var(--raio-mini); }
-.ds__raio--pilula { border-radius: var(--raio-pilula); }
+.ds__raio--botao { border-radius: var(--raio-botao); }
 .ds__traco { border-top: var(--traco) solid var(--cor-texto); }
 .ds__traco--fino { border-top-width: var(--traco-fino); }
 .ds__traco--forte { border-top: 0; border-left: var(--traco-forte) solid var(--cor-destaque); height: 3rem; }

@@ -74,13 +74,14 @@ h2.titulo-grande, .k-h { font-size: clamp(1.875rem, 4vw, 3.5rem); max-width: 22c
 .foot__base { border-top-width: 1px; }
 
 /* ---------- abertura da home ---------- */
-.abre { padding: clamp(2.5rem, 7vw, 5.5rem) var(--lateral) clamp(2rem, 5vw, 4rem); padding-top: calc(var(--topo-h) - 1rem + clamp(1rem, 3vw, 3rem)); }
+.abre { --balao: clamp(5.5rem, 11vw, 11.5rem); position: relative; padding: clamp(2.5rem, 7vw, 5.5rem) var(--lateral) clamp(2rem, 5vw, 4rem); padding-top: calc(var(--topo-h) - 1rem + clamp(1rem, 3vw, 3rem)); }
 .abre__grade { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--pad); align-items: start; }
 .abre h1 { grid-column: 1 / span 8; grid-row: 1; font-weight: var(--peso-forte); text-transform: none; font-size: clamp(2.375rem, 6.2vw, 5.25rem); line-height: .98; letter-spacing: -.045em; text-wrap: balance; }
 .abre__sim { grid-column: 9 / span 4; grid-row: 1 / span 3; justify-self: end; align-self: start; width: clamp(110px, 20vw, 250px); height: auto; }
 .abre__sub { grid-column: 1 / span 6; margin-top: clamp(1.75rem, 4vw, 3.25rem); color: var(--texto-2); font-size: clamp(1.0625rem, 1.5vw, 1.3125rem); line-height: 1.35; letter-spacing: -.01em; }
 .abre__acoes { grid-column: 1 / span 8; margin-top: 1.75rem; display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; align-items: center; }
 .abre__ver { text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px; font-size: .9375rem; }
+.abre.is-sobre-coracao { cursor: pointer; }
 .abre__ver:hover { color: var(--cor-destaque); }
 @media (max-width: 900px) {
   .abre__sim { grid-column: 1 / -1; grid-row: 1; width: 104px; justify-self: start; margin-bottom: 1.5rem; }
@@ -141,7 +142,8 @@ h2.titulo-grande, .k-h { font-size: clamp(1.875rem, 4vw, 3.5rem); max-width: 22c
 .sobre-oi__foto { max-width: 36rem; border: 0; border-radius: 0; }
 .sobre-oi__foto img { border: 0; border-radius: 0; }
 @media (min-width: 900px) { .sobre-oi { grid-template-columns: .9fr 1.1fr; min-height: 0; align-items: start; } .sobre-oi__foto { max-width: 36rem; justify-self: end; } }
-.script { font-family: "Virus Script", "Snell Roundhand", "Apple Chancery", "Brush Script MT", cursive; font-style: normal; font-weight: 400; text-transform: none; letter-spacing: 0; }
+/* "Nebu" em Biro Script, desenhado como imagem (a licença da fonte não cobre web; ver tools/biro.py) */
+.nebu-biro { display: inline-block; height: .95em; width: auto; vertical-align: -.1em; margin-inline: .04em; }
 
 /* ---------- movimento: sobe 10 px, uma vez; filete do rótulo se desenha ---------- */
 .anim .reveal { opacity: 0; transform: translateY(10px); }
@@ -164,3 +166,9 @@ h2.titulo-grande, .k-h { font-size: clamp(1.875rem, 4vw, 3.5rem); max-width: 22c
 
 /* primeira seção da página de kits: começa abaixo do topo de 72 px */
 .k-abre { padding-top: calc(var(--topo-h) + 1.5rem); }
+
+/* sobre um bloco vermelho: rótulo e apoio em branco (o cinza do texto não lê no vermelho) */
+[data-tom="vermelho"] .sec__rotulo, [data-tom="vermelho"] .sec__apoio, [data-tom="vermelho"] .mono { color: var(--cor-sobre-destaque); }
+[data-tom="vermelho"] .sec__rotulo { border-top-color: var(--cor-sobre-destaque); }
+.sobre-hist .nebu-biro, [data-tom="vermelho"] .nebu-biro { filter: brightness(0) invert(1); }
+.nebu-biro { margin-inline: .04em -.06em; }

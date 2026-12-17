@@ -9,7 +9,7 @@
 (function () {
   "use strict";
 
-  var hero = document.querySelector(".hero");
+  var hero = document.querySelector(".hero, .abre");
   if (!hero) return;
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
   if (reduced.matches) return;
@@ -19,7 +19,7 @@
   var VELOCIDADE = 190;   // px por segundo, no estilo DVD
   var VOLTA_EM = 3.2;     // segundos até entrar outro símbolo
   var N_MINI = 46;        // mini-símbolos por estouro
-  var TOPO_FIXO = 56;     // altura do cabeçalho fixo (3.5rem): o balão quica por baixo dele
+  var TOPO_FIXO = 72;     // altura do cabeçalho fixo (--topo-h, 72px): o balão quica por baixo dele
 
   /* forma do balão (as mesmas medidas do moziverso, em raios do disco) */
   var ANEIS = 32;         // divisões no raio de cada folha

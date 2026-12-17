@@ -13,18 +13,20 @@
   <link rel="stylesheet" href="../css/produto.css">
   <link rel="stylesheet" href="../css/paginas.css">
   <link rel="stylesheet" href="../css/clientes.css">
+  <link rel="stylesheet" href="../css/idv.css">
   <link rel="stylesheet" href="../css/ds.css">
+  <script>document.documentElement.classList.add('js');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('anim')</script>
 </head>
 <body>
   <a class="skip" href="#conteudo">pular para o conteúdo</a>
   <header class="top">
-    <a class="top__brand" href="../" aria-label="Cuida Company, página inicial">cuida</a>
+    <a class="top__brand" href="../" aria-label="Cuida Company, página inicial"><img class="l-sim" src="../assets/img/logo/cuida-simbolo-vermelho.png" alt="" width="38" height="38"><img class="l-nome" src="../assets/img/logo/cuida-assinatura-a-mao-preto.png" alt="cuida company" height="42"></a>
     <span class="mono">design system</span>
   </header>
   <main id="conteudo" class="ds">
     <div>
       <h1 class="titulo-grande">design system</h1>
-      <p class="sec__apoio">Cores, letras, cantos, traços e peças do site. Os valores moram em <code class="mono">css/tokens.css</code>; esta página só mostra.</p>
+      <p class="sec__apoio">Cores, letras, cantos, traços e peças do site, na identidade meio-termo (títulos leves, filete de 1px, botão com raio 8). Os valores moram em <code class="mono">css/tokens.css</code>; esta página só mostra.</p>
     </div>
 
     <section class="ds__sec" aria-labelledby="h-cor">
@@ -40,25 +42,25 @@
     <section class="ds__sec" aria-labelledby="h-tipo">
       <h2 class="mono sec__rotulo" id="h-tipo">tipografia</h2>
       <p class="titulo-grande">título grande</p>
-      <p class="mono">.titulo-grande · --sans 900 · minúsculas · entrelinha .92</p>
+      <p class="mono">.titulo-grande · --sans · --peso-titulo 500 · minúsculas · h1 32 a 72px, h2 30 a 56px · entrelinha 1 a 1.03</p>
       <p class="cartao__titulo">Título de cartão</p>
-      <p class="mono">.cartao__titulo · --sans 900 · entrelinha 1.05</p>
+      <p class="mono">.cartao__titulo · --sans · --peso-titulo 500 · entrelinha 1.03</p>
       <p class="sec__apoio sec__apoio--solto">Texto de apoio, logo abaixo do título.</p>
       <p class="mono">.sec__apoio · --sans 400 · entrelinha 1.35</p>
-      <p class="ds__texto">Texto corrido, de 16 a 18px, com entrelinha 1.5.</p>
-      <p class="mono">.mono · --mono 400 · .78rem · rótulo, data, status e ajuda de campo</p>
+      <p class="ds__texto">Texto corrido, de 15 a 17px, com entrelinha 1.55. Só a frase da abertura usa o peso forte (--peso-forte, 700).</p>
+      <p class="mono">.mono · --mono 400 · .78rem · rótulo, data, status e ajuda de campo. O rótulo de seção (.sec__rotulo) vai em caixa alta, 11px.</p>
     </section>
 
     <section class="ds__sec" aria-labelledby="h-raio">
       <h2 class="mono sec__rotulo" id="h-raio">cantos</h2>
       <div class="ds__grade">
-        <div class="ds__item"><div class="ds__raio ds__raio--cartao"></div><p><strong>cartão</strong></p><p class="mono">--raio · 20px<br>cartões, faixas, painéis, fotos</p></div>
-        <div class="ds__item"><div class="ds__raio ds__raio--campo"></div><p><strong>campo</strong></p><p class="mono">--raio-campo · 10px<br>campos, opções, avisos, código</p></div>
+        <div class="ds__item"><div class="ds__raio ds__raio--cartao"></div><p><strong>cartão</strong></p><p class="mono">--raio · 12px<br>cartões, faixas, painéis, fotos</p></div>
+        <div class="ds__item"><div class="ds__raio ds__raio--campo"></div><p><strong>campo</strong></p><p class="mono">--raio-campo · 6px<br>campos, opções, avisos, código</p></div>
         <div class="ds__item"><div class="ds__raio ds__raio--mini"></div><p><strong>detalhe</strong></p><p class="mono">--raio-mini · 4px<br>foco em link, código na linha</p></div>
-        <div class="ds__item"><div class="ds__raio ds__raio--pilula"></div><p><strong>pílula</strong></p><p class="mono">--raio-pilula · 999px<br>botões, abas, etiquetas</p></div>
+        <div class="ds__item"><div class="ds__raio ds__raio--botao"></div><p><strong>botão</strong></p><p class="mono">--raio-botao · 8px<br>botões, abas, etiquetas (era pílula; --raio-pilula é o nome antigo e vale o mesmo)</p></div>
       </div>
       <div class="ds__bloco">
-        <p>Quem está dentro usa um degrau menor do que quem está fora. A pílula entra em qualquer um.</p>
+        <p>Quem está dentro usa um degrau menor do que quem está fora. O botão entra em qualquer um.</p>
         <div class="ds__dentro"><p>campo dentro do cartão</p><span class="status">etiqueta</span></div>
       </div>
     </section>
@@ -66,10 +68,10 @@
     <section class="ds__sec" aria-labelledby="h-traco">
       <h2 class="mono sec__rotulo" id="h-traco">traços</h2>
       <div class="ds__grade">
-        <div class="ds__item"><div class="ds__traco"></div><p class="mono">--traco · 2px<br>contorno e divisória de seção</p></div>
+        <div class="ds__item"><div class="ds__traco"></div><p class="mono">--traco · 1px<br>contorno e divisória de seção</p></div>
         <div class="ds__item"><div class="ds__traco ds__traco--fino"></div><p class="mono">--traco-fino · 1px<br>linha entre itens, dentro de um cartão</p></div>
-        <div class="ds__item"><div class="ds__traco--forte"></div><p class="mono">--traco-forte · 4px<br>lateral de nota e citação</p></div>
-        <div class="ds__item"><div class="ds__traco--foco"></div><p class="mono">--traco-foco · 3px<br>anel de foco</p></div>
+        <div class="ds__item"><div class="ds__traco--forte"></div><p class="mono">--traco-forte · 2px<br>lateral de nota e citação</p></div>
+        <div class="ds__item"><div class="ds__traco--foco"></div><p class="mono">--traco-foco · 2px<br>anel de foco</p></div>
       </div>
       <p class="ds__texto">Divisória é reta, de ponta a ponta, e nunca vem colada em outra. Tracejado quer dizer provisório: em andamento, travado ou aviso.</p>
     </section>
@@ -96,10 +98,24 @@
       <p class="ds__texto">O botão tem a largura do texto. Largura total só com <code class="mono">.cta--largo</code>, e aí o texto fica no centro.</p>
       <h3 class="mono">estados</h3>
       <div class="ds__grade">
-        <div class="ds__item"><div><span class="cta ds__foco">com foco</span></div><p class="mono">anel de 3px, vermelho no branco e branco no vermelho</p></div>
+        <div class="ds__item"><div><span class="cta ds__foco">com foco</span></div><p class="mono">anel de 2px, vermelho no branco e branco no vermelho</p></div>
         <div class="ds__item"><div><button type="button" class="cta" disabled>desabilitado</button></div><p class="mono">mais claro, sem mudar no hover</p></div>
         <div class="ds__item"><div><button type="button" class="cta">passa o mouse</button></div><p class="mono">fundo e texto trocam de cor</p></div>
       </div>
+    </section>
+
+    <section class="ds__sec" aria-labelledby="h-topo">
+      <h2 class="mono sec__rotulo" id="h-topo">topo e símbolo</h2>
+      <div class="ds__linha"><span class="top__brand"><img class="l-sim" src="../assets/img/logo/cuida-simbolo-vermelho.png" alt="" width="38" height="38"><img class="l-nome" src="../assets/img/logo/cuida-assinatura-a-mao-preto.png" alt="cuida company" height="42"></span></div>
+      <p class="mono">.top__brand · símbolo vermelho 38px + assinatura à mão 42px · --topo-h 72px</p>
+      <p class="ds__texto">No celular (até 700px) fica só o símbolo. A assinatura e o símbolo são imagens em <code class="mono">assets/img/logo/</code>. A mão é da Mozi: nenhuma versão é desenhada por IA.</p>
+    </section>
+
+    <section class="ds__sec" aria-labelledby="h-movimento">
+      <h2 class="mono sec__rotulo" id="h-movimento">abertura, faixa de palavras e passos</h2>
+      <ul class="passos"><li class="passo"><div class="passo__tm"><span class="passo__n">01</span></div><div><h3>Passo</h3><p>Módulo com contorno de 1px, raio --raio e uma cena de traço fino.</p></div></li></ul>
+      <p class="mono">.passos .passo · .reel (faixa de palavras com scroll) · .abre (abertura da home)</p>
+      <p class="ds__texto">Movimento é sutil: sobe 10px e aparece uma vez, o filete do rótulo se desenha, as cenas rodam em loop de 5s. Com "reduzir movimento" nada anima e tudo fica visível (classe <code class="mono">anim</code> no html só existe quando há movimento). Um bloco vermelho por tela.</p>
     </section>
 
     <section class="ds__sec" aria-labelledby="h-campo">
@@ -121,7 +137,7 @@
         <div class="cartao__acoes"><button type="button" class="cta">abrir</button><button type="button" class="cta cta--sem-seta">baixar</button><button type="button" class="cta cta--discreto">excluir</button></div>
       </li></ul>
       <div class="ds__linha"><span class="status" data-status="nao_iniciado">não iniciado</span><span class="status" data-status="em_andamento">em andamento</span><span class="status" data-status="enviado">enviado</span></div>
-      <p class="cl__nota">Nota: barra lateral de 4px, sem contorno e sem canto.</p>
+      <p class="cl__nota">Nota: barra lateral de 2px, sem contorno e sem canto.</p>
     </section>
   </main>
 </body>
