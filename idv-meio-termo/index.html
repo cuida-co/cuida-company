@@ -17,7 +17,7 @@
   /* ---------- TOKENS · meio-termo: site no ar × A+B ----------
      no ar:  peso 900, minúsculas, raio 20, pílula, contorno preto de 2 px, vermelho em faixa
      A+B:    peso 400, raio 0 a 8, botão reto, filete de 1 px, vermelho quase só em palavra
-     aqui:   o peso pesado fica só na palavra "cuida" e no h1 da abertura; título de seção em 500, minúscula (DNA 3.3);
+     aqui:   o peso pesado fica só no h1 da abertura e no símbolo; título de seção em 500, minúscula (DNA 3.3);
              raio 12 no módulo e 8 no botão; módulo com contorno mais firme; um bloco vermelho por tela. */
   :root {
     --campo: #FFFFFF;
@@ -32,8 +32,8 @@
     --sans: "Helvetica Neue", Helvetica, Arial, "Inter Tight", system-ui, sans-serif;
     --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
     --peso-titulo: 500;                /* meio-termo: 900 (no ar) e 400 (A) */
-    --peso-forte: 700;                 /* só a palavra cuida e o h1 da abertura */
-    --topo-h: 64px;
+    --peso-forte: 700;                 /* só o h1 da abertura */
+    --topo-h: 72px;
     --peso-modulo: 500;                /* B: título dentro de módulo */
     --track-titulo: -0.045em;
     --t-h1: clamp(2.375rem, 6.6vw, 5.5rem);
@@ -79,7 +79,9 @@
   /* ---------- topo ---------- */
   .barra { position: sticky; top: 0; z-index: 25; background: var(--campo); }
   .topo { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; height: var(--topo-h); position: relative; }
-  .topo .logo img { height: 26px; width: auto; }
+  .topo .logo { display: flex; align-items: center; }
+  .topo .logo img { height: 58px; width: auto; }
+  .topo .logo .l-sim { display: none; height: 44px; }
   .topo nav ul { display: flex; gap: 1.75rem; list-style: none; margin: 0; padding: 0; font-size: .875rem; }
   .topo nav a { text-decoration: none; padding: .35rem 0; border-bottom: var(--traco) solid transparent; }
   .topo nav a:hover, .topo nav a[aria-current="page"] { border-bottom-color: var(--texto); }
@@ -88,25 +90,25 @@
   .topo .menu { display: none; background: none; border: var(--traco) solid var(--texto); border-radius: var(--raio-botao); padding: .4rem .75rem; font: inherit; font-size: .8125rem; cursor: pointer; }
   .topo .dir { display: flex; align-items: center; gap: .75rem; }
 
-  /* ---------- abertura: cuida gigante que vira fileiras de palavras com o scroll ---------- */
+  /* ---------- abertura: hero + faixa de palavras (mais abaixo, com scroll) ---------- */
+  .hero.home-hero { padding-bottom: clamp(2rem, 5vw, 4rem); }
+  .hero.home-hero h1 { grid-column: 1 / span 8; grid-row: 1; font-weight: var(--peso-forte); text-transform: none; font-size: clamp(2.375rem, 6.2vw, 5.25rem); }
+  .hero.home-hero .sim { grid-column: 9 / span 4; grid-row: 1 / span 3; justify-self: end; align-self: start; width: clamp(110px, 20vw, 250px); }
+  .hero.home-hero .sub { grid-column: 1 / span 6; }
+  .hero.home-hero .acao { grid-column: 1 / span 8; }
   .reel { position: relative; }
-  .reel.js { height: calc(100svh - var(--topo-h) + 230svh); }
-  .reel-stage { position: relative; height: calc(100svh - var(--topo-h)); overflow: hidden; }
+  .reel.js { height: calc(100svh - var(--topo-h) + 170svh); }
+  .reel-stage { position: relative; height: calc(100svh - var(--topo-h)); min-height: 30rem; display: flex; flex-direction: column; justify-content: center; gap: clamp(1.5rem, 5vh, 3.5rem); overflow: hidden; }
   .reel.js .reel-stage { position: sticky; top: var(--topo-h); }
-  .reel-big { position: absolute; left: var(--pad); top: 1svh; font: var(--peso-forte) min(36vw, 26rem)/.82 var(--sans); letter-spacing: -.075em; text-transform: lowercase; transform-origin: 0 0; will-change: transform; user-select: none; }
-  .reel-sim { position: absolute; right: var(--pad); top: 12px; width: clamp(40px, 5vw, 64px); }
-  .reel-rows { display: none; position: absolute; left: 0; right: 0; top: 17%; font-size: clamp(2.25rem, 6.4vw, 6.25rem); opacity: 0; }
+  .reel-stage > .wrap { width: 100%; }
+  .reel-stage .cab { margin-bottom: 0; }
+  .reel-rows { display: none; font-size: clamp(2.75rem, 6.4vw, 6.25rem); }
   .reel.js .reel-rows { display: grid; gap: .04em; }
   .reel-linha { display: flex; align-items: center; gap: .55em; white-space: nowrap; width: max-content; line-height: 1.16; letter-spacing: -.045em; font-weight: 400; will-change: transform; }
   .reel-linha span { color: rgba(10,10,10,.26); transition: color .3s; }
   .reel-linha span.on { color: var(--texto); }
   .reel-linha i { width: .13em; height: .13em; border-radius: 50%; background: var(--destaque); flex: none; }
-  .reel-base { position: absolute; left: 0; right: 0; bottom: 0; padding-bottom: clamp(1.25rem, 3vh, 2.25rem); display: grid; gap: .9rem; margin-inline: auto; max-width: calc(var(--container) + var(--pad)*2); }
-  .reel-base h1 { font-size: clamp(1.625rem, 3.6vw, 3.25rem); line-height: 1; font-weight: var(--peso-forte); letter-spacing: -.045em; text-transform: none; }
-  .reel-base .sub { color: var(--texto-2); max-width: 36rem; font-size: clamp(.9375rem, 1.2vw, 1.0625rem); }
-  .reel.estatico .reel-stage { height: auto; min-height: calc(100svh - var(--topo-h)); }
-  .reel.estatico .reel-big { position: relative; left: 0; margin-left: var(--pad); }
-  .reel.estatico .reel-base { position: relative; padding-top: 2rem; }
+  .reel.estatico .reel-stage { height: auto; min-height: 0; padding-block: var(--secao); }
   @media (prefers-reduced-motion: reduce) { .reel-linha span { transition: none; } }
 
   /* ---------- ícones e movimento (sutil) ---------- */
@@ -326,13 +328,58 @@
     .foot h3, .foot .c { grid-column: 1 / -1; }
     .linha--cl { grid-template-columns: 1fr auto; }
   }
+
+  /* ---------- sistemas (estrutura do site no ar) e sobre ---------- */
+  .abas { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: clamp(1.5rem, 3vw, 2.25rem); }
+  .aba { display: inline-flex; align-items: center; gap: .5rem; font: inherit; font-size: .875rem; color: inherit; background: var(--campo); border: var(--traco) solid rgba(10,10,10,.34); border-radius: var(--raio-botao); padding: .55rem .85rem; cursor: pointer; transition: background-color .16s, color .16s, border-color .16s; }
+  .aba .ico { width: 18px; height: 18px; }
+  .aba:hover { border-color: var(--texto); }
+  .aba[aria-selected="true"] { background: var(--texto); color: var(--campo); border-color: var(--texto); }
+  .vit-painel { display: grid; gap: clamp(1.25rem, 2.5vw, 2rem); }
+  .vit-frase { font-size: clamp(1.5rem, 3vw, 2.5rem); line-height: 1.05; letter-spacing: -.04em; font-weight: var(--peso-titulo); max-width: 40rem; }
+  .print { margin: 0; border: var(--traco) solid rgba(10,10,10,.34); border-radius: var(--raio); overflow: hidden; background: var(--campo); }
+  .print img { width: 100%; height: auto; aspect-ratio: 8 / 5; }
+  .ficha { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gutter); margin: 0; }
+  .ficha > div { border-top: var(--traco) solid var(--linha-forte); padding-top: .8rem; display: grid; gap: .45rem; align-content: start; }
+  .ficha dd { margin: 0; }
+  .anim .troca { animation: entra .25s var(--ease); }
+  .plat { display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--gutter); align-items: center; padding-block: clamp(1.75rem, 4vw, 3rem); border-top: var(--traco) solid var(--linha); }
+  .plat-txt { grid-column: 1 / span 5; display: grid; gap: .9rem; align-content: start; }
+  .plat-txt p { color: var(--texto-2); }
+  .plat-txt p.rotulo { color: var(--texto-2); }
+  .plat-txt .ap { color: var(--texto); font-size: var(--t-h3); letter-spacing: -.02em; line-height: 1.2; }
+  .plat-nome { display: flex; align-items: center; gap: .7rem; font-size: clamp(1.75rem, 3.4vw, 3rem); line-height: 1; letter-spacing: -.045em; }
+  .plat .print { grid-column: 6 / span 7; }
+  .plat:nth-child(even) .plat-txt { grid-column: 8 / span 5; grid-row: 1; }
+  .plat:nth-child(even) .print { grid-column: 1 / span 7; grid-row: 1; }
+  .hero .sobre-hero { grid-template-rows: auto auto 1fr; }
+  .hero .sobre-hero h1 { grid-column: 1 / span 7; grid-row: 1; }
+  .hero .sobre-hero .sub { grid-column: 1 / span 6; grid-row: 2; margin-top: clamp(1.25rem, 2.5vw, 2rem); }
+  .sobre-hero .foto { grid-column: 9 / span 4; grid-row: 1 / span 3; align-self: start; margin: 0; justify-self: end; width: 100%; max-width: 360px; border: var(--traco) solid rgba(10,10,10,.34); border-radius: var(--raio); overflow: hidden; }
+  .sobre-hero .foto img { width: 100%; height: auto; aspect-ratio: 1100 / 1420; object-fit: cover; }
+  @media (max-width: 900px) {
+    .hero.home-hero h1, .hero.home-hero .sub, .hero.home-hero .acao { grid-column: 1 / -1; }
+    .hero.home-hero h1 { grid-row: 2; }
+    .hero.home-hero .sim { grid-column: 1 / -1; grid-row: 1; justify-self: start; width: 104px; margin-bottom: 1.25rem; }
+    .hero .sobre-hero { grid-template-rows: none; }
+    .hero .sobre-hero h1, .hero .sobre-hero .sub { grid-column: 1 / -1; }
+    .hero .sobre-hero h1 { grid-row: 1; }
+    .hero .sobre-hero .sub { grid-row: 2; }
+    .sobre-hero .foto { grid-column: 1 / -1; grid-row: auto; justify-self: start; max-width: 280px; margin-top: 1.75rem; }
+    .ficha { grid-template-columns: 1fr; }
+    .plat-txt, .plat .print, .plat:nth-child(even) .plat-txt, .plat:nth-child(even) .print { grid-column: 1 / -1; grid-row: auto; }
+  }
+  @media (max-width: 700px) {
+    .topo .logo .l-nome { display: none; }
+    .topo .logo .l-sim { display: block; }
+  }
 </style>
 </head>
 <body>
 <a class="pular" href="#main">pular para o conteúdo</a>
 
 <header class="barra"><div class="wrap topo">
-  <a class="logo" href="#home" aria-label="cuida company, início"><img src="logos/cuida-assinatura-a-mao-preto.png" alt="cuida company"></a>
+  <a class="logo" href="#home" aria-label="cuida company, início"><img class="l-nome" src="logos/cuida-lockup-a-mao-preto.png" alt="cuida company, coração com um olho dentro"><img class="l-sim" src="logos/cuida-simbolo-preto.png" alt=""></a>
   <nav id="nav" aria-label="principal">
     <ul>
       <li><a href="#kits" data-r="kits kit-ajeita kit-core kit-basic kit-pro">kits</a></li>
@@ -469,6 +516,19 @@
       faq: [["O Claude mexe no vídeo original?", "Não. O original nunca é alterado."]].concat(BASE_FAQ)
     }
   };
+  const IMG = "../assets/img/";
+  const IMG_RAMO = {
+    criador: ["criador", "Painel da semana de um criador de conteúdo: calendário de segunda a domingo, 3 posts esperando aprovação, 2 publis com entrega e R$ 4.200 a receber."],
+    assessoria: ["influencia", "Painel de assessoria de influência: tabela de creators com campanha, etapa, entrega e repasse, e barras de agenda ocupada em janeiro."],
+    advocacia: ["advocacia", "Painel de escritório de advocacia: prazos em ordem de urgência, clientes sem retorno e horas a cobrar por caso."],
+    agentes: ["agentes", "Painel de agentes: Pauta, Legenda, Proposta e Relatório com o status de cada um, e uma legenda esperando aprovação."],
+    whatsapp: ["whatsapp", "Painel de atendimento no WhatsApp: lista de conversas separando o que o agente resolveu do que é com você, e o chat de remarcação de horário."]
+  };
+  const IMG_PLAT = {
+    ether: "Tela do Ether: início com captura rápida, Hoje e meta em foco, ao lado da lista de tarefas.",
+    orbitas: "Tela do Órbitas: editor com a transcrição da consulta, cards de interpretação aceitos, em edição e pendentes, e o PDF com a marca da astróloga.",
+    laroia: "Tela da LARÔ.IA: o Apontador com checklist, prazo, memorial por ambiente e revisão humana."
+  };
   const ROTA_KIT = { ajeita: "kit-ajeita", core: "kit-core", basic: "kit-basic", pro: "kit-pro" };
 
   const RAMOS = [
@@ -570,17 +630,17 @@
     ["Tarefas", "Rotina", "Metas", "Consultas", "Leituras", "Projetos", "Escritório", "Diagnóstico", "Site", "Quiz", "Kits", "DNA"]
   ];
   V.home = () => `
-  <section class="reel" id="reel" aria-label="Cuida Company">
+  <section class="hero home-hero wrap"><div class="hero-grid">
+    <img class="sim" src="${LOGO_SIM}" alt="Coração com um olho dentro, desenhado à mão">
+    <h1>Você cria. Quem cuida <span class="ac">do resto?</span></h1>
+    <p class="sub">A Cuida monta sistemas pra sua renda entrar com consistência sem custar a sua paz, a sua saúde e a sua espiritualidade.</p>
+    <div class="acao">${vai("Começar por R$ 19,90", "kit-ajeita", "btn--cheio")}${vai("Fazer o quiz de 2 minutos", "quiz")}<a class="lnk" href="#reel" data-ancora="reel">ver o que a Cuida monta ↓</a></div>
+  </div></section>
+  <section class="reel" id="reel" aria-label="O que a Cuida monta">
     <div class="reel-stage">
-      <img class="reel-sim" src="${LOGO_SIM}" alt="Coração com um olho dentro, desenhado à mão">
-      <div class="reel-big" aria-hidden="true">cuida</div>
+      <div class="wrap">${cabec("o que a cuida monta", "A Cuida <span class='ac'>monta.</span>")}</div>
       <div class="reel-rows" aria-hidden="true">${REEL.map(l => `<div class="reel-linha">${l.map((w, i) => `${i ? "<i></i>" : ""}<span>${w}</span>`).join("")}</div>`).join("")}</div>
-      <div class="reel-base wrap">
-        <h1>Você cria. Quem cuida <span class="ac">do resto?</span></h1>
-        <p class="sub">A Cuida monta sistemas pra sua renda entrar com consistência sem custar a sua paz, a sua saúde e a sua espiritualidade.</p>
-        <div class="acao">${vai("Começar por R$ 19,90", "kit-ajeita", "btn--cheio")}${vai("Fazer o quiz de 2 minutos", "quiz")}<a class="lnk" href="#home-kits" data-ancora="home-kits">ver por onde começar ↓</a></div>
-        <p class="sr">A Cuida monta: ${REEL.flat().join(", ")}.</p>
-      </div>
+      <p class="sr">A Cuida monta: ${REEL.flat().join(", ")}.</p>
     </div>
   </section>
     <section class="sec wrap" id="home-kits" style="padding-top:var(--secao)">${cabec("o que levar", "Comece pelo que custa menos e <span class='ac'>resolve hoje.</span>", "Primeiro o seu perfil, depois a sua marca, depois o seu vídeo. Cada um funciona sozinho.")}
@@ -632,40 +692,38 @@
     <div class="acao">${btnSaida("Comprar o " + k.nome, "Checkout (Asaas) · " + k.asaas, "btn--branco")}</div></div></div></section>
   <section class="sec wrap">${cabec("dúvidas", "Perguntas antes de <span class='ac'>comprar.</span>")}${faq(k.faq)}</section>`;
 
-  /* ---- sistemas ---- */
-  V.sistemas = () => {
-    const r = RAMOS.find(x => x.id === S.ramo) || RAMOS[0];
-    return `
+  /* ---- sistemas (mesma estrutura do site no ar: abas por ramo, telas de exemplo, plataformas da casa) ---- */
+  const painelRamo = () => {
+    const r = RAMOS.find(x => x.id === S.ramo) || RAMOS[0], [f, alt] = IMG_RAMO[r.id];
+    return `<h3 class="vit-frase">${r.t}</h3>
+      <figure class="print"><img src="${IMG}sistemas/${f}.webp" alt="${esc(alt)}" width="2880" height="1800" loading="lazy" decoding="async"></figure>
+      <dl class="ficha"><div><dt class="rotulo">pra quem é</dt><dd>${r.quem}</dd></div><div><dt class="rotulo">o que o painel mostra</dt><dd>${r.mostra}</dd></div><div><dt class="rotulo">o que você decide</dt><dd>${r.decide}</dd></div></dl>
+      <div class="acao"><a class="btn btn--cheio" href="#contato" data-contato="Quero um painel pro meu ramo: ${esc(r.nome)}.">${r.cta} <span class="seta" aria-hidden="true">→</span></a></div>`;
+  };
+  V.sistemas = () => `
   <section class="hero hero--menor wrap"><div class="hero-grid">
     <h1>Um painel feito pro seu <span class="ac">tipo de trabalho.</span></h1>
     <p class="sub">Hoje você corre entre planilha, WhatsApp e caderno pra saber o que fazer. Escolhe o seu ramo, vê o painel que a gente monta no lugar e usa com as ferramentas que você já tem.</p>
   </div></section>
   <section class="sec wrap" id="s-ramos">${cabec("sistemas e plataformas", "Escolhe o <span class='ac'>seu ramo.</span>")}
-    <div style="display:grid;grid-template-columns:repeat(12,1fr);gap:var(--gutter)" class="s-dois">
-      <ul class="linhas" style="grid-column:1/span 5">${RAMOS.map(x => `<li><button class="linha linha--2" style="grid-template-columns:1fr auto" data-ramo-sel="${x.id}" aria-pressed="${x.id === S.ramo}"><h3 class="com-ico">${ico(x.ico)}<span>${x.nome}</span></h3></button></li>`).join("")}</ul>
-      <div style="grid-column:7/span 6;display:grid;gap:var(--gutter)" id="ramo-det" aria-live="polite">
-        <div class="mod mod--forte"><h3>${r.t}</h3>
-          <p class="rotulo">pra quem é</p><p style="color:var(--texto)">${r.quem}</p>
-          <p class="rotulo">o que o painel mostra</p><p style="color:var(--texto)">${r.mostra}</p>
-          <p class="rotulo">o que você decide</p><p style="color:var(--texto)">${r.decide}</p>
-          <div class="acao"><a class="btn btn--cheio" href="#contato" data-contato="Quero um painel pro meu ramo: ${esc(r.nome)}.">${r.cta} <span class="seta" aria-hidden="true">→</span></a></div></div>
-        <div class="quadro" style="min-height:220px"><p>tela de exemplo · ${esc(r.nome)}</p></div></div></div>
+    <div class="abas" role="tablist" aria-label="para quem é">${RAMOS.map(x => `<button class="aba" type="button" role="tab" data-ramo-sel="${x.id}" aria-selected="${x.id === S.ramo}">${ico(x.ico)}<span>${x.nome}</span></button>`).join("")}</div>
+    <div class="vit-painel" id="ramo-det" role="tabpanel" aria-live="polite">${painelRamo()}</div>
     <p class="nota">Telas de exemplo, com nomes, valores e conversas inventados.</p></section>
   <section class="sec wrap" id="s-plat">${cabec("plataformas da casa", "Três já estão <span class='ac'>no ar.</span>", "Cada uma resolve um trabalho só. Escolhe a do seu.")}
-    <div class="g3">${PLAT.map(p => `<div class="mod" id="plat-${p.id}"><div class="tm"><p class="rotulo">${p.tag}</p>${ico(p.ico)}</div><div><h3>${p.nome}</h3><p style="margin-top:.5rem">${p.t}</p><p style="margin-top:.5rem">${p.d}</p></div>
-      <div class="acao">${btnSaida(p.cta, p.dest)}</div></div>`).join("")}</div></section>
+    <div>${PLAT.map(p => `<article class="plat" id="plat-${p.id}"><div class="plat-txt"><p class="rotulo">${p.tag}</p><h3 class="plat-nome">${ico(p.ico)}<span>${p.nome}</span></h3><p class="ap">${p.t}</p><p>${p.d}</p><div class="acao">${btnSaida(p.cta, p.dest)}</div></div>
+      <figure class="print"><img src="${IMG}plataformas/${p.id}.webp" alt="${esc(IMG_PLAT[p.id])}" width="2880" height="1800" loading="lazy" decoding="async"></figure></article>`).join("")}</div></section>
   <section class="sec wrap"><div class="viva"><h2>Seu trabalho não coube em nenhum desses?</h2><div class="dir"><p>Conta o que você faz e onde trava. A gente conversa e vê se faz sentido montar um sistema sob medida.</p>
     <div class="acao"><a class="btn btn--branco" href="#contato" data-contato="Quero conversar sobre um sistema sob medida.">Conversar sobre o meu caso <span class="seta" aria-hidden="true">→</span></a><a class="lnk" style="color:#fff" href="#quiz">Ou faz o quiz primeiro</a></div></div></div></section>`;
-  };
 
   /* ---- sobre ---- */
   V.sobre = () => `
-  <section class="hero hero--menor wrap"><div class="hero-grid">
-    <h1>Oi, eu sou a Mozi. <span class="ac">Diretora criativa.</span></h1>
+  <section class="hero hero--menor wrap"><div class="hero-grid sobre-hero">
+    <h1>Oi, eu sou Mozi. <span class="ac">Diretora criativa.</span></h1>
     <p class="sub">Eu penso, a Cuida faz. Monto sistema pra quem cria viver em paz, junto com a própria espiritualidade, e receber com consistência sem se esgotar. Já passei pelo cansaço de quem compra aqui. Por isso o que sai da casa leva em conta corpo, cabeça, fé, trabalho e boleto.</p>
+    <figure class="foto"><img src="../sobre/mozi.webp" alt="Retrato de Mozi em preto e branco, com moldura preta e um círculo vermelho riscado à mão" width="1100" height="1420" decoding="async"></figure>
   </div></section>
   <section class="sec wrap">${cabec("a casa", "Desde 2016, antes chamada <span class='ac'>Nebu.</span>")}
-    <div class="duas"><div><div class="recado-slot" role="img" aria-label="Espaço do recado à mão, escrito pela Mozi" style="border:1px dashed var(--destaque);border-radius:var(--raio-mini);color:var(--destaque);padding:1rem;font:400 var(--t-rotulo)/1.5 var(--mono);letter-spacing:.06em;text-transform:uppercase">espaço do recado à mão · escrito pela Mozi</div></div>
+    <div class="duas"><div><div class="recado-slot" role="img" aria-label="Espaço do recado à mão, escrito por Mozi" style="border:1px dashed var(--destaque);border-radius:var(--raio-mini);color:var(--destaque);padding:1rem;font:400 var(--t-rotulo)/1.5 var(--mono);letter-spacing:.06em;text-transform:uppercase">espaço do recado à mão · escrito por Mozi</div></div>
     <div style="display:grid;gap:1rem"><p>Começou em Salvador, em 2016, com o nome de Nebu. Teve boné, canga, kit, consultoria e identidade visual, tudo feito pensando em quem ia usar.</p><p>O nome virou Cuida. O CNPJ, a mão e a teimosia com acabamento continuam.</p><p>O método é a sevirologia: se virar com o que tem e entregar sem cara de improviso.</p></div></div></section>
   <section class="sec wrap">${cabec("o que a Cuida faz", "Toda a vida <span class='ac'>com você.</span>")}
     <ul class="linhas">${[["Cura", "Cabeça, emoção e espírito. Autoconhecimento sem guru."], ["Sustenta", "Dinheiro, operação e tempo. Sistemas pra quem cria, design e site."], ["Ensina", "Trabalho e autonomia. Kits, agentes de IA e o processo mostrado por dentro."], ["Encanta", "Boné, canga, camisa e humor. A parte que dá gosto de usar e de mostrar."]].map(([t, d]) => `<li class="linha linha--2" style="grid-template-columns:1fr 2fr"><h3>${t}</h3><p class="d">${d}</p></li>`).join("")}</ul></section>
@@ -815,21 +873,20 @@
   }
   function entra() { const m = $("#main"); m.classList.remove("entra"); void m.offsetWidth; m.classList.add("entra"); }
 
-  /* ============ ABERTURA COM SCROLL ============ */
+  /* ============ FAIXA DE PALAVRAS COM SCROLL ============ */
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   const ease = t => 1 - Math.pow(1 - t, 3);
   let R = null;
   function initReel() {
     const reel = $("#reel"); if (!reel) { R = null; return; }
     const reduzir = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-    R = { reel, big: $(".reel-big"), rows: $(".reel-rows"), linhas: $$(".reel-linha"), dirs: [-1, 1, -1], foco: [.30, .56, .22], T0: 0, centros: [], larg: [], ult: [] };
+    R = { reel, linhas: $$(".reel-linha"), dirs: [-1, 1, -1], foco: [.30, .56, .22], centros: [], larg: [], ult: [], stageH: 0 };
     reel.classList.add("js");
     if (reduzir) reel.classList.add("estatico");
-    medidaReel(); desenhaReel(reduzir ? 1 : null);
+    medidaReel(); desenhaReel(reduzir ? .6 : null);
   }
   function medidaReel() {
     if (!R) return;
-    R.big.style.transform = "none"; R.T0 = R.big.offsetTop;
     R.centros = R.linhas.map(l => $$("span", l).map(s => s.offsetLeft + s.offsetWidth / 2));
     R.larg = R.linhas.map(l => l.scrollWidth);
     R.stageH = $(".reel-stage").offsetHeight;
@@ -837,17 +894,12 @@
   function desenhaReel(forca) {
     if (!R) return;
     const rect = R.reel.getBoundingClientRect(), topoH = $(".barra").offsetHeight;
-    const total = Math.max(1, rect.height - R.stageH);
-    const p = forca !== null && forca !== undefined ? forca : clamp((topoH - rect.top) / total, 0, 1);
-    const e = ease(clamp(p / .36, 0, 1));
-    const k = 1 - e * .84, dy = (6 - R.T0) * e;
-    R.big.style.transform = `translate3d(0,${dy}px,0) scale(${k})`;
-    const r = clamp((p - .2) / .2, 0, 1);
-    R.rows.style.opacity = r; R.rows.style.transform = `translateY(${(1 - r) * 36}px)`;
-    const q = clamp((p - .3) / .7, 0, 1), W = innerWidth, margem = Math.max(16, W * .04);
+    const total = Math.max(1, rect.height - R.stageH), ant = innerHeight * .4;   // começa a andar um pouco antes de grudar
+    const p = forca !== null && forca !== undefined ? forca : clamp((topoH + ant - rect.top) / (total + ant), 0, 1);
+    const W = innerWidth, margem = Math.max(16, W * .04);
     R.linhas.forEach((l, i) => {
       const trav = Math.max(0, R.larg[i] - W + margem * 2);
-      const x = R.dirs[i] < 0 ? margem - q * trav : margem - (1 - q) * trav;
+      const x = R.dirs[i] < 0 ? margem - p * trav : margem - (1 - p) * trav;
       l.style.transform = `translate3d(${x}px,0,0)`;
       const alvo = W * R.foco[i]; let melhor = 0, d = 1e9;
       R.centros[i].forEach((c, j) => { const dd = Math.abs(x + c - alvo); if (dd < d) { d = dd; melhor = j; } });
@@ -907,7 +959,7 @@
     const pl = e.target.closest("[data-plat]"); if (pl) { S.rolar = "plat-" + pl.dataset.plat; }
     const ct = e.target.closest("[data-contato]"); if (ct) { S.contato.msg = ct.dataset.contato; S.contato.enviado = false; }
     const an = e.target.closest("[data-ancora]"); if (an) { e.preventDefault(); const el = $("#" + an.dataset.ancora); el && el.scrollIntoView({ behavior: "smooth" }); return; }
-    const rs = e.target.closest("[data-ramo-sel]"); if (rs) { S.ramo = rs.dataset.ramoSel; rotaAtual = ""; rota(); return; }
+    const rs = e.target.closest("[data-ramo-sel]"); if (rs) { S.ramo = rs.dataset.ramoSel; $$(".aba").forEach(b => b.setAttribute("aria-selected", String(b.dataset.ramoSel === S.ramo))); const pn = $("#ramo-det"); pn.innerHTML = painelRamo(); pn.classList.remove("troca"); void pn.offsetWidth; pn.classList.add("troca"); return; }
     const op = e.target.closest("[data-op]"); if (op) { const q = Q[S.quiz.passo]; S.quiz.resp[q.id] = q.id === "nivel" || q.id === "tempo" ? Number(op.dataset.op) : op.dataset.op; $("#main").innerHTML = V.quiz(); const f = $(`[data-op="${op.dataset.op}"]`); f && f.focus(); return; }
     const q = e.target.closest("[data-q]"); if (q) S.area.q = q.dataset.q;
     const g = e.target.closest("[data-go]"); if (g) { location.hash = g.dataset.go; return; }
