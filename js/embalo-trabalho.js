@@ -12,7 +12,7 @@
   var tela = {
     projAba: "quadro", projFiltroAberto: false, projBusca: "", projTipo: "todos", projSoFoco: false, projDetAba: "principal",
     comAba: null, cobVer: "abertas", cobMes: "", comFiltroAberto: false,
-    conEtapa: null, conCli: null, conScript: null, studio: null, studioCarregando: false, studioJob: null,
+    conEtapa: null, conCli: null, conScript: null, conBloco: "mercado", conInspAberto: true, conPergIdx: {}, studio: null, studioCarregando: false, studioJob: null,
     wbTool: null
   };
 
@@ -701,9 +701,72 @@
   }
 
   /* ============================================================ Conteúdo · Studio */
-  var ETAPAS = [["cerebro", "01 cérebro"], ["estrategia", "02 estrategista"], ["roteiros", "03 roteiros & copy"], ["video", "04 vídeo"], ["aprovacao", "05 aprovação"]];
-  var PILARES = [["publico", "pra quem é", "quem, em que situação, com que dor concreta"], ["promessa", "promessa", "o que muda na vida da pessoa, com número ou prazo"],
-    ["prova", "prova", "caso, print, número real"], ["inimigo", "contra o quê", "o hábito ou crença que a marca combate"], ["voz", "voz", "3 palavras de tom + 1 que nunca usa"]];
+  var BLOCOS_CEREBRO = [
+    {
+      id: "mercado", tipo: "pilar", titulo: "1. Pesquisa de Mercado", x: 282, y: 26, legado: ["promessa"],
+      perguntas: [
+        "Quem são os 3 concorrentes diretos e por que perdem?",
+        "Qual promessa de 1 linha separa a marca de templates genéricos?",
+        "Qual prova concreta sustenta o preço atual?"
+      ]
+    },
+    {
+      id: "budget", tipo: "pilar", titulo: "2. Budget & Oferta", x: 522, y: 66, legado: [],
+      perguntas: [
+        "Qual o ticket atual e a meta mensal de clientes ou vendas?",
+        "Como chega cliente hoje: orgânico, indicação ou mídia paga?",
+        "Quanto tempo ou verba dá pra investir em aquisição por mês?"
+      ]
+    },
+    {
+      id: "funil", tipo: "pilar", titulo: "3. Processo & Funil", x: 282, y: 164, legado: [],
+      perguntas: [
+        "Qual o fluxo exato de descoberta até o pagamento (ex.: Reels → DM → Call)?",
+        "Onde mais escapa gente hoje no funil?",
+        "Qual é o próximo passo único (CTA) que cada peça puxa?"
+      ]
+    },
+    {
+      id: "pessoa", tipo: "pilar", titulo: "4. Pessoa & Voz", x: 522, y: 204, legado: ["publico", "voz"],
+      perguntas: [
+        "Quem é a pessoa exata, em que fase está e qual dor concreta tira o sono dela?",
+        "Quais 3 palavras definem a voz da marca (e 1 jeito de falar que nunca usa)?",
+        "Que frase o cliente real fala na call que vira gancho imediato?"
+      ]
+    },
+    {
+      id: "dados", tipo: "pilar", titulo: "5. Análise de Dados", x: 282, y: 302, legado: [],
+      perguntas: [
+        "Quais 3 métricas realmente mudam decisão (retenção, salvamentos, DMs)?",
+        "Qual formato ou post mais trouxe cliente real nos últimos 60 dias?",
+        "O que dá trabalho de produzir e não move o ponteiro?"
+      ]
+    },
+    {
+      id: "insumos", tipo: "bloco", titulo: "Insumos & Provas", x: 522, y: 342, legado: ["prova"],
+      perguntas: [
+        "Quais 3 casos reais, prints ou números comprovam a entrega?",
+        "Que bastidor, erro real ou documento de processo vira conteúdo sem inventar pauta?",
+        "Quais objeções reais aparecem antes do sim?"
+      ]
+    },
+    {
+      id: "angulos", tipo: "bloco", titulo: "Biblioteca de Ângulos", x: 282, y: 440, legado: [],
+      perguntas: [
+        "Quais 3 ângulos editoriais repetíveis funcionam pra marca (ex.: bastidor técnico real)?",
+        "Qual tese contrária ao senso comum do nicho a marca defende?",
+        "Que cena recorrente faz o público pensar “tá falando de mim”?"
+      ]
+    },
+    {
+      id: "anticliches", tipo: "bloco", titulo: "Anti-Clichês", x: 522, y: 468, legado: ["inimigo"],
+      perguntas: [
+        "Qual clichê ou crença do mercado a marca combate de frente?",
+        "Quais palavras ou promessas estão proibidas no anti-slop?",
+        "Que regra de tom ou visual não pode ser quebrada nunca?"
+      ]
+    }
+  ];
   var VAGAS = /^(algo|coisas?|tudo|v[aá]rios?|pessoas|todo mundo|qualquer)\b|\b(etc|de alguma forma|meio que)\b/i;
 
   function carregaStudio(k) {
@@ -718,17 +781,70 @@
   function recarregaStudio(k) { tela.studioCarregando = false; carregaStudio(k); }
   function cerebro(k, cid) {
     var b = (ws(k).brainByClient || {})[cid] || {};
-    return { pilares: b.pilares || {}, triagem: b.triagem || [] };
+    return { pilares: b.pilares || {}, pos: b.pos || {}, triagem: b.triagem || [] };
   }
   function gravaCerebro(k, cid, patch) {
     var todos = Object.assign({}, ws(k).brainByClient || {});
     todos[cid] = Object.assign({}, cerebro(k, cid), patch);
     grava(k, { brainByClient: todos });
   }
-  function pctCerebro(k, cid) {
-    var p = cerebro(k, cid).pilares;
-    return Math.round(100 * PILARES.filter(function (x) { return p[x[0]] && p[x[0]].ok; }).length / PILARES.length);
+  function itensBloco(c, bl, cli) {
+    var raw = c.pilares[bl.id];
+    var itens = [];
+    if (raw && Array.isArray(raw.itens)) {
+      itens = raw.itens.slice();
+    } else if (raw && raw.t) {
+      itens = String(raw.t).split(/\n+/).map(function (s) { return s.trim(); }).filter(Boolean);
+    } else if (bl.legado && bl.legado.length) {
+      bl.legado.forEach(function (lg) {
+        var old = c.pilares[lg];
+        if (old && old.t) String(old.t).split(/\n+/).map(function (s) { return s.trim(); }).filter(Boolean).forEach(function (x) { itens.push(x); });
+      });
+    }
+    if (bl.id === "anticliches" && cli) {
+      var extras = [];
+      if ((cli.regras || []).length) extras.push("Regras (" + cli.regras.length + "): " + cli.regras.slice(0, 2).join(" · "));
+      if ((cli.palavras_banidas || []).length) extras.push("Banidas (" + cli.palavras_banidas.length + "): " + cli.palavras_banidas.slice(0, 4).join(", "));
+      return { itens: itens, extras: extras };
+    }
+    return { itens: itens, extras: [] };
   }
+  function pctBloco(c, bl, cli) {
+    var d = itensBloco(c, bl, cli);
+    var total = d.itens.length + d.extras.length;
+    if (!total) return 0;
+    if (total === 1) return 35;
+    if (total === 2) return 70;
+    return 100;
+  }
+  function resumoCerebro(k, cid, cli) {
+    var c = cerebro(k, cid), somaPct = 0, completos = 0, parciais = 0, vazios = 0, porId = {};
+    BLOCOS_CEREBRO.forEach(function (bl) {
+      var p = pctBloco(c, bl, cli);
+      porId[bl.id] = p;
+      somaPct += p;
+      if (p >= 80) completos++;
+      else if (p > 0) parciais++;
+      else vazios++;
+    });
+    return {
+      pct: Math.round(somaPct / BLOCOS_CEREBRO.length),
+      completos: completos,
+      parciais: parciais,
+      vazios: vazios,
+      porId: porId
+    };
+  }
+  function pctCerebro(k, cid, cli) { return resumoCerebro(k, cid, cli).pct; }
+  EMB.pctCerebro = function (k, cid, cli) {
+    var st = tela.studio;
+    if (!cid && st && st.clientes && st.clientes[0]) { cid = st.clientes[0].id; cli = st.clientes[0]; }
+    if (!cid) {
+      var chaves = Object.keys(ws(k).brainByClient || {});
+      cid = chaves[0] || null;
+    }
+    return cid ? pctCerebro(k, cid, cli) : 0;
+  };
   function pecasPendentes(st) {
     var out = [];
     (st.projetos || []).forEach(function (p) { (p.pecas || []).forEach(function (pc) { if (pc.aprovacao !== "aprovado") out.push({ p: p, pc: pc }); }); });
@@ -740,30 +856,49 @@
     if (!st) carregaStudio(k);
     var online = st && st.modo === "worker-local";
     var badge = k.el("span", { class: "bm-tag" + (online ? " bm-tag--ok" : ""), title: online ? "worker local respondendo em " + st.workerUrl : "sem worker local: render vira prévia, zip sai do navegador", text: !st ? "conectando…" : online ? "worker local :4335" : "modo web" });
-    var blocos = [cabeca(k, "do cérebro da marca ao pacote aprovado", "Conteúdo · Studio", [
-      badge,
-      k.el("a", { class: "bm-btn bm-btn--ghost", href: k.studioHref(), target: "_blank", rel: "noopener noreferrer", text: "editor completo ↗" })
-    ])];
-    if (!st) { blocos.push(k.el("p", { class: "bm-mono bm-muted", text: "carregando o Studio…" })); return blocos; }
-    if (st.modo === "indisponivel") { blocos.push(vazio(k, "O Studio não carregou nesta página. Abre o editor completo.")); return blocos; }
 
-    var clis = st.clientes || [];
+    var clis = (st && st.clientes) || [];
     if (!tela.conCli || !clis.some(function (c) { return c.id === tela.conCli; })) tela.conCli = clis[0] ? clis[0].id : null;
     var cli = clis.filter(function (c) { return c.id === tela.conCli; })[0];
-    var pend = pecasPendentes(st).filter(function (x) { return !cli || x.p.cliente_id === cli.id; });
-    if (!tela.conEtapa) tela.conEtapa = pend.length ? "aprovacao" : (cli && pctCerebro(k, cli.id) < 100 ? "cerebro" : "roteiros");
+    var pend = st ? pecasPendentes(st).filter(function (x) { return !cli || x.p.cliente_id === cli.id; }) : [];
+    var pct = cli ? pctCerebro(k, cli.id, cli) : 0;
+    if (!tela.conEtapa) tela.conEtapa = "cerebro";
 
-    var selCli = k.selectDe(clis.map(function (c) { return [c.id, c.nome + (c.handle ? " · " + c.handle : "")]; }), tela.conCli || "");
-    selCli.setAttribute("aria-label", "marca");
-    selCli.addEventListener("change", function () { tela.conCli = selCli.value; tela.conScript = null; k.pintar(); });
+    var selCli = clis.length ? k.selectDe(clis.map(function (c) { return [c.id, c.nome + (c.handle ? " · " + c.handle : "")]; }), tela.conCli || "") : null;
+    if (selCli) {
+      selCli.setAttribute("aria-label", "marca");
+      selCli.addEventListener("change", function () { tela.conCli = selCli.value; tela.conScript = null; k.pintar(); });
+    }
     var btNova = botao(k, "+ marca", "bm-btn--sm bm-btn--ghost", function () {
       pedeTexto(k, "Nova marca", "nome da marca", "", function (nome) {
         falha(k, async function () { var r = await window.CUIDA_STUDIO_API.criarCliente({ nome: nome }); tela.conCli = r.cliente && r.cliente.id; recarregaStudio(k); });
       }, "criar");
     });
-    blocos.push(k.el("div", { class: "emb-m-filtros emb-t-studio-filtros" }, [
-      k.el("div", { class: "emb-t-trilho" }, [pills(k, ETAPAS, tela.conEtapa, function (v) { tela.conEtapa = v; k.pintar(); }, "etapa")]),
-      k.el("div", { class: "emb-m-filtros__dir" }, [selCli, btNova])
+
+    var head = k.el("header", { class: "emb-cb-head" }, [
+      k.el("div", { class: "emb-cb-head__tit" }, [
+        k.el("h1", { class: "emb-h-h1", tabindex: "-1" }, ["conteúdo · ", k.el("span", { class: "emb-m-acento", text: "studio." })]),
+        k.el("p", { class: "emb-h-data", text: "Esteira completa: Cérebro (5 Pilares) → Estrategista → Roteiros & Carrossel → Editor → Aprovação" })
+      ]),
+      k.el("div", { class: "emb-cb-head__acoes" }, [
+        selCli, btNova, badge,
+        k.el("a", { class: "bm-btn bm-btn--sm bm-btn--ghost", href: k.studioHref(), target: "_blank", rel: "noopener noreferrer", text: "editor completo ↗" })
+      ].filter(Boolean))
+    ]);
+
+    var blocos = [head];
+    if (!st) { blocos.push(k.el("p", { class: "bm-mono bm-muted", text: "carregando o Studio…" })); return blocos; }
+    if (st.modo === "indisponivel") { blocos.push(vazio(k, "O Studio não carregou nesta página. Abre o editor completo.")); return blocos; }
+
+    var etapas = [
+      ["cerebro", "01. Cérebro (" + pct + "%)"],
+      ["estrategia", "02. Estrategista"],
+      ["roteiros", "03. Roteiros & Carrossel"],
+      ["video", "04. Editor & Estilos"],
+      ["aprovacao", "05. Aprovação" + (pend.length ? " (" + pend.length + ")" : "")]
+    ];
+    blocos.push(k.el("div", { class: "emb-t-trilho emb-cb-tabs" }, [
+      pills(k, etapas, tela.conEtapa, function (v) { tela.conEtapa = v; k.pintar(); }, "etapa")
     ]));
     if (!cli) { blocos.push(vazio(k, "Nenhuma marca no Studio ainda.", btNova)); return blocos; }
 
@@ -771,42 +906,318 @@
     return blocos.concat(fn(k, st, cli, pend, online));
   }
 
+  function svgAnelPontilhado(pct) {
+    var ns = "http://www.w3.org/2000/svg";
+    var s = document.createElementNS(ns, "svg");
+    s.setAttribute("viewBox", "0 0 140 140");
+    s.setAttribute("class", "emb-cb-anel");
+    s.setAttribute("aria-hidden", "true");
+    function anel(r, n, raioDot, limiar) {
+      for (var i = 0; i < n; i++) {
+        var ang = (-Math.PI / 2) + (i / n) * Math.PI * 2;
+        var c = document.createElementNS(ns, "circle");
+        c.setAttribute("cx", (70 + r * Math.cos(ang)).toFixed(1));
+        c.setAttribute("cy", (70 + r * Math.sin(ang)).toFixed(1));
+        c.setAttribute("r", String(raioDot));
+        var on = (i / n) * 100 < limiar;
+        c.setAttribute("class", on ? "is-on" : "is-off");
+        s.appendChild(c);
+      }
+    }
+    anel(62, 40, 1.5, pct);
+    anel(51, 32, 1.2, pct);
+    return s;
+  }
+
   function etapaCerebro(k, st, cli) {
-    var c = cerebro(k, cli.id), pct = pctCerebro(k, cli.id);
-    var falta = PILARES.filter(function (x) { return !(c.pilares[x[0]] && c.pilares[x[0]].ok); })[0];
-    var nFalta = PILARES.length - Math.round(pct * PILARES.length / 100);
-    var out = [proxima(k, "cérebro de " + cli.nome + (falta ? " · falta" + (nFalta === 1 ? " 1 resposta" : "m " + nFalta + " respostas") : ""), falta ? "responder: " + falta[1] : "cérebro completo. vai pros roteiros.", falta ? [] : [botao(k, "roteiros →", "bm-btn--primario", function () { tela.conEtapa = "roteiros"; k.pintar(); })])];
-    out.push(k.el("div", { class: "emb-t-pilares" }, PILARES.map(function (pl) {
-      var v = c.pilares[pl[0]] || {};
-      var ta = k.el("textarea", { class: "bm-textarea", placeholder: pl[2], "aria-label": pl[1] });
-      ta.value = v.t || "";
-      var msg = k.el("span", { class: "bm-mono bm-muted emb-t-pilar__msg", text: v.ok ? "ok" : v.motivo || "" });
-      ta.addEventListener("change", function () {
-        var t = ta.value.trim(), motivo = "";
-        if (t.length < 25) motivo = "curto demais. dá um exemplo concreto.";
-        else if (VAGAS.test(t)) motivo = "vago. troca por quem, quanto ou quando.";
-        else if (!/\d|@|"|“|[A-ZÁÉÍÓÚ][a-záéíóú]+ [A-ZÁÉÍÓÚ]/.test(t) && pl[0] !== "voz") motivo = "falta um dado concreto (número, nome, prazo).";
-        var ps = Object.assign({}, c.pilares); ps[pl[0]] = { t: t, ok: !motivo, motivo: motivo };
-        gravaCerebro(k, cli.id, { pilares: ps }); k.pintar();
-      });
-      return k.el("div", { class: "emb-t-pilar" + (v.ok ? " is-ok" : "") }, [
-        k.el("div", { class: "emb-t-pilar__cab" }, [k.el("strong", { text: pl[1] }), msg]), ta
-      ]);
-    })));
-    var regras = (cli.regras || []).slice(), banidas = (cli.palavras_banidas || []).slice();
-    function salvaCli(patch) { falha(k, async function () { await window.CUIDA_STUDIO_API.salvarCliente(cli.id, patch); recarregaStudio(k); }); }
-    out.push(k.el("div", { class: "emb-grid-2" }, [
-      painel(k, "Regras do brand kit", null, regras.map(function (r, i) {
-        return k.el("div", { class: "emb-t-tarefa" }, [k.el("span", { text: r }), botao(k, "×", "bm-btn--sm bm-btn--ghost emb-t-x", function () { regras.splice(i, 1); salvaCli({ regras: regras }); }, { "aria-label": "tirar regra" })]);
-      }).concat([addInline(k, "nova regra…", "nova regra", function (t) { salvaCli({ regras: regras.concat([t]) }); })])),
-      painel(k, "Palavras banidas", k.el("span", { class: "bm-mono bm-faint", text: "entram no anti-slop" }), [
-        k.el("div", { class: "bm-item__meta" }, banidas.map(function (w, i) {
-          return botao(k, w + " ×", "bm-btn--sm bm-btn--ghost", function () { banidas.splice(i, 1); salvaCli({ palavras_banidas: banidas }); }, { "aria-label": "liberar " + w });
-        })),
-        addInline(k, "palavra…", "nova palavra banida", function (t) { salvaCli({ palavras_banidas: banidas.concat([t.toLowerCase()]) }); })
+    var c = cerebro(k, cli.id);
+    var res = resumoCerebro(k, cli.id, cli);
+    var selId = tela.conBloco || BLOCOS_CEREBRO[0].id;
+    var blSel = BLOCOS_CEREBRO.filter(function (b) { return b.id === selId; })[0] || BLOCOS_CEREBRO[0];
+
+    var btInsp = k.el("button", {
+      type: "button", class: "emb-cb-toggle",
+      text: tela.conInspAberto ? "Fechar inspetor ×" : "Abrir inspetor"
+    });
+    btInsp.addEventListener("click", function () { tela.conInspAberto = !tela.conInspAberto; k.pintar(); });
+
+    var statusBar = k.el("div", { class: "emb-cb-status" }, [
+      k.el("div", { class: "emb-cb-status__esq" }, [
+        k.el("span", { class: "emb-cb-pill-red", text: res.pct + "% PREENCHIDO" }),
+        k.el("span", { class: "emb-cb-stat is-ok", text: res.completos + " completos" }),
+        k.el("span", { class: "emb-cb-stat is-parc", text: res.parciais + " parciais (reforçar)" }),
+        k.el("span", { class: "emb-cb-stat is-vaz", text: res.vazios + " vazios" })
+      ]),
+      k.el("div", { class: "emb-cb-status__dir" }, [
+        k.el("span", { class: "emb-cb-dica", text: "Arraste os blocos no mapa · clique para abrir/fechar" }),
+        btInsp
       ])
-    ]));
-    return out;
+    ]);
+
+    // Canvas interativo com núcleo + 8 blocos arrastáveis + curvas SVG
+    var ns = "http://www.w3.org/2000/svg";
+    var svgLinhas = document.createElementNS(ns, "svg");
+    svgLinhas.setAttribute("class", "emb-cb-linhas");
+    svgLinhas.setAttribute("aria-hidden", "true");
+
+    var ini = (cli.nome || "M").trim().slice(0, 1).toUpperCase();
+    var hub = k.el("div", { class: "emb-cb-hub" }, [
+      k.el("div", { class: "emb-cb-hub__orb" }, [
+        svgAnelPontilhado(res.pct),
+        k.el("div", { class: "emb-cb-hub__circ", text: ini })
+      ]),
+      k.el("strong", { class: "emb-cb-hub__nome", text: cli.nome + (cli.handle ? " · " + cli.handle : "") }),
+      k.el("span", { class: "emb-cb-hub__pct", text: res.pct + "%" }),
+      k.el("span", { class: "emb-cb-hub__sub", text: "5 PILARES NO CÉREBRO" })
+    ]);
+
+    var palco = k.el("div", { class: "emb-cb-palco" }, [svgLinhas, hub]);
+    var nodesMap = {};
+    var pathsMap = {};
+    var posAtuais = {};
+
+    function desenhaLinha(bl) {
+      var p = posAtuais[bl.id];
+      var path = pathsMap[bl.id];
+      var nodeEl = nodesMap[bl.id];
+      if (!p || !path || !nodeEl) return;
+      var x1 = 198, y1 = 278;
+      var x2 = p.x;
+      var y2 = p.y + (nodeEl.offsetHeight || 86) / 2;
+      var dx = Math.max(55, Math.abs(x2 - x1) * 0.45);
+      var d = "M " + x1 + " " + y1 + " C " + (x1 + dx) + " " + y1 + ", " + (x2 - dx) + " " + y2 + ", " + x2 + " " + y2;
+      path.setAttribute("d", d);
+    }
+    function desenhaTodas() {
+      BLOCOS_CEREBRO.forEach(desenhaLinha);
+    }
+
+    BLOCOS_CEREBRO.forEach(function (bl) {
+      var pct = res.porId[bl.id] || 0;
+      var dados = itensBloco(c, bl, cli);
+      var todosItens = dados.itens.concat(dados.extras);
+      var preview = todosItens[0] || "Não preenchido ainda";
+      var ativo = tela.conInspAberto && selId === bl.id;
+      var estadoCls = pct >= 80 ? "is-ok" : pct > 0 ? "is-parc" : "is-vaz";
+
+      var savedPos = c.pos && c.pos[bl.id];
+      var pos = { x: savedPos && typeof savedPos.x === "number" ? savedPos.x : bl.x, y: savedPos && typeof savedPos.y === "number" ? savedPos.y : bl.y };
+      posAtuais[bl.id] = pos;
+
+      var path = document.createElementNS(ns, "path");
+      path.setAttribute("class", "emb-cb-linha " + estadoCls + (ativo ? " is-sel" : ""));
+      svgLinhas.appendChild(path);
+      pathsMap[bl.id] = path;
+
+      var fillCls = pct >= 80 ? "is-ok" : "is-parc";
+      var card = k.el("div", {
+        class: "emb-cb-node " + estadoCls + (ativo ? " is-sel" : ""),
+        role: "button",
+        tabindex: "0",
+        "aria-pressed": String(ativo),
+        "aria-label": bl.titulo + " · " + pct + "%",
+        style: "left:" + pos.x + "px;top:" + pos.y + "px;"
+      }, [
+        k.el("div", { class: "emb-cb-node__topo" }, [
+          k.el("strong", { text: bl.titulo }),
+          k.el("span", { class: "emb-cb-node__pct " + estadoCls, text: pct + "%" })
+        ]),
+        k.el("div", { class: "emb-cb-bar" }, [
+          k.el("span", { class: fillCls, style: "width:" + pct + "%;" })
+        ]),
+        k.el("p", { class: "emb-cb-node__prev", text: preview })
+      ]);
+
+      card.addEventListener("keydown", function (ev) {
+        if (ev.key === "Enter" || ev.key === " ") {
+          ev.preventDefault();
+          if (tela.conBloco === bl.id && tela.conInspAberto) tela.conInspAberto = false;
+          else { tela.conBloco = bl.id; tela.conInspAberto = true; }
+          k.pintar();
+        }
+      });
+
+      card.addEventListener("pointerdown", function (ev) {
+        if (ev.button && ev.button !== 0) return;
+        if (ehCelular()) {
+          if (tela.conBloco === bl.id && tela.conInspAberto) tela.conInspAberto = false;
+          else { tela.conBloco = bl.id; tela.conInspAberto = true; }
+          k.pintar();
+          return;
+        }
+        var startX = ev.clientX, startY = ev.clientY;
+        var origX = posAtuais[bl.id].x, origY = posAtuais[bl.id].y;
+        var arrastou = false;
+        if (card.setPointerCapture) { try { card.setPointerCapture(ev.pointerId); } catch (e) {} }
+        function onMove(e) {
+          var dx = e.clientX - startX, dy = e.clientY - startY;
+          if (!arrastou && Math.hypot(dx, dy) > 5) { arrastou = true; card.classList.add("is-drag"); }
+          if (!arrastou) return;
+          var maxX = Math.max(260, palco.clientWidth - card.offsetWidth - 12);
+          var maxY = Math.max(460, palco.clientHeight - card.offsetHeight - 12);
+          var nx = Math.max(210, Math.min(maxX, Math.round(origX + dx)));
+          var ny = Math.max(12, Math.min(maxY, Math.round(origY + dy)));
+          posAtuais[bl.id] = { x: nx, y: ny };
+          card.style.left = nx + "px";
+          card.style.top = ny + "px";
+          desenhaLinha(bl);
+        }
+        function onUp() {
+          window.removeEventListener("pointermove", onMove);
+          window.removeEventListener("pointerup", onUp);
+          window.removeEventListener("pointercancel", onUp);
+          card.classList.remove("is-drag");
+          if (arrastou) {
+            var novas = Object.assign({}, cerebro(k, cli.id).pos || {});
+            novas[bl.id] = posAtuais[bl.id];
+            gravaCerebro(k, cli.id, { pos: novas });
+          } else {
+            if (tela.conBloco === bl.id && tela.conInspAberto) tela.conInspAberto = false;
+            else { tela.conBloco = bl.id; tela.conInspAberto = true; }
+            k.pintar();
+          }
+        }
+        window.addEventListener("pointermove", onMove);
+        window.addEventListener("pointerup", onUp);
+        window.addEventListener("pointercancel", onUp);
+      });
+
+      palco.appendChild(card);
+      nodesMap[bl.id] = card;
+    });
+
+    requestAnimationFrame(desenhaTodas);
+    setTimeout(desenhaTodas, 60);
+
+    var canvasWrap = k.el("div", { class: "emb-cb-canvas" }, [palco]);
+
+    // Inspetor lateral
+    var insp = null;
+    if (tela.conInspAberto && blSel) {
+      var pSel = res.porId[blSel.id] || 0;
+      var dadosSel = itensBloco(c, blSel, cli);
+      var pergIdx = tela.conPergIdx[blSel.id] || 0;
+      if (pergIdx >= blSel.perguntas.length) pergIdx = 0;
+      var pergAtual = blSel.perguntas[pergIdx];
+
+      var kickerTxt = (blSel.tipo === "pilar" ? "PILAR ESTRATÉGICO" : "BLOCO COMPLEMENTAR")
+        + (pSel >= 80 ? " (COMPLETO)" : pSel > 0 ? " (FOCO DE REFORÇO)" : " (VAZIO)");
+
+      var btX = k.el("button", { type: "button", class: "emb-cb-insp__x", "aria-label": "fechar inspetor", text: "×" });
+      btX.addEventListener("click", function () { tela.conInspAberto = false; k.pintar(); });
+
+      var salvosNos = dadosSel.itens.map(function (txt, idx) {
+        var del = k.el("button", { type: "button", class: "emb-cb-salvo__x", "aria-label": "remover registro", text: "×" });
+        del.addEventListener("click", function () {
+          var nova = dadosSel.itens.slice();
+          nova.splice(idx, 1);
+          var ps = Object.assign({}, cerebro(k, cli.id).pilares);
+          ps[blSel.id] = { itens: nova, ok: nova.length >= 2 };
+          gravaCerebro(k, cli.id, { pilares: ps });
+          k.pintar();
+        });
+        return k.el("div", { class: "emb-cb-salvo" }, [
+          k.el("span", { text: "• " + txt }),
+          del
+        ]);
+      });
+
+      function salvaCli(patch) { falha(k, async function () { await window.CUIDA_STUDIO_API.salvarCliente(cli.id, patch); recarregaStudio(k); }); }
+      var extraAnti = null;
+      if (blSel.id === "anticliches") {
+        var regras = (cli.regras || []).slice(), banidas = (cli.palavras_banidas || []).slice();
+        extraAnti = k.el("div", { class: "emb-cb-anti" }, [
+          k.el("div", { class: "emb-cb-sec" }, [
+            k.el("span", { class: "emb-cb-rot", text: "PALAVRAS BANIDAS (ANTI-SLOP)" }),
+            k.el("div", { class: "bm-item__meta" }, banidas.length ? banidas.map(function (w, i) {
+              return botao(k, w + " ×", "bm-btn--sm bm-btn--ghost", function () { banidas.splice(i, 1); salvaCli({ palavras_banidas: banidas }); }, { "aria-label": "liberar " + w });
+            }) : [k.el("span", { class: "bm-muted", style: "font-size:13px;", text: "Nenhuma palavra banida ainda." })]),
+            addInline(k, "banir palavra…", "nova palavra banida", function (t) { salvaCli({ palavras_banidas: banidas.concat([t.toLowerCase()]) }); })
+          ]),
+          k.el("div", { class: "emb-cb-sec" }, [
+            k.el("span", { class: "emb-cb-rot", text: "REGRAS DO BRAND KIT" }),
+            k.el("div", { class: "emb-cb-salvos" }, regras.map(function (r, i) {
+              var dx = k.el("button", { type: "button", class: "emb-cb-salvo__x", "aria-label": "tirar regra", text: "×" });
+              dx.addEventListener("click", function () { regras.splice(i, 1); salvaCli({ regras: regras }); });
+              return k.el("div", { class: "emb-cb-salvo" }, [k.el("span", { text: "• " + r }), dx]);
+            })),
+            addInline(k, "nova regra…", "nova regra do brand kit", function (t) { salvaCli({ regras: regras.concat([t]) }); })
+          ])
+        ]);
+      }
+
+      var aviso = k.el("p", { class: "emb-cb-aviso", hidden: "" });
+      var inpResp = k.el("input", { class: "emb-cb-resp__in", placeholder: "Responda com dado real…", "aria-label": pergAtual, autocomplete: "off" });
+      function enviarResp() {
+        var val = inpResp.value.trim();
+        if (!val) { inpResp.focus(); return; }
+        if (val.length < 12) {
+          aviso.textContent = "Curto demais. Coloca um dado específico (nome, número, fato real).";
+          aviso.hidden = false;
+          inpResp.focus();
+          return;
+        }
+        if (VAGAS.test(val) && val.length < 36) {
+          aviso.textContent = "Resposta genérica demais. Troca por quem, quanto ou exemplo concreto.";
+          aviso.hidden = false;
+          inpResp.focus();
+          return;
+        }
+        var nova = dadosSel.itens.concat([val]);
+        var ps = Object.assign({}, cerebro(k, cli.id).pilares);
+        ps[blSel.id] = { itens: nova, ok: nova.length >= 2 };
+        gravaCerebro(k, cli.id, { pilares: ps });
+        tela.conPergIdx[blSel.id] = (pergIdx + 1) % blSel.perguntas.length;
+        k.pintar();
+      }
+      inpResp.addEventListener("keydown", function (ev) { if (ev.key === "Enter") { ev.preventDefault(); enviarResp(); } });
+      var btEnv = k.el("button", { type: "button", class: "emb-cb-resp__bt", "aria-label": "salvar resposta no pilar", text: "↑" });
+      btEnv.addEventListener("click", enviarResp);
+
+      insp = k.el("aside", { class: "emb-cb-insp", "aria-label": "Inspetor: " + blSel.titulo }, [
+        k.el("div", { class: "emb-cb-insp__topo" }, [
+          k.el("div", {}, [
+            k.el("span", { class: "emb-cb-insp__kicker", text: kickerTxt }),
+            k.el("h2", { class: "emb-cb-insp__tit", text: blSel.titulo })
+          ]),
+          btX
+        ]),
+        k.el("div", { class: "emb-cb-prog" }, [
+          k.el("div", { class: "emb-cb-prog__cab" }, [
+            k.el("span", { text: "Preenchimento deste pilar" }),
+            k.el("strong", { class: pSel >= 80 ? "is-ok" : "is-parc", text: pSel + "%" })
+          ]),
+          k.el("div", { class: "emb-cb-bar emb-cb-bar--lg" }, [
+            k.el("span", { class: pSel >= 80 ? "is-ok" : "is-parc", style: "width:" + pSel + "%;" })
+          ])
+        ]),
+        k.el("div", { class: "emb-cb-sec" }, [
+          k.el("span", { class: "emb-cb-rot", text: "O QUE JÁ ESTÁ SALVO" }),
+          salvosNos.length
+            ? k.el("div", { class: "emb-cb-salvos" }, salvosNos)
+            : k.el("p", { class: "emb-cb-vazio", text: "Nenhum dado concreto salvo ainda neste bloco." })
+        ]),
+        extraAnti,
+        k.el("div", { class: "emb-cb-sec" }, [
+          k.el("span", { class: "emb-cb-rot", text: "CRITÉRIOS INVESTIGATIVOS (ANTI-RESPOSTA GENÉRICA)" }),
+          k.el("ul", { class: "emb-cb-crits" }, blSel.perguntas.map(function (q, qi) {
+            var btQ = k.el("button", { type: "button", class: "emb-cb-crit" + (qi === pergIdx ? " is-on" : ""), text: "→ " + q });
+            btQ.addEventListener("click", function () { tela.conPergIdx[blSel.id] = qi; k.pintar(); });
+            return k.el("li", {}, [btQ]);
+          }))
+        ]),
+        k.el("div", { class: "emb-cb-perg" }, [
+          k.el("span", { class: "emb-cb-perg__rot", text: "PERGUNTA ATUAL" }),
+          k.el("strong", { class: "emb-cb-perg__tit", text: pergAtual }),
+          k.el("p", { class: "emb-cb-perg__dica", text: "Mínimo: dado específico (nome/número) · Vai além se: muda a decisão · Encerra quando: dá pra agir sem perguntar de novo" }),
+          aviso,
+          k.el("div", { class: "emb-cb-resp" }, [inpResp, btEnv])
+        ])
+      ].filter(Boolean));
+    }
+
+    var grid = k.el("div", { class: "emb-cb-grid" + (insp ? " is-aberto" : "") }, [canvasWrap, insp].filter(Boolean));
+    return [statusBar, grid];
   }
 
   var COLS_TRI = [["dobrar", "Dobrar a aposta", "fazer outro igual"], ["testar", "Testar novo gancho", "novo gancho"], ["nao", "Não repetir", "anotar por quê"]];

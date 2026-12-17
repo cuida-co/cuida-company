@@ -114,7 +114,7 @@
   }
   var RAIL_KEY = "cuida-bm-rail";
   function railEstaAberto() {
-    try { return localStorage.getItem(RAIL_KEY) === "aberto"; } catch (e) { return false; }
+    try { return localStorage.getItem(RAIL_KEY) !== "fechado"; } catch (e) { return true; } // aberto por padrão
   }
   function salvaRail(aberto) {
     try { localStorage.setItem(RAIL_KEY, aberto ? "aberto" : "fechado"); } catch (e) { /* noop */ }
@@ -1388,13 +1388,19 @@
       attrs["data-dica"] = nome;
       return el(tag, attrs, [icone, el("span", { class: "bm-rail__txt", "aria-hidden": "true", text: nome })]);
     }
-    var btLogo = itemRail("button", { type: "button", class: "bm-rail__logo" }, logoRail(), EMB ? "Embalo, início" : "Cuida Business, início");
+    var btLogo = EMB
+      ? el("button", { type: "button", class: "bm-rail__logo", "aria-label": "Embalo, início", "data-dica": "Embalo, início" }, [
+          logoRail(),
+          el("span", { class: "bm-rail__txt bm-rail__brand", "aria-hidden": "true" }, [
+            el("strong", { text: "EMBALO" }),
+            el("small", { text: "CUIDA COMPANY" })
+          ])
+        ])
+      : itemRail("button", { type: "button", class: "bm-rail__logo" }, logoRail(), "Cuida Business, início");
     btLogo.addEventListener("click", function () { location.hash = EMB ? "#/bm/inicio" : "#/bm/mesa"; });
 
-    var btAdd = itemRail("button", { type: "button", class: "bm-rail__add" }, el("span", { class: "bm-rail__mais", "aria-hidden": "true", text: "+" }), EMB ? "Anotar (n)" : "Criar agora");
-    btAdd.addEventListener("click", function () {
-      if (EMB && EMB.captura) { fechaDrawer(); EMB.captura(kitEmbalo(m), modalAcaoRapida); } else modalAcaoRapida();
-    });
+    var btAdd = EMB ? null : itemRail("button", { type: "button", class: "bm-rail__add" }, el("span", { class: "bm-rail__mais", "aria-hidden": "true", text: "+" }), "Criar agora");
+    if (btAdd) btAdd.addEventListener("click", function () { modalAcaoRapida(); });
 
     var navDefs = [
       ["mesa", "Mesa da Semana", '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1v-9.5Z"/>'],

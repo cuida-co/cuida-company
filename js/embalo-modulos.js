@@ -25,23 +25,23 @@
   var NAV = [
     { id: "hoje", rotulo: "hoje", itens: [
       { secao: "inicio", nome: "Início", icone: I.inicio, alias: ["mesa"] },
-      { secao: "semana", nome: "Sua semana", icone: I.semana },
-      { secao: "demandas", nome: "Tarefas & demandas", icone: I.demandas },
+      { secao: "semana", nome: "Sua Semana", icone: I.semana },
+      { secao: "demandas", nome: "Tarefas", icone: I.demandas },
       { secao: "agenda", nome: "Agenda", icone: I.agenda }
     ] },
     { id: "trabalho", rotulo: "embalo · trabalho", itens: [
-      { secao: "projetos", nome: "Projetos & clientes", icone: I.projetos },
-      { secao: "conteudo", nome: "Conteúdo · Studio", icone: I.studio },
+      { secao: "projetos", nome: "Projetos", icone: I.projetos },
+      { secao: "conteudo", nome: "Conteúdo", icone: I.studio },
       { secao: "whiteboard", nome: "Whiteboard", icone: I.whiteboard },
-      { secao: "comercial", nome: "Comercial & cobranças", icone: I.comercial },
-      { secao: "caixa", nome: "Caixa & métricas", icone: I.caixa }
+      { secao: "comercial", nome: "Comercial", icone: I.comercial },
+      { secao: "caixa", nome: "Métricas", icone: I.caixa }
     ] },
     { id: "ritmo", rotulo: "ritmo & vida", itens: [
       { secao: "rotina", nome: "Rotina", icone: I.rotina },
       { secao: "visao", nome: "Visão 26/27", icone: I.visao }
     ] },
     { id: "sistema", rotulo: "sistema", itens: [ // vão pro pé do menu, junto do tema
-      { secao: "dados", nome: "Dados & roadmap", icone: I.dados },
+      { secao: "dados", nome: "Dados & Supabase", icone: I.dados },
       { secao: "config", nome: "Configurações", icone: I.config }
     ] }
   ];
@@ -671,39 +671,151 @@
   }
 
   /* ============================================================ Tela: Início */
+  /* ---- Home no desenho do Embalo (cabeçalho, semana, captura, Big Three, agenda | humor, frentes, hábitos) ---- */
+  var MESES_LONGO = MESES, DIAS_LONGO = ["domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"];
+  function hCard(k, filhos, cls) { return k.el("section", { class: "emb-h-card " + (cls || "") }, filhos); }
+  function hPomo(k) {
+    var itens = itensFoco(k), alvo = itens.filter(function (x) { return !x.feita; })[0];
+    var b = k.el("button", { type: "button", class: "emb-h-pill" + (pomo.rodando ? " is-on" : ""), "aria-label": pomo.tarefaId ? (pomo.rodando ? "pausar foco" : "continuar foco") : "focar 25 minutos", title: alvo ? "focar 25 min em " + alvo.titulo : "escolhe um foco primeiro", text: fmtPomo(pomo.restante) });
+    b.addEventListener("click", function () {
+      if (pomo.tarefaId) { pomo.rodando ? pausaPomo() : rodaPomo(kitPomo || k); pintaPomo(); }
+      else if (alvo) iniciaPomo(k, alvo);
+      else { k.notifica("Põe uma tarefa no foco do dia primeiro."); return; }
+      k.pintar();
+    });
+    return b;
+  }
+  function hCaptura(k) {
+    var input = k.el("input", { class: "emb-h-cap__in", id: "emb-captura", placeholder: "o que tá na sua cabeça? (Enter salva nas prioridades de hoje)", "aria-label": "captura rápida", autocomplete: "off" });
+    function guardar() {
+      var t = input.value.trim(); if (!t) { input.focus(); return; }
+      if (!guardaAnotacao(k, t, true)) k.notifica("O foco já tem 3. Ficou guardado em Tarefas.");
+      k.pintar(); var n = document.getElementById("emb-captura"); if (n) n.focus();
+    }
+    input.addEventListener("keydown", function (ev) { if (ev.key === "Enter") { ev.preventDefault(); guardar(); } });
+    var filhos = [input];
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SR) {
+      var mic = k.el("button", { type: "button", class: "emb-h-cap__mic", "aria-label": "falar em vez de digitar" }, [k.svg('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>', 20)]);
+      mic.addEventListener("click", function () {
+        var r = new SR(); r.lang = "pt-BR"; r.interimResults = false;
+        mic.classList.add("is-on");
+        r.onresult = function (e) { input.value = (input.value ? input.value + " " : "") + e.results[0][0].transcript; input.focus(); };
+        r.onend = function () { mic.classList.remove("is-on"); };
+        try { r.start(); } catch (e) { mic.classList.remove("is-on"); }
+      });
+      filhos.push(mic);
+    }
+    var env = k.el("button", { type: "button", class: "emb-h-cap__env", "aria-label": "salvar nas prioridades de hoje" }, [k.svg('<path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/>', 20)]);
+    env.addEventListener("click", guardar);
+    filhos.push(env);
+    return k.el("div", { class: "emb-h-cap" }, filhos);
+  }
+  function hBig(k) {
+    var w = ws(k), itens = itensFoco(k), projs = {};
+    (k.estado.projetos || []).forEach(function (p) { projs[p.id] = p.titulo || p.nome; });
+    var feitos = itens.filter(function (x) { return x.feita; }).length;
+    var rows = itens.map(function (it) {
+      var sub = it.sub || (it.dem && (projs[it.dem.projeto_id] || it.dem.area || it.dem.projeto)) || (it.q ? "anotado hoje" : "");
+      var chk = k.el("button", { type: "button", class: "emb-h-chk" + (it.feita ? " is-on" : ""), role: "checkbox", "aria-checked": String(it.feita), "aria-label": "concluir: " + it.titulo });
+      chk.addEventListener("click", function () { falha(k, function () { return marcaItem(k, it, !it.feita); }); });
+      var tit = it.dem ? k.el("button", { type: "button", class: "emb-h-big__tit", text: it.titulo }) : k.el("span", { class: "emb-h-big__tit", text: it.titulo });
+      if (it.dem) tit.addEventListener("click", function () { k.modalDemanda(it.dem); });
+      var tira = botao(k, "×", "emb-h-big__x", function () { alternaBig(k, it.id); k.pintar(); }, { "aria-label": "tirar do foco: " + it.titulo, title: "tirar do foco" });
+      return k.el("li", { class: "emb-h-big__item" + (it.feita ? " is-feita" : "") + (pomo.tarefaId === it.id ? " is-focando" : "") }, [
+        chk, k.el("div", { class: "emb-h-big__corpo" }, [tit, sub ? k.el("span", { class: "emb-h-big__sub", text: sub }) : null]), tira
+      ]);
+    });
+    var corpo = [k.el("div", { class: "emb-h-big__cab" }, [
+      k.el("div", {}, [k.el("span", { class: "emb-h-kicker", text: "foco do dia · big three" }), k.el("h2", { class: "emb-h-tit", text: "o que move o dia hoje." })]),
+      k.el("span", { class: "emb-h-cont", text: feitos + "/" + Math.max(itens.length, 3) })
+    ])];
+    if (rows.length) corpo.push(k.el("ul", { class: "emb-h-big" }, rows));
+    if (itens.length < 3) {
+      var sug = sugestoes(k, 3 - itens.length);
+      if (sug.length) corpo.push(k.el("ul", { class: "emb-h-big emb-h-big--sug" }, sug.map(function (d) {
+        var add = k.el("button", { type: "button", class: "emb-h-chk emb-h-chk--add", "aria-label": "pôr no foco: " + d.titulo, text: "+" });
+        add.addEventListener("click", function () { if (alternaBig(k, d.id)) k.pintar(); });
+        return k.el("li", { class: "emb-h-big__item is-sug" }, [add, k.el("div", { class: "emb-h-big__corpo" }, [k.el("span", { class: "emb-h-big__tit", text: d.titulo }), k.el("span", { class: "emb-h-big__sub", text: "sugestão · toca no + pra pôr no foco" })])]);
+      })));
+    }
+    var dem = demandasAbertas(k), atr = dem.filter(atrasada).length, sem = dem.filter(function (d) { return !d.prazo; }).length;
+    corpo.push(k.el("div", { class: "emb-h-big__pe" }, [
+      k.el("span", { text: (atr || sem) ? [atr ? atr + " atrasadas" : "", sem ? sem + " sem data" : ""].filter(Boolean).join(" e ") + " ficaram na aba Tarefas pra manter a Home leve." : "Nada esperando em Tarefas." }),
+      k.el("a", { class: "emb-h-link", href: "#/bm/demandas", text: "Abrir Tarefas →" })
+    ]));
+    return hCard(k, corpo, "emb-h-foco");
+  }
+  function hAgenda(k, sel) {
+    var its = itensDoDia(k, sel);
+    return hCard(k, [
+      k.el("div", { class: "emb-h-cardcab" }, [k.el("h2", { class: "emb-h-tit", text: sel === hoje() ? "agenda de hoje." : "agenda · " + diaCurto(sel) + "." }), k.el("a", { class: "emb-h-link", href: "#/bm/agenda", text: "Ver semana →" })]),
+      its.length ? k.el("div", { class: "emb-h-ag" }, its.map(function (it) { return linhaAgenda(k, it); }))
+        : k.el("div", { class: "emb-h-vazio" }, [k.el("span", { text: "Dia livre na agenda." }), botao(k, "+ bloco", "emb-h-btn", function () { modalBloco(k, null, sel); })])
+    ], "emb-h-agenda");
+  }
+  function hHumor(k) {
+    var g = blocoHumorGrupo(k, false); g.classList.add("emb-h-humor");
+    return hCard(k, [k.el("span", { class: "emb-h-humor__q", text: "Como você tá?" }), g, k.el("a", { class: "emb-h-link emb-h-link--ink", href: "#/bm/rotina", text: "Rotina ›" })], "emb-h-humorcard");
+  }
+  function hFrentes(k) {
+    var ativos = (k.estado.projetos || []).filter(function (p) { return p.status === "ativo"; }).length;
+    var st = tela.studio;
+    var pctCb = window.CUIDA_EMBALO && window.CUIDA_EMBALO.pctCerebro ? window.CUIDA_EMBALO.pctCerebro(k) : 0;
+    function linha(tit, sub, badge, cls, href) {
+      return k.el("div", { class: "emb-h-frente" }, [
+        k.el("div", {}, [k.el("strong", { text: tit }), k.el("span", { text: sub })]),
+        k.el("span", { class: "emb-h-badge " + cls, text: badge }),
+        k.el("a", { class: "emb-h-btn", href: href, text: "Abrir" })
+      ]);
+    }
+    var stSub = st
+      ? (st.ok ? st.pendentes + " peça" + (st.pendentes === 1 ? "" : "s") + " p/ aprovar" + (pctCb ? " · Cérebro " + pctCb + "%" : "") + (st.ajustes.length ? " · " + st.ajustes.length + " ajuste" : "") : "studio offline")
+      : "checando…";
+    return hCard(k, [
+      k.el("span", { class: "emb-h-mono", text: "embalo · frentes ativas" }),
+      linha("Projetos em andamento", ativos + " ativo" + (ativos === 1 ? "" : "s") + " · próximo passo claro", "ativo", "is-ativo", "#/bm/projetos"),
+      linha("Studio de Conteúdo", stSub, st && st.ok && st.pendentes ? "em andamento" : "em dia", "is-andamento", "#/bm/conteudo")
+    ], "emb-h-frentes");
+  }
+  function hHabitos(k) {
+    var w = ws(k), h = hoje(), dias = [5, 4, 3, 2, 1, 0].map(function (n) { return soma(h, -n); });
+    var rows = (w.habitRows || []).map(function (hb) {
+      var feito = !!(hb.dias && hb.dias[h]);
+      var chk = k.el("button", { type: "button", class: "emb-h-chk emb-h-chk--p" + (feito ? " is-on is-ink" : ""), role: "checkbox", "aria-checked": String(feito), "aria-label": hb.nome + " hoje" });
+      chk.addEventListener("click", function () {
+        grava(k, { habitRows: (ws(k).habitRows || []).map(function (x) {
+          if (x.id !== hb.id) return x; var nd = Object.assign({}, x.dias || {}); if (nd[h]) delete nd[h]; else nd[h] = true; return Object.assign({}, x, { dias: nd });
+        }) });
+        k.pintar();
+      });
+      return k.el("li", { class: "emb-h-hab" + (feito ? " is-feita" : "") }, [chk, k.el("span", { class: "emb-h-hab__nome", text: hb.nome }),
+        k.el("span", { class: "emb-h-dots", "aria-label": "últimos 6 dias" }, dias.map(function (d) { return k.el("i", { class: hb.dias && hb.dias[d] ? "is-on" : "", title: diaCurto(d) }); }))]);
+    });
+    return hCard(k, [
+      k.el("div", { class: "emb-h-cardcab" }, [k.el("h2", { class: "emb-h-tit", text: "hábitos da semana." }), k.el("a", { class: "emb-h-link emb-h-link--ink", href: "#/bm/rotina", text: "Ver tudo ›" })]),
+      rows.length ? k.el("ul", { class: "emb-h-habs" }, rows) : k.el("div", { class: "emb-h-vazio" }, [k.el("span", { text: "Nenhum hábito ainda. Sem punição: põe um que você já faz." }), k.el("a", { class: "emb-h-btn", href: "#/bm/rotina", text: "+ hábito" })])
+    ], "emb-h-habitos");
+  }
   function viewInicio(k) {
-    carregaStudio(k);
-    var hr = new Date().getHours();
-    var saud = hr < 12 ? "bom dia" : hr < 18 ? "boa tarde" : "boa noite";
+    carregaStudio(k); kitPomo = kitPomo || k;
+    var hr = new Date().getHours(), saud = hr < 12 ? "bom dia" : hr < 18 ? "boa tarde" : "boa noite";
     var nome = String((k.perfil && (k.perfil.nome || k.perfil.email)) || "mozi").split(/[@\s.]/)[0].toLowerCase() || "mozi";
     if (nome === "admin" || nome === "local") nome = "mozi";
-    var dt = new Date();
-    var w = ws(k), sel = w.selectedDay || hoje();
-    var agendaDia = itensDoDia(k, sel);
-
-    var head = k.el("div", { class: "bm-head emb-m-saud" }, [
+    var dt = new Date(), w = ws(k), sel = w.selectedDay || hoje();
+    var p = Object.assign({ streakDays: 0 }, w.pomodoro || {});
+    var streak = (p.ultimoDia === hoje() || p.ultimoDia === soma(hoje(), -1)) ? (p.streakDays || 0) : 0;
+    var head = k.el("header", { class: "emb-h-head" }, [
       k.el("div", {}, [
-        k.el("div", { class: "bm-mono bm-muted", text: DIAS_CURTO[dt.getDay()] + ", " + dt.getDate() + " de " + MESES[dt.getMonth()] }),
-        k.el("h1", { class: "bm-h1", tabindex: "-1" }, [saud + ", ", k.el("span", { class: "emb-m-acento", text: nome + "." })])
-      ])
+        k.el("h1", { class: "emb-h-h1", tabindex: "-1" }, [saud + ", ", k.el("span", { class: "emb-m-acento", text: nome + "." })]),
+        k.el("p", { class: "emb-h-data", text: DIAS_LONGO[dt.getDay()] + ", " + dt.getDate() + " de " + MESES_LONGO[dt.getMonth()] + " · foco de decisão do dia" })
+      ]),
+      k.el("div", { class: "emb-h-pills" }, [hPomo(k), k.el("span", { class: "emb-h-pill emb-h-pill--red", title: "dias seguidos com pelo menos um foco de 25 min", text: streak + "d" })])
     ]);
-
-    var agenda = painel(k, sel === hoje() ? "Agenda de hoje" : "Agenda · " + diaCurto(sel),
-      botao(k, "+ bloco", "bm-btn--sm bm-btn--ghost", function () { modalBloco(k, null, sel); }),
-      [faixaSemana(k), agendaDia.length ? k.el("div", { class: "emb-m-ag" }, agendaDia.map(function (it) { return linhaAgenda(k, it); }))
-        : k.el("p", { class: "bm-muted emb-m-vazio", text: "Dia livre na agenda." }),
-       k.el("div", { class: "emb-m-rodape" }, [k.el("a", { class: "bm-btn bm-btn--sm bm-btn--ghost", href: "#/bm/agenda", text: "agenda completa →" })])]);
-
-    var despejo = k.el("section", { class: "emb-m-despejo", "aria-label": "despejar" }, [blocoCaptura(k), bandeja(k)].filter(Boolean));
-    var mais = k.el("details", { class: "emb-m-mais emb-m-mais--bloco" }, [
-      k.el("summary", { text: "mais · humor, frentes e hábitos" }),
-      k.el("div", { class: "emb-m-col" }, [blocoHumor(k), blocoTermometros(k), blocoHabitos(k)])
-    ]);
-    if (tela.maisAberto) mais.setAttribute("open", "");
-    mais.addEventListener("toggle", function () { tela.maisAberto = mais.open; });
-    var esq = k.el("div", { class: "emb-m-col" }, [blocoBigThree(k), despejo, blocoAguardando(k)].filter(Boolean));
-    var dir = k.el("div", { class: "emb-m-col" }, [agenda, mais]);
-    return [head, k.el("div", { class: "emb-split-home emb-m-home" }, [esq, dir])];
+    var faixa = faixaSemana(k); faixa.classList.add("emb-h-faixa");
+    var esq = k.el("div", { class: "emb-h-col" }, [faixa, hCaptura(k), blocoVirada(k) || hBig(k), hAgenda(k, sel)]);
+    var dir = k.el("div", { class: "emb-h-col" }, [hHumor(k), hFrentes(k), hHabitos(k)]);
+    return [k.el("div", { class: "emb-h" }, [head, k.el("div", { class: "emb-h-grid" }, [esq, dir])])];
   }
 
   /* ============================================================ Tela: Sua Semana */

@@ -437,7 +437,7 @@
     var n = (ws(k).notes || []).length;
     var b = k.el("button", { type: "button", class: "emb-r-fab", "aria-label": "anotar ajuste nesta tela" + (n ? " (" + n + " anotados)" : "") }, [
       k.el("span", { "aria-hidden": "true", text: "✎" }), k.el("span", { class: "emb-r-fab__txt", text: "Anotar ajuste" }),
-      n ? k.el("span", { class: "emb-r-fab__n", "aria-hidden": "true", text: String(n) }) : null
+      k.el("span", { class: "emb-r-fab__n", "aria-hidden": "true", text: String(n) })
     ]);
     b.addEventListener("click", function () { modalAjuste(k); });
     return b;
