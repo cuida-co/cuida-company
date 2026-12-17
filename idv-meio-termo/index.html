@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Protótipo meio-termo · fluxos do site da Cuida (exploração)</title>
+<!--
+  EXPLORAÇÃO. Não é o site, não altera tokens.css.
+  Réplica navegável dos fluxos do site real (home, kits, quiz, sistemas, contato, sobre, área de clientes)
+  com a IDV A+B: tipografia e filetes da A, módulos e cabeçalho em duas colunas da B.
+  Copy: a da produção, cortada. Dados da área de clientes são inventados.
+  Saídas pra fora do site (checkout, plataformas, WhatsApp) viram um aviso, nada é enviado.
+  Recado à mão: espaço marcado; é escrito pela Mozi (DNA 5.6).
+-->
+<style>
+  /* ---------- TOKENS · meio-termo: site no ar × A+B ----------
+     no ar:  peso 900, minúsculas, raio 20, pílula, contorno preto de 2 px, vermelho em faixa
+     A+B:    peso 400, raio 0 a 8, botão reto, filete de 1 px, vermelho quase só em palavra
+     aqui:   o peso pesado fica só na palavra "cuida" e no h1 da abertura; título de seção em 500, minúscula (DNA 3.3);
+             raio 12 no módulo e 8 no botão; módulo com contorno mais firme; um bloco vermelho por tela. */
+  :root {
+    --campo: #FFFFFF;
+    --texto: #0A0A0A;
+    --texto-2: rgba(10,10,10,.64);
+    --linha: rgba(10,10,10,.16);       /* filete interno (A) */
+    --linha-forte: #0A0A0A;            /* filete de seção (A) */
+    --destaque: #A81616;
+    --sobre-destaque: #FFFFFF;
+    --sobre-destaque-2: rgba(255,255,255,.84);
+
+    --sans: "Helvetica Neue", Helvetica, Arial, "Inter Tight", system-ui, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+    --peso-titulo: 500;                /* meio-termo: 900 (no ar) e 400 (A) */
+    --peso-forte: 700;                 /* só a palavra cuida e o h1 da abertura */
+    --topo-h: 64px;
+    --peso-modulo: 500;                /* B: título dentro de módulo */
+    --track-titulo: -0.045em;
+    --t-h1: clamp(2.375rem, 6.6vw, 5.5rem);
+    --t-h2: clamp(1.875rem, 4vw, 3.5rem);
+    --t-h3: clamp(1.0625rem, 1.5vw, 1.3125rem);
+    --t-corpo: clamp(.9375rem, 1.05vw, 1.0625rem);
+    --t-rotulo: .6875rem;
+
+    --raio: 12px;                      /* módulo: no ar 20, A+B 6 */
+    --raio-botao: 8px;                 /* botão: no ar pílula, A+B 4 */
+    --raio-mini: 4px;
+    --traco: 1px;
+    --traco-foco: 2px;
+
+    --container: 1200px;
+    --gutter: 16px;
+    --pad: clamp(1.25rem, 4vw, 3rem);
+    --secao: clamp(3.5rem, 8vw, 6.5rem);
+    --mod-pad: clamp(1.1rem, 2.2vw, 1.75rem);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--campo); color: var(--texto); font: 400 var(--t-corpo)/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
+  img { display: block; max-width: 100%; height: auto; }
+  a { color: inherit; }
+  p { margin: 0; }
+  h1, h2, h3 { margin: 0; font-weight: var(--peso-titulo); letter-spacing: var(--track-titulo); }
+  h1, h2 { text-transform: lowercase; }
+  h1 { font-size: var(--t-h1); line-height: .98; }
+  h2 { font-size: var(--t-h2); line-height: 1.03; }
+  h3 { font-size: var(--t-h3); line-height: 1.18; letter-spacing: -.025em; font-weight: var(--peso-modulo); }
+  .ac { color: var(--destaque); }
+  :focus-visible { outline: var(--traco-foco) solid var(--destaque); outline-offset: 3px; }
+  main:focus { outline: none; }
+  .wrap { max-width: calc(var(--container) + var(--pad)*2); margin-inline: auto; padding-inline: var(--pad); }
+  .rotulo { font: 400 var(--t-rotulo)/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--texto-2); }
+  .mono { font-family: var(--mono); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .pular { position: absolute; left: -999px; top: 0; background: var(--texto); color: var(--campo); padding: .6rem 1rem; z-index: 50; }
+  .pular:focus { left: 0; }
+
+  /* ---------- topo ---------- */
+  .barra { position: sticky; top: 0; z-index: 25; background: var(--campo); }
+  .topo { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; height: var(--topo-h); position: relative; }
+  .topo .logo img { height: 26px; width: auto; }
+  .topo nav ul { display: flex; gap: 1.75rem; list-style: none; margin: 0; padding: 0; font-size: .875rem; }
+  .topo nav a { text-decoration: none; padding: .35rem 0; border-bottom: var(--traco) solid transparent; }
+  .topo nav a:hover, .topo nav a[aria-current="page"] { border-bottom-color: var(--texto); }
+  .topo .cl { font-size: .8125rem; border: var(--traco) solid var(--texto); border-radius: var(--raio-botao); padding: .4rem .75rem; text-decoration: none; }
+  .topo .cl:hover, .topo .cl[aria-current="page"] { background: var(--texto); color: var(--campo); }
+  .topo .menu { display: none; background: none; border: var(--traco) solid var(--texto); border-radius: var(--raio-botao); padding: .4rem .75rem; font: inherit; font-size: .8125rem; cursor: pointer; }
+  .topo .dir { display: flex; align-items: center; gap: .75rem; }
+
+  /* ---------- abertura: cuida gigante que vira fileiras de palavras com o scroll ---------- */
+  .reel { position: relative; }
+  .reel.js { height: calc(100svh - var(--topo-h) + 230svh); }
+  .reel-stage { position: relative; height: calc(100svh - var(--topo-h)); overflow: hidden; }
+  .reel.js .reel-stage { position: sticky; top: var(--topo-h); }
+  .reel-big { position: absolute; left: var(--pad); top: 1svh; font: var(--peso-forte) min(36vw, 26rem)/.82 var(--sans); letter-spacing: -.075em; text-transform: lowercase; transform-origin: 0 0; will-change: transform; user-select: none; }
+  .reel-sim { position: absolute; right: var(--pad); top: 12px; width: clamp(40px, 5vw, 64px); }
+  .reel-rows { display: none; position: absolute; left: 0; right: 0; top: 17%; font-size: clamp(2.25rem, 6.4vw, 6.25rem); opacity: 0; }
+  .reel.js .reel-rows { display: grid; gap: .04em; }
+  .reel-linha { display: flex; align-items: center; gap: .55em; white-space: nowrap; width: max-content; line-height: 1.16; letter-spacing: -.045em; font-weight: 400; will-change: transform; }
+  .reel-linha span { color: rgba(10,10,10,.26); transition: color .3s; }
+  .reel-linha span.on { color: var(--texto); }
+  .reel-linha i { width: .13em; height: .13em; border-radius: 50%; background: var(--destaque); flex: none; }
+  .reel-base { position: absolute; left: 0; right: 0; bottom: 0; padding-bottom: clamp(1.25rem, 3vh, 2.25rem); display: grid; gap: .9rem; margin-inline: auto; max-width: calc(var(--container) + var(--pad)*2); }
+  .reel-base h1 { font-size: clamp(1.625rem, 3.6vw, 3.25rem); line-height: 1; font-weight: var(--peso-forte); letter-spacing: -.045em; text-transform: none; }
+  .reel-base .sub { color: var(--texto-2); max-width: 36rem; font-size: clamp(.9375rem, 1.2vw, 1.0625rem); }
+  .reel.estatico .reel-stage { height: auto; min-height: calc(100svh - var(--topo-h)); }
+  .reel.estatico .reel-big { position: relative; left: 0; margin-left: var(--pad); }
+  .reel.estatico .reel-base { position: relative; padding-top: 2rem; }
+  @media (prefers-reduced-motion: reduce) { .reel-linha span { transition: none; } }
+
+  /* ---------- ícones e movimento (sutil) ---------- */
+  :root { --ease: cubic-bezier(.2, .7, .2, 1); }
+  .ico { width: 22px; height: 22px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .ico-peq { width: 16px; height: 16px; }
+  .tm { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
+  .com-ico { display: flex; align-items: center; gap: .7rem; }
+  .gar { display: inline-flex; align-items: center; gap: .5rem; }
+  .seta, .seta-d { display: inline-block; transition: transform .2s var(--ease); }
+  .btn:hover .seta, a.linha:hover .seta { transform: translateX(3px); }
+  .btn:hover .seta-d { transform: translate(2px, -2px); }
+  .btn, .lnk, .op, .chip { transition: background-color .16s, color .16s, border-color .16s; }
+  a.linha h3, button.linha h3 { transition: transform .22s var(--ease), color .16s; }
+  a.linha:hover h3, button.linha:hover h3 { transform: translateX(4px); }
+  a.mod, button.mod { transition: border-color .16s, transform .2s var(--ease); }
+  a.mod:hover, button.mod:hover { transform: translateY(-2px); }
+  .op .bola { transition: background-color .18s, border-color .18s, box-shadow .18s; }
+  .quiz-prog i { transition: background-color .3s; }
+  .faq details[open] p { animation: entra .25s var(--ease); }
+  @keyframes entra { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  #main.entra { animation: entra .22s var(--ease); }
+
+  /* revelação ao rolar: sobe 10 px e aparece, uma vez. O filete do cabeçalho se desenha. */
+  .anim .rv { opacity: 0; transform: translateY(10px); transition: opacity .45s var(--ease) var(--d, 0ms), transform .45s var(--ease) var(--d, 0ms); }
+  .anim .rv.in { opacity: 1; transform: none; }
+  .anim .cab { border-top-color: transparent; }
+  .anim .cab::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--linha-forte); transform: scaleX(0); transform-origin: left; transition: transform .8s var(--ease); }
+  .anim .cab.in::before, .anim .cab:not(.rv)::before { transform: scaleX(1); }
+  .cab { position: relative; }
+  .anim .rv .ico * { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  .anim .rv.in .ico * { stroke-dashoffset: 0; transition: stroke-dashoffset .7s var(--ease) calc(var(--d, 0ms) + 120ms); }
+  @media (prefers-reduced-motion: reduce) {
+    .seta, .seta-d, a.linha h3, button.linha h3, a.mod, button.mod { transition: none; }
+    a.mod:hover, button.mod:hover, a.linha:hover h3, button.linha:hover h3, .btn:hover .seta, .btn:hover .seta-d { transform: none; }
+    #main.entra, .faq details[open] p { animation: none; }
+  }
+
+  /* ---------- botões e links ---------- */
+  .btn { display: inline-flex; gap: .6rem; align-items: center; justify-content: center; min-height: 44px; padding: .65rem 1.1rem; border: var(--traco) solid var(--texto); border-radius: var(--raio-botao); text-decoration: none; font: 500 .9375rem/1.2 var(--sans); background: transparent; color: var(--texto); cursor: pointer; }
+  .btn:hover { background: var(--texto); color: var(--campo); }
+  .btn--cheio { background: var(--destaque); border-color: var(--destaque); color: var(--sobre-destaque); }
+  .btn--cheio:hover { background: var(--texto); border-color: var(--texto); }
+  .btn--branco { background: var(--sobre-destaque); border-color: var(--sobre-destaque); color: var(--destaque); }
+  .btn--branco:hover { background: transparent; color: var(--sobre-destaque); }
+  .btn--contorno-b { background: transparent; border-color: var(--sobre-destaque-2); color: var(--sobre-destaque); }
+  .btn--contorno-b:hover { background: var(--sobre-destaque); color: var(--destaque); }
+  .btn--peq { min-height: 36px; padding: .4rem .8rem; font-size: .8125rem; }
+  .btn[disabled] { opacity: .45; cursor: not-allowed; }
+  .btn[disabled]:hover { background: transparent; color: var(--texto); }
+  .lnk { text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px; font-size: .9375rem; background: none; border: 0; padding: 0; color: inherit; font-family: inherit; cursor: pointer; }
+  .lnk:hover { color: var(--destaque); }
+  .acao { display: flex; gap: .75rem 1.25rem; align-items: center; flex-wrap: wrap; }
+
+  /* ---------- estrutura de página ---------- */
+  .sec { padding-block: 0 var(--secao); }
+  .hero { padding-block: clamp(2.5rem, 7vw, 5.5rem) var(--secao); }
+  .hero-grid { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--gutter); align-items: start; }
+  .hero h1 { grid-column: 1 / span 10; }
+  .hero .sim { grid-column: 11 / span 2; justify-self: end; width: clamp(44px, 6vw, 72px); }
+  .hero .sub { grid-column: 4 / span 6; margin-top: clamp(1.75rem, 4vw, 3.25rem); color: var(--texto-2); font-size: clamp(1.0625rem, 1.5vw, 1.3125rem); line-height: 1.35; letter-spacing: -.01em; }
+  .hero .acao { grid-column: 4 / span 9; margin-top: 1.75rem; }
+  .hero--menor h1 { grid-column: 1 / span 11; font-size: clamp(2rem, 5.4vw, 4.5rem); }
+  .hero--menor .sub, .hero--menor .acao { grid-column: 1 / span 8; }
+
+  .cab { display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--gutter); align-items: end; margin-bottom: clamp(1.75rem, 3.5vw, 3rem); padding-top: 1.1rem; border-top: var(--traco) solid var(--linha-forte); }
+  .cab .rotulo { grid-column: 1 / -1; margin-bottom: .9rem; }
+  .cab h2 { grid-column: 1 / span 8; }
+  .cab p.ap { grid-column: 9 / span 4; color: var(--texto-2); font-size: .9375rem; }
+
+  /* A: linhas */
+  .linhas { list-style: none; margin: 0; padding: 0; border-top: var(--traco) solid var(--linha-forte); }
+  .linha { display: grid; grid-template-columns: 3rem 1fr 1.5fr auto; gap: var(--gutter); align-items: baseline; padding-block: 1.3rem; border-bottom: var(--traco) solid var(--linha); text-decoration: none; color: inherit; }
+  a.linha:hover h3, button.linha:hover h3 { color: var(--destaque); }
+  .linha .n { font: 400 var(--t-rotulo)/1 var(--mono); color: var(--texto-2); }
+  .linha .d { color: var(--texto-2); }
+  .linha .p { font: 400 .875rem/1 var(--mono); white-space: nowrap; }
+  .linha--2 { grid-template-columns: 1fr 1.5fr auto; }
+  button.linha { width: 100%; text-align: left; background: none; border-left: 0; border-right: 0; border-top: 0; font: inherit; cursor: pointer; }
+  button.linha[aria-pressed="true"] h3 { color: var(--destaque); }
+  button.linha[aria-pressed="true"]::after { content: "→"; color: var(--destaque); }
+
+  /* B: módulos */
+  .mod { border: var(--traco) solid rgba(10,10,10,.34); border-radius: var(--raio); padding: var(--mod-pad); display: grid; gap: .75rem; align-content: space-between; background: var(--campo); }
+  .mod p { color: var(--texto-2); }
+  .mod .p { font: 400 .875rem/1 var(--mono); color: var(--texto); }
+  .mod--forte { border-color: var(--texto); }
+  .mod--viva { background: var(--destaque); border-color: var(--destaque); color: var(--sobre-destaque); }
+  .mod--viva p, .mod--viva .rotulo { color: var(--sobre-destaque-2); }
+  a.mod, button.mod { text-decoration: none; color: inherit; text-align: left; font: inherit; cursor: pointer; width: 100%; }
+  a.mod:hover, button.mod:hover { border-color: var(--texto); }
+  .g2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--gutter); }
+  .g3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gutter); }
+  .g4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--gutter); }
+  .g3 .mod, .g4 .mod { min-height: 170px; }
+  .g3 .mod, .passos .mod { align-content: start; gap: 1.1rem; }
+  .nota { margin-top: 1rem; font-size: .8125rem; color: var(--texto-2); }
+
+  /* módulo vermelho do fim (um por tela) */
+  .viva { background: var(--destaque); color: var(--sobre-destaque); border-radius: var(--raio); padding: clamp(1.5rem, 4vw, 3rem); display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--gutter); align-items: end; }
+  .viva h2 { grid-column: 1 / span 6; }
+  .viva .dir { grid-column: 8 / span 5; display: grid; gap: 1.25rem; }
+  .viva p { color: var(--sobre-destaque-2); }
+
+  /* faq */
+  .faq { border-top: var(--traco) solid var(--linha-forte); }
+  .faq details { border-bottom: var(--traco) solid var(--linha); }
+  .faq summary { list-style: none; cursor: pointer; padding-block: 1.1rem; display: flex; justify-content: space-between; gap: 1rem; font-size: var(--t-h3); letter-spacing: -.02em; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after { content: "+"; font-family: var(--mono); }
+  .faq details[open] summary::after { content: "–"; }
+  .faq details p { padding-bottom: 1.2rem; color: var(--texto-2); max-width: 40rem; }
+
+  /* passos */
+  .passos { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gutter); }
+  .passos .mod { min-height: 150px; }
+
+  /* kit */
+  .preco-mod { display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--gutter); align-items: end; }
+  .preco-mod .v { grid-column: 1 / span 5; }
+  .preco-mod .v b { display: block; font: 400 clamp(2.5rem, 6vw, 4.5rem)/1 var(--sans); letter-spacing: -.05em; margin-top: .4rem; }
+  .preco-mod .dir { grid-column: 7 / span 6; display: grid; gap: 1rem; }
+  .lista-simples { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+  .lista-simples li { padding-left: 1.1rem; position: relative; color: var(--texto-2); }
+  .lista-simples li::before { content: ""; position: absolute; left: 0; top: .7em; width: .5rem; height: 1px; background: var(--texto); }
+  .duas { display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--gutter); }
+  .duas > :first-child { grid-column: 1 / span 5; }
+  .duas > :last-child { grid-column: 7 / span 6; }
+  .duas p { color: var(--texto-2); }
+  .duas p.forte { color: var(--texto); font-size: var(--t-h3); letter-spacing: -.02em; }
+
+  /* formulários */
+  .form { display: grid; gap: 1.25rem; max-width: 34rem; }
+  .campo { display: grid; gap: .4rem; }
+  .campo label, .campo .rot { font: 400 var(--t-rotulo)/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--texto-2); }
+  .campo .ajuda { font-size: .8125rem; color: var(--texto-2); }
+  .campo input, .campo textarea, .campo select { font: inherit; color: inherit; background: var(--campo); border: var(--traco) solid var(--texto); border-radius: var(--raio-botao); padding: .7rem .8rem; min-height: 44px; width: 100%; }
+  .campo textarea { min-height: 140px; resize: vertical; }
+  .campo [aria-invalid="true"] { border-color: var(--destaque); border-width: 2px; }
+  .erro { font-size: .875rem; color: var(--destaque); }
+  .erro::before { content: "→ "; }
+
+  /* quiz */
+  .quiz-prog { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; margin-bottom: 1rem; max-width: 34rem; }
+  .quiz-prog i { height: 2px; background: var(--linha); }
+  .quiz-prog i.on { background: var(--texto); }
+  .opcoes { display: grid; gap: 10px; max-width: 46rem; margin-top: 2rem; }
+  .op { display: grid; grid-template-columns: 1.25rem 1fr; gap: .9rem; align-items: start; text-align: left; padding: 1rem 1.1rem; border: var(--traco) solid var(--linha); border-radius: var(--raio); background: var(--campo); font: inherit; cursor: pointer; color: inherit; }
+  .op:hover { border-color: var(--texto); }
+  .op .bola { width: 1rem; height: 1rem; border: var(--traco) solid var(--texto); border-radius: 50%; margin-top: .22rem; }
+  .op[aria-checked="true"] { border-color: var(--destaque); border-width: 2px; padding: calc(1rem - 1px) calc(1.1rem - 1px); }
+  .op[aria-checked="true"] .bola { background: var(--destaque); border-color: var(--destaque); box-shadow: inset 0 0 0 3px var(--campo); }
+  .quiz-nav { display: flex; gap: .75rem; margin-top: 1.5rem; flex-wrap: wrap; }
+  .res-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--gutter); margin-block: 2.5rem; }
+  .res-grid .linhas { grid-column: 1 / span 6; }
+  .res-grid .txt { grid-column: 8 / span 5; color: var(--texto-2); }
+  .aviso { border: var(--traco) dashed var(--sobre-destaque-2); border-radius: var(--raio-mini); padding: .6rem .8rem; font-size: .875rem; color: var(--sobre-destaque); }
+  .res-viva { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.1rem; max-width: 46rem; }
+  .res-viva h2 { grid-column: auto; font-size: clamp(2rem, 4.4vw, 3.5rem); }
+
+  /* área de clientes */
+  .cl-barra { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding-block: .75rem; border-block: var(--traco) solid var(--linha-forte); font-size: .8125rem; margin-bottom: clamp(2rem, 4vw, 3rem); }
+  .cl-barra ul { list-style: none; display: flex; gap: 1.25rem; margin: 0; padding: 0; }
+  .aviso-demo { border: var(--traco) dashed var(--destaque); border-radius: var(--raio-mini); padding: .55rem .8rem; font-size: .8125rem; color: var(--destaque); margin-bottom: 2rem; max-width: 40rem; }
+  .chip { display: inline-block; font: 400 .6875rem/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; padding: .35rem .5rem; border: var(--traco) solid var(--texto); border-radius: var(--raio-mini); white-space: nowrap; }
+  .chip[data-s="em_andamento"], .chip[data-s="em_implantacao"] { border-color: var(--destaque); border-style: dashed; color: var(--destaque); }
+  .chip[data-s="enviado"], .chip[data-s="ativo"] { background: var(--destaque); border-color: var(--destaque); color: var(--sobre-destaque); }
+  .linha--cl { grid-template-columns: 1fr auto auto; align-items: center; }
+  .quadro { border: var(--traco) solid var(--linha); border-radius: var(--raio); min-height: 360px; display: grid; place-items: center; color: var(--texto-2); text-align: center; padding: 2rem; background: repeating-linear-gradient(135deg, transparent 0 14px, var(--linha) 14px 15px); }
+  .quadro p { background: var(--campo); padding: .5rem .9rem; border: var(--traco) solid var(--linha); border-radius: var(--raio-mini); }
+  .bolha { border: var(--traco) solid var(--texto); border-radius: var(--raio); padding: 1rem 1.1rem; max-width: 34rem; white-space: pre-wrap; }
+
+  /* ---------- rodapé ---------- */
+  footer { padding-block: 0 2.5rem; }
+  .foot { border-top: var(--traco) solid var(--linha-forte); padding-top: 1.75rem; display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--gutter); align-items: end; }
+  .foot h3 { grid-column: 1 / span 5; font-size: var(--t-h2); font-weight: 400; letter-spacing: var(--track-titulo); line-height: 1; }
+  .foot .c { grid-column: 7 / span 6; display: grid; gap: .9rem; }
+  .foot .mini { grid-column: 1 / -1; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-top: 2rem; font-size: .8125rem; color: var(--texto-2); }
+  .foot .mini ul { display: flex; gap: 1rem; list-style: none; margin: 0; padding: 0; }
+
+  /* ---------- ferramenta de revisão (não faz parte do site) ---------- */
+  .selo { position: fixed; right: 12px; bottom: 12px; font: 400 10px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; background: var(--texto); color: var(--campo); padding: .55rem .65rem; border-radius: var(--raio-mini); z-index: 30; border: 0; cursor: pointer; }
+  .mapa { position: fixed; right: 12px; bottom: 48px; width: min(360px, calc(100vw - 24px)); max-height: calc(100vh - 72px); overflow: auto; background: var(--campo); border: var(--traco) solid var(--texto); border-radius: var(--raio); padding: 1rem; z-index: 31; box-shadow: 0 8px 30px rgba(10,10,10,.12); font-size: .8125rem; }
+  .mapa[hidden] { display: none; }
+  .mapa h2 { font: 400 var(--t-rotulo)/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--texto-2); margin-bottom: .75rem; }
+  .mapa ol { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; gap: .35rem; }
+  .mapa li > b { display: block; font-weight: 500; margin: .6rem 0 .25rem; }
+  .mapa .passo { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; }
+  .mapa .passo button { font: 400 .75rem/1 var(--mono); border: var(--traco) solid var(--linha); background: var(--campo); border-radius: var(--raio-mini); padding: .35rem .45rem; cursor: pointer; color: inherit; }
+  .mapa .passo button:hover { border-color: var(--texto); }
+  .mapa .passo button[aria-current="true"] { background: var(--texto); color: var(--campo); border-color: var(--texto); }
+  .mapa .passo span { color: var(--texto-2); }
+  .trilha { font: 400 .75rem/1.6 var(--mono); color: var(--texto-2); word-break: break-word; }
+  .saida { position: fixed; inset: 0; background: rgba(10,10,10,.5); display: grid; place-items: center; z-index: 40; padding: 1rem; }
+  .saida[hidden] { display: none; }
+  .saida .cx { background: var(--campo); border-radius: var(--raio); padding: 1.5rem; max-width: 30rem; width: 100%; display: grid; gap: 1rem; }
+  .saida .cx p { color: var(--texto-2); }
+
+  @media (max-width: 900px) {
+    .topo nav { position: absolute; left: var(--pad); right: var(--pad); top: 100%; background: var(--campo); border: var(--traco) solid var(--texto); border-radius: var(--raio); padding: .75rem 1rem; z-index: 20; display: none; }
+    .topo nav.aberto { display: block; }
+    .topo nav ul { flex-direction: column; gap: .25rem; }
+    .topo .menu { display: inline-block; }
+    .hero h1, .hero--menor h1 { grid-column: 1 / -1; grid-row: 2; }
+    .hero .sim { grid-column: 1 / -1; grid-row: 1; justify-self: start; margin-bottom: 1.5rem; }
+    .hero .sub, .hero .acao, .hero--menor .sub, .hero--menor .acao { grid-column: 1 / -1; }
+    .cab h2, .cab p.ap { grid-column: 1 / -1; }
+    .linha { grid-template-columns: 2rem 1fr auto; row-gap: .4rem; }
+    .linha .d { grid-column: 2 / 4; grid-row: 2; }
+    .linha--2 { grid-template-columns: 1fr auto; }
+    .linha--2 .d { grid-column: 1 / -1; }
+    .g3, .g4, .passos, .g2 { grid-template-columns: 1fr; }
+    .g3 .mod, .g4 .mod { min-height: 0; }
+    .viva h2, .viva .dir, .preco-mod .v, .preco-mod .dir { grid-column: 1 / -1; }
+    .duas > :first-child, .duas > :last-child { grid-column: 1 / -1; }
+    .res-grid .linhas, .res-grid .txt { grid-column: 1 / -1; }
+    .foot h3, .foot .c { grid-column: 1 / -1; }
+    .linha--cl { grid-template-columns: 1fr auto; }
+  }
+</style>
+</head>
+<body>
+<a class="pular" href="#main">pular para o conteúdo</a>
+
+<header class="barra"><div class="wrap topo">
+  <a class="logo" href="#home" aria-label="cuida company, início"><img src="logos/cuida-assinatura-a-mao-preto.png" alt="cuida company"></a>
+  <nav id="nav" aria-label="principal">
+    <ul>
+      <li><a href="#kits" data-r="kits kit-ajeita kit-core kit-basic kit-pro">kits</a></li>
+      <li><a href="#sistemas" data-r="sistemas">sistemas</a></li>
+      <li><a href="#sobre" data-r="sobre">sobre</a></li>
+      <li><a href="#contato" data-r="contato">contato</a></li>
+    </ul>
+  </nav>
+  <div class="dir">
+    <a class="cl" href="#area" data-r="area area-painel area-questionario area-app area-doc">área de clientes</a>
+    <button class="menu" id="menu" aria-expanded="false" aria-controls="nav">menu</button>
+  </div>
+</div></header>
+
+<main id="main" tabindex="-1"></main>
+
+<footer class="wrap">
+  <div class="foot">
+    <h3>fala com a gente.</h3>
+    <div class="c">
+      <p class="mono com-ico"><svg class="ico ico-peq" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg> oi@cuidacompany.com.br</p>
+      <div class="acao"><button class="btn" data-saida="WhatsApp da Cuida|abre o WhatsApp, (71) 99655-1316">Mandar no WhatsApp</button><a class="lnk" href="#contato">ou usa o formulário</a></div>
+    </div>
+    <div class="mini">
+      <span>Cuida Company, 2026 · CNPJ 37.162.375/0001-68</span>
+      <ul><li><a href="#area">área de clientes</a></li><li>@cuida.company</li><li>@big.mozi</li></ul>
+    </div>
+  </div>
+</footer>
+
+<button class="selo" id="mapa-btn" aria-expanded="false" aria-controls="mapa">protótipo · IDV A+B · mapa dos fluxos</button>
+<aside class="mapa" id="mapa" hidden aria-label="mapa dos fluxos"></aside>
+<div class="saida" id="saida" hidden role="dialog" aria-modal="true" aria-labelledby="saida-t">
+  <div class="cx">
+    <p class="rotulo">sai do protótipo</p>
+    <h3 id="saida-t"></h3>
+    <p id="saida-d"></p>
+    <div class="acao"><button class="btn btn--cheio" id="saida-ok">Voltar ao protótipo</button></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => [...(r || document).querySelectorAll(s)];
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const LOGO_SIM = "logos/cuida-simbolo-vermelho.png";
+
+  /* ============ ÍCONES ============ */
+  const ICONES = {
+    card: '<rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/>',
+    download: '<line x1="12" y1="3" x2="12" y2="15"/><polyline points="7 11 12 16 17 11"/><line x1="4" y1="20" x2="20" y2="20"/>',
+    chat: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',
+    shield: '<path d="M12 3l8 3v6c0 4.5-3.2 8.2-8 9-4.8-.8-8-4.5-8-9V6z"/><polyline points="8.5 12 11 14.5 15.5 9.5"/>',
+    file: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><polyline points="14 3 14 8 19 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="13" y2="17"/>',
+    layout: '<rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/>',
+    calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="3" x2="8" y2="7"/><line x1="16" y1="3" x2="16" y2="7"/>',
+    scissors: '<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.1" y2="15.9"/><line x1="14.5" y1="14.5" x2="20" y2="20"/><line x1="8.1" y1="8.1" x2="12" y2="12"/>',
+    type: '<polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/>',
+    phone: '<rect x="7" y="2" width="10" height="20" rx="2"/><line x1="11" y1="18" x2="13" y2="18"/>',
+    check: '<polyline points="5 12.5 10 17.5 19 7.5"/>',
+    film: '<rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="4" x2="7" y2="20"/><line x1="17" y1="4" x2="17" y2="20"/><line x1="3" y1="9" x2="7" y2="9"/><line x1="3" y1="15" x2="7" y2="15"/><line x1="17" y1="9" x2="21" y2="9"/><line x1="17" y1="15" x2="21" y2="15"/>',
+    users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17.5 14c2.4.3 4 2.1 4 4.6"/>',
+    scale: '<line x1="12" y1="3" x2="12" y2="20"/><line x1="7" y1="20" x2="17" y2="20"/><line x1="5" y1="7" x2="19" y2="7"/><path d="M5 7l-3 7a3 3 0 0 0 6 0z"/><path d="M19 7l-3 7a3 3 0 0 0 6 0z"/>',
+    bot: '<rect x="4" y="8" width="16" height="12" rx="3"/><line x1="12" y1="4.5" x2="12" y2="8"/><circle cx="9" cy="14" r="1"/><circle cx="15" cy="14" r="1"/>',
+    moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+    ruler: '<rect x="3" y="8" width="18" height="8" rx="1.5"/><line x1="7" y1="8" x2="7" y2="11.5"/><line x1="11" y1="8" x2="11" y2="12"/><line x1="15" y1="8" x2="15" y2="11.5"/><line x1="19" y1="8" x2="19" y2="12"/>',
+    tasks: '<rect x="3" y="3" width="18" height="18" rx="3"/><polyline points="8 12.5 11 15.5 16 9"/>',
+    mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/>',
+    camera: '<rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="3.5"/>',
+    layers: '<path d="M12 3l9 5-9 5-9-5z"/><polyline points="3 13 12 18 21 13"/>'
+  };
+  const ico = (n, cls) => `<svg class="ico ${cls || ""}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${(ICONES[n] || ICONES.check).replace(/<(path|circle|rect|line|polyline)/g, '<$1 pathLength="1"')}</svg>`;
+  const REGRAS_ICO = [[/corte/, "scissors"], [/legenda|bio|nome/, "type"], [/celular|vertical/, "phone"], [/calend|dias|social|campanha/, "calendar"], [/vídeo|tomada|image|motion/, "film"], [/cliente|team/, "users"], [/painel|estúdio|modelos|destaques|carrossel/, "layout"], [/efeitos|desdobrar/, "layers"], [/diagn|dna|comercial/, "file"], [/instalar/, "download"], [/pergunta/, "shield"]];
+  const icoLeva = t => { const k = t.toLowerCase(); const r = REGRAS_ICO.find(([re]) => re.test(k)); return r ? r[1] : "check"; };
+
+  /* ============ DADOS (copy da produção, cortada) ============ */
+  const BASE_FAQ = [
+    ["Preciso saber programar?", "Não. Você conecta a pasta no app do Claude ou do Codex e conversa em português."],
+    ["Que conta eu preciso?", "Uma conta paga do Claude ou do Codex, com o app instalado no computador."],
+    ["É assinatura?", "Não. Pagamento único."],
+    ["Como recebo depois de pagar?", "Por e-mail, em um arquivo zip. Qualquer dúvida, responde a mensagem que a gente atende."],
+    ["E se eu não gostar?", "Você tem 7 dias pra desistir e receber tudo de volta."]
+  ];
+  const PRECISA = ["Computador com o app do Claude ou do Codex e uma conta paga de um deles"];
+  const KITS = {
+    ajeita: {
+      route: "kit-ajeita", num: "01", nome: "Ajeita Meu Insta", preco: "R$ 19,90", asaas: "Ajeita Meu Insta · R$ 19,90",
+      curto: "Diagnóstico, bio nova e 30 dias de posts. O Claude arruma o seu perfil com você.",
+      h1: ["Ajeita Meu Insta", ": o Claude ou o Codex arruma o seu perfil, com você."],
+      lead: "O Claude lê o seu perfil, mostra onde ele perde gente e escreve o que falta: bio, destaques e 30 dias de posts. Depois opera o celular pelo computador e aplica. Pergunta antes de publicar ou apagar qualquer coisa.",
+      cenario: ["O perfil é a vitrine. Se ele não explica o que você vende, o post bom não resolve.", "Quem cai no seu perfil decide rápido se fica. Bio vaga, destaque bagunçado e post sem função fazem a pessoa sair sem saber o que você faz."],
+      pra: [["Pra quem tem perfil, mas ele não explica o que você vende.", "O diagnóstico mostra onde ele perde gente e a ação certa pra cada ponto."], ["Pra quem não sabe o que postar amanhã.", "Os 30 dias já vêm prontos, e todo post tem uma função no calendário."], ["Pra quem quer começar pelo que custa menos.", "R$ 19,90, pagamento único. Se o perfil já se explica, vai direto pro Kit Core."]],
+      leva: [["Diagnóstico", "onde o perfil está vazando, com uma ação por ponto"], ["Bio, nome e link", "reescritos pra dizer o que você faz e pra quem"], ["Destaques e fixados", "até 5 destaques e 3 posts fixados, escolhidos e organizados"], ["30 dias de posts", "calendário em que cada post tem uma função"], ["Aplicação pelo celular", "o Claude opera o celular pelo computador e você acompanha na tela"], ["Pergunta antes", "nada é publicado nem apagado sem a sua resposta"]],
+      depois: { id: "core", frase: "Com o perfil explicando, o Kit Core faz o conteúdo sair com a sua voz." },
+      precisa: PRECISA.concat(["Mac com iPhone (iOS 18), ou Mac, Windows ou Linux com Android", "Windows ou Linux com iPhone não funciona"]),
+      faq: [["O Claude mexe no meu perfil sem eu ver?", "Não. Ele pergunta antes de publicar ou apagar qualquer coisa, e você acompanha tudo na tela do celular."], ["Funciona no meu celular?", "Com Mac e iPhone (iOS 18) ou com Mac, Windows ou Linux e Android. Windows ou Linux com iPhone, não."]].concat(BASE_FAQ)
+    },
+    core: {
+      route: "kit-core", num: "02", nome: "Kit Core", preco: "R$ 37,90", asaas: "Kit Core · R$ 37,90",
+      curto: "Seu Claude escreve, desenha e planeja com a sua marca.",
+      h1: ["Kit Core", ": o seu Claude ou Codex escreve, desenha e planeja com a sua marca."],
+      lead: "Você digita o comando, responde o que ele pergunta e recebe a peça pronta, com a voz e o gosto da sua marca. Do DNA ao carrossel, do Reel à campanha.",
+      cenario: ["Sem a sua voz guardada, toda peça começa do zero.", "O Claude responde bem, mas sem saber quem você é a resposta sai parecida com a de todo mundo. Você reescreve, explica de novo e perde o dia."],
+      pra: [["Pra quem cria conteúdo sem equipe.", "Reel, legenda, carrossel, stories e plano da semana saem de um comando."], ["Pra quem já usa o Claude ou o Codex e recebe texto genérico.", "O /instalar guarda a sua voz, a sua marca e o seu gosto. As respostas passam a sair com eles."], ["Pra quem quer uma ideia virando várias peças.", "O /desdobrar leva uma ideia pra Feed, Stories e LinkedIn."]],
+      leva: [["/instalar", "entrevista de 10 a 15 minutos sobre voz, marca e gosto"], ["/dna", "cria e audita o DNA da sua marca, com PDF"], ["/social", "Reel, legenda, carrossel, stories e plano da semana"], ["/carrossel", "carrossel com roteiro e render"], ["/desdobrar", "uma ideia vira peça pra Feed, Stories e LinkedIn"], ["/image", "prompt cinematográfico e imagem"], ["/campanha", "campanha a partir de uma foto do produto"], ["/motion", "roteiro de Reel animado"], ["/team", "time de agentes criativos"]],
+      depois: { id: "basic", frase: "Quando o texto estiver rodando, o Edita Core Basic cuida do vídeo." },
+      precisa: PRECISA.concat(["Imagem e vídeo usam o Magnific, com login uma vez só", "Dez a quinze minutos pra responder à entrevista do /instalar"]),
+      faq: [BASE_FAQ[0], ["Posso usar com a minha marca?", "Sim. A instalação começa perguntando sobre ela."]].concat(BASE_FAQ.slice(1))
+    },
+    basic: {
+      route: "kit-basic", num: "03", nome: "Edita Core Basic", preco: "R$ 197", asaas: "Edita Core Basic · R$ 197",
+      curto: "Você grava. O Claude corta, legenda e enquadra o vídeo.",
+      h1: ["Edita Core Basic", ": edição de vídeo pelo Claude, sem motion."],
+      lead: "Você grava no celular ou na câmera. O Claude corta, legenda, enquadra e põe trilha, conversando com você. Mostra prévia antes de entregar e nunca mexe no vídeo original.",
+      cenario: ["Gravar leva dez minutos. Editar leva a semana.", "Cortar pausa, achar a tomada boa, legendar palavra por palavra e enquadrar pro vertical é trabalho de horas. Quem cria sem equipe grava e deixa o vídeo parado na pasta."],
+      pra: [["Pra quem grava e não edita.", "O vídeo está gravado e parado. O Basic tira ele da pasta."], ["Pra quem não quer aprender programa.", "Você conversa com o Claude ou o Codex. Sem linha do tempo, sem atalho de teclado."], ["Pra quem edita o próprio vídeo.", "Reels, TikTok, Shorts, aula, depoimento. Seus vídeos, no seu ritmo."]],
+      leva: [["Corte limpo", "pausa, respiro e erro saem medindo a onda do som"], ["Tomada certa", "o Claude escolhe a melhor e monta o roteiro"], ["Vídeo vertical", "enquadrado pelo rosto, pronto pro feed"], ["Legenda animada", "palavra por palavra, no tempo da fala"], ["Sete efeitos", "título, marca-texto, etiqueta, contador, lista, seta e frase cheia"], ["6 modelos de legenda", "com uma referência visual numerada pra pedir pelo número"], ["Som acertado", "volume nivelado e trilha misturada"], ["Prévia antes", "você vê uma amostra antes do vídeo inteiro"]],
+      depois: { id: "pro", frase: "Se o vídeo virar rotina ou serviço pra cliente, o Edita Core Pro entra com motion e estúdio." },
+      precisa: PRECISA,
+      faq: [["O Claude mexe no vídeo original?", "Não. O original nunca é alterado."]].concat(BASE_FAQ)
+    },
+    pro: {
+      route: "kit-pro", num: "04", nome: "Edita Core Pro", preco: "R$ 497", asaas: "Edita Core Pro · R$ 497",
+      curto: "Tudo do Basic, com motion, 82 efeitos e estúdio no navegador.",
+      h1: ["Edita Core Pro", ": edição completa de vídeo pelo Claude."],
+      lead: "Tudo do Basic e mais motion: 82 efeitos, estúdio no navegador com linha do tempo e perfis de cliente para editar para outras pessoas.",
+      cenario: ["Vídeo com motion custa editor ou custa a sua semana.", "Animação que entra na palavra certa, lettering, tela verde e prova na tela pedem programa pesado e horas de ajuste. Quem atende cliente sente isso em dobro."],
+      pra: [["Pra quem quer vídeo com acabamento.", "Motion, lettering e efeito no tempo da fala, sem abrir After Effects."], ["Pra quem edita para cliente.", "Um perfil por cliente: marca, cor, fonte e estilo guardados."], ["Pra quem quer ver antes de renderizar.", "O estúdio no navegador mostra a linha do tempo inteira."]],
+      leva: [["Tudo do Basic", "corte, tomada, vertical, legenda, efeitos, som e prévia"], ["82 efeitos", "catálogo testado em vídeo vertical, entrando na palavra certa"], ["Modelos prontos", "6 cards em movimento, 6 estilos de legenda e uma referência visual numerada"], ["Estúdio no navegador", "linha do tempo para ver e ajustar antes de renderizar"], ["Perfis de cliente", "cada cliente com a própria identidade guardada"], ["Uso comercial", "edite seus vídeos e os de clientes"]],
+      depois: { id: "medida", frase: "Se o volume pedir, a gente monta um painel sob medida em volta disso." },
+      precisa: PRECISA,
+      faq: [["O Claude mexe no vídeo original?", "Não. O original nunca é alterado."]].concat(BASE_FAQ)
+    }
+  };
+  const ROTA_KIT = { ajeita: "kit-ajeita", core: "kit-core", basic: "kit-basic", pro: "kit-pro" };
+
+  const RAMOS = [
+    { id: "criador", ico: "film", nome: "Criador de conteúdo", t: "A semana de conteúdo, as publis e o que falta receber.", quem: "Quem grava, edita, negocia e cobra sem equipe.", mostra: "Calendário, etapa de cada publi e pagamento em aberto.", decide: "O que gravar hoje, qual marca cobrar e se cabe mais uma publi no mês.", cta: "Quero um painel assim" },
+    { id: "assessoria", ico: "users", nome: "Assessoria de influência", t: "Todo o casting, cada campanha e cada repasse.", quem: "Assessoria que cuida de vários creators e controla tudo em planilha e conversa.", mostra: "Etapa de cada campanha, entrega atrasada, agenda e repasse por creator.", decide: "Quem indicar pra próxima campanha, qual entrega cobrar e quanto repassar.", cta: "Quero um painel assim" },
+    { id: "advocacia", ico: "scale", nome: "Advocacia", t: "Os prazos do escritório em ordem de urgência.", quem: "Advogada autônoma ou escritório pequeno, sem setor administrativo.", mostra: "Prazo, documento que falta, cliente sem resposta e hora trabalhada.", decide: "Qual peça sai primeiro, quem recebe retorno hoje e o que entra na cobrança.", cta: "Quero um painel assim" },
+    { id: "agentes", ico: "bot", nome: "Criação de agentes", t: "Agentes fazem a parte repetida. Você aprova.", quem: "Quem repete a mesma tarefa toda semana e já sabe explicar como faz.", mostra: "O que cada agente fez, o que está parado e o que espera aprovação.", decide: "O que sai, o que volta pra ajuste e qual agente desligar.", cta: "Quero um agente assim" },
+    { id: "whatsapp", ico: "chat", nome: "Atendimento no WhatsApp", t: "O repetido se resolve. O delicado chega em você.", quem: "Quem vende ou agenda pelo WhatsApp e responde a mesma pergunta o dia inteiro.", mostra: "Quem chamou, o que o agente respondeu e o que espera por você.", decide: "Qual conversa assumir, qual resposta corrigir e quando dar desconto.", cta: "Quero um atendimento assim" }
+  ];
+  const PLAT = [
+    { id: "ether", ico: "tasks", nome: "Ether", tag: "beta grátis até 07/01/2027", t: "Tarefa, rotina e metas num lugar só, pra quem cria sem equipe.", d: "Constância sem sermão: dia em branco fica em branco, e voltar custa uma linha.", cta: "Testar o Ether grátis", dest: "Ether · beta grátis" },
+    { id: "orbitas", ico: "moon", nome: "Órbitas", tag: "7 dias grátis · até 10 leituras · sem cartão", t: "Da gravação da consulta ao PDF com a sua marca, pra astróloga.", d: "Você sobe a gravação e recebe a interpretação organizada em cards editáveis. Revisa, ajusta e entrega. A plataforma não interpreta o mapa por você.", cta: "Testar o Órbitas", dest: "Órbitas · 7 dias grátis" },
+    { id: "laroia", ico: "ruler", nome: "LARÔ.IA", tag: "no ar", t: "Agentes de IA pra escritório de arquitetura, engenharia e interiores.", d: "Tarefa repetida sai da sua mesa e o projeto volta pra frente. A porta de entrada é um diagnóstico gratuito.", cta: "Pedir o diagnóstico gratuito", dest: "LARÔ.IA · diagnóstico gratuito" }
+  ];
+
+  /* ---- quiz (perguntas e regra da produção) ---- */
+  const Q = [
+    { id: "nivel", titulo: "Onde você está hoje?", ajuda: "Escolhe a frase que mais parece com a sua semana.", op: [[1, "Ainda não comecei de verdade. Perfil parado, sem rotina e sem saber o que postar."], [2, "Posto quando dá. Tem conteúdo, mas sem constância e sem direção."], [3, "Tenho marca e rotina, mas tudo depende de mim e o dia não fecha."], [4, "Já tenho clientes ou equipe, e planilha com conversa não dão mais conta."]] },
+    { id: "ramo", titulo: "O que você faz?", ajuda: "Escolhe o que chega mais perto.", op: [["criador", "Crio conteúdo, design ou vídeo"], ["assessoria", "Tenho assessoria ou agência"], ["liberal", "Sou profissional liberal ou tenho escritório pequeno"], ["astro", "Atendo com astrologia, tarô ou terapia"], ["arq", "Trabalho com arquitetura, engenharia ou interiores"], ["zap", "Vendo ou agendo pelo WhatsApp"], ["outro", "Outra coisa"]] },
+    { id: "foco", titulo: "O que você quer resolver primeiro?", ajuda: "Uma só. As outras vêm depois.", op: [["perfil", "Arrumar o perfil pra ele explicar o que eu vendo"], ["marca", "Produzir conteúdo com a minha marca, sem começar do zero toda vez"], ["video", "Editar vídeo sem perder dias na linha do tempo"], ["gestao", "Organizar tarefa, rotina, publi e cobrança num lugar só"], ["repetido", "Passar o trabalho repetido pra um agente ou atendimento automático"], ["projeto", "Dar o start num projeto que hoje está só na cabeça"], ["migrar", "Migrar pro digital e trabalhar remoto"], ["naosei", "Não sei. Só sei que está pesado."]] },
+    { id: "tempo", titulo: "Quantas horas por semana você consegue dedicar a essa mudança?", ajuda: "Pra instalar, aprender e usar o que a gente indicar, sem contar o seu trabalho de hoje. Conta o tempo real, não o que você gostaria de ter.", op: [[0, "Menos de 1 hora"], [1, "De 1 a 3 horas"], [2, "De 3 a 6 horas"], [3, "Mais de 6 horas"]] },
+    { id: "investimento", titulo: "Quanto cabe investir agora?", ajuda: "Serve só pra indicar o que cabe. Ninguém vai te cobrar por causa disso.", op: [["50", "Até R$ 50"], ["500", "Até R$ 500"], ["mais", "Mais de R$ 500, se resolver de verdade"], ["naosei", "Ainda não sei"]] },
+    { id: "claude", titulo: "Você já usa o Claude ou o Codex?", ajuda: "Os kits funcionam dentro dos dois.", op: [["pago", "Uso um dos dois, com conta paga, no computador"], ["gratis", "Uso a versão grátis"], ["nunca", "Nunca usei nenhum dos dois"]] }
+  ];
+  const TETO = { "50": 50, "500": 500, mais: 1e9, naosei: 500 };
+  const NIVEIS = { 1: ["Ponto de partida", "Falta a base: um perfil que explique o que você faz e um jeito simples de aparecer toda semana."], 2: ["Em movimento", "Você já mostra o trabalho. Falta constância e direção, pra cada post ter uma função."], 3: ["Rodando no braço", "A marca existe e vende, mas tudo passa por você. O que pesa é a operação, não a ideia."], 4: ["Hora de sistema", "Tem cliente, equipe ou volume. Planilha e conversa viraram o gargalo: pede um sistema pro seu jeito de trabalhar."] };
+  const CAM = {
+    ajeita: { nome: "Ajeita Meu Insta", precoTxt: "R$ 19,90", preco: 19.9, kit: true, minTempo: 0, porque: "Mostra onde o perfil perde gente e escreve o que falta: bio, destaques e 30 dias de posts.", pede: "Uma tarde pra instalar e aplicar. Depois o calendário guia a semana.", comprar: KITS.ajeita.asaas, ver: ["Ver o que vem", "kit-ajeita"] },
+    core: { nome: "Kit Core", precoTxt: "R$ 37,90", preco: 37.9, kit: true, minTempo: 1, porque: "Seu Claude passa a escrever, desenhar e planejar com a voz e o gosto da sua marca, do roteiro ao carrossel.", pede: "Instala em dez minutos e responde a uma entrevista de 10 a 15 sobre voz, marca e gosto. Depois usa quando precisar.", comprar: KITS.core.asaas, ver: ["Ver o que vem", "kit-core"] },
+    basic: { nome: "Edita Core Basic", precoTxt: "R$ 197", preco: 197, kit: true, minTempo: 1, porque: "Você grava. O Claude corta pausa e erro, legenda no tempo da fala e enquadra pelo rosto, sempre com prévia.", pede: "Instala sem terminal. O tempo que sobra é o de gravar.", comprar: KITS.basic.asaas, ver: ["Ver exemplos", "kit-basic"] },
+    pro: { nome: "Edita Core Pro", precoTxt: "R$ 497", preco: 497, kit: true, minTempo: 2, porque: "Edição completa, com motion, 82 efeitos, estúdio no navegador e um perfil guardado pra cada cliente.", pede: "Instala sem terminal. Rende mais com vídeo toda semana, seu ou de cliente.", comprar: KITS.pro.asaas, ver: ["Ver exemplos", "kit-pro"] },
+    ether: { nome: "Ether", precoTxt: "grátis no beta, até 07/01/2027", preco: 0, kit: false, minTempo: 1, porque: "Tarefa, rotina e metas num lugar só, pra quem cria sem equipe. Dia em branco fica em branco.", pede: "Alguns minutos por dia pra capturar e organizar.", comprar: "Ether · beta grátis", comprarRot: "Testar o Ether grátis", ver: ["Ver o Ether", "sistemas"] },
+    orbitas: { nome: "Órbitas", precoTxt: "7 dias grátis, até 10 leituras", preco: 0, kit: false, minTempo: 0, porque: "Da gravação da consulta ao PDF com a sua marca, pra astróloga.", pede: "Gravar a consulta que você já faz.", comprar: "Órbitas · 7 dias grátis", comprarRot: "Testar o Órbitas", ver: ["Ver o Órbitas", "sistemas"] },
+    laroia: { nome: "LARÔ.IA", precoTxt: "diagnóstico gratuito", preco: 0, kit: false, minTempo: 0, porque: "Agentes de IA pra escritório de arquitetura, engenharia e interiores.", pede: "Contar como o escritório trabalha hoje, no diagnóstico.", comprar: "LARÔ.IA · diagnóstico gratuito", comprarRot: "Pedir o diagnóstico gratuito", ver: ["Ver a LARÔ.IA", "sistemas"] },
+    medida: { nome: "Sistema sob medida", precoTxt: "orçamento depois da conversa", preco: Infinity, kit: false, minTempo: 1, porque: "Um painel e agentes montados pro seu tipo de trabalho, com as ferramentas que você já usa.", pede: "Uma conversa pra a gente entender o seu caso e, depois, tempo curto pra aprovar o que for sendo montado.", contato: true, ver: ["Ver os sistemas", "sistemas"] }
+  };
+  const DEPOIS = { ajeita: ["core", "Com o perfil explicando o que você vende, o Kit Core faz o conteúdo sair com a sua voz."], core: ["basic", "Quando o texto estiver rodando, o Edita Core Basic cuida do vídeo."], basic: ["pro", "Se o vídeo virar rotina ou serviço pra cliente, o Edita Core Pro entra com motion e estúdio."], pro: ["medida", "Se o volume pedir, a gente monta um painel sob medida em volta disso."], ether: ["core", "Com a rotina no lugar, o Kit Core ajuda a produzir o que entra nela."], medida: ["core", "Se quiser começar menor enquanto a conversa acontece, o Kit Core custa R$ 37,90."] };
+  const opRot = (qid, v) => { const q = Q.find(x => x.id === qid); const o = q.op.find(x => String(x[0]) === String(v)); return o ? o[1] : ""; };
+
+  function indica(r) {
+    const teto = TETO[r.investimento], nivel = Number(r.nivel);
+    let ideal;
+    if (r.ramo === "astro" && ["gestao", "repetido", "naosei"].includes(r.foco)) ideal = "orbitas";
+    else if (r.ramo === "arq" && ["gestao", "repetido", "naosei"].includes(r.foco)) ideal = "laroia";
+    else if (r.foco === "repetido") ideal = "medida";
+    else if (r.foco === "gestao") ideal = (nivel >= 3 && ["assessoria", "liberal", "zap"].includes(r.ramo)) ? "medida" : "ether";
+    else if (r.foco === "video") ideal = (r.ramo === "assessoria" || (nivel >= 3 && Number(r.tempo) >= 2 && teto >= 497)) ? "pro" : "basic";
+    else if (r.foco === "marca") ideal = nivel === 1 ? "ajeita" : "core";
+    else if (r.foco === "perfil") ideal = "ajeita";
+    else if (r.foco === "projeto") ideal = nivel <= 2 ? "core" : "medida";
+    else if (r.foco === "migrar") ideal = nivel <= 2 ? "ajeita" : "core";
+    else ideal = (nivel <= 2 && r.ramo !== "zap") ? "ajeita" : "medida";
+    const c = CAM[ideal];
+    const cabe = ideal === "medida" ? teto > 50 : c.preco <= teto;
+    let primario = ideal, depois = DEPOIS[ideal] && DEPOIS[ideal][0], frase = DEPOIS[ideal] && DEPOIS[ideal][1];
+    const avisos = [];
+    if (!cabe) {
+      primario = nivel <= 2 ? "ajeita" : "core"; depois = ideal; frase = "Quando couber: " + c.nome + ". " + c.porque;
+      avisos.push("O " + c.nome + " " + (isFinite(c.preco) ? "(" + c.precoTxt + ")" : "(que tem orçamento próprio)") + " é o que resolve o que você quer, mas passa do que cabe agora. Começa por aqui.");
+    }
+    if (primario === depois) { depois = null; frase = null; }
+    const p = CAM[primario];
+    if (p.kit && r.claude !== "pago") avisos.push("Este kit funciona no app do Claude ou do Codex, com conta paga. Você respondeu que " + (r.claude === "gratis" ? "usa a versão grátis" : "nunca usou nenhum dos dois") + ". A conta paga é pré-requisito.");
+    if (Number(r.tempo) < p.minTempo) avisos.push("Este caminho rende com mais tempo do que você tem hoje. Dá pra começar no ritmo que couber.");
+    return { id: primario, depois, frase, avisos };
+  }
+
+  /* ============ ESTADO ============ */
+  const S = {
+    trilha: [], ramo: "criador",
+    quiz: { passo: -1, resp: {}, fim: false }, quizResumo: "", quizCaminho: "",
+    contato: { nome: "", email: "", msg: "", enviado: false, erros: {} },
+    area: { logado: false, etapa: "email", email: "", erro: "", q: null, quests: [
+      { id: "q1", titulo: "Sobre a sua marca", status: "enviado", campos: [["O que você vende, em uma frase?", "Identidade visual pra pequenos negócios."], ["Quem compra de você hoje?", "Donas de loja de bairro."]] },
+      { id: "q2", titulo: "Acesso às suas contas", status: "em_andamento", campos: [["Qual o @ do Instagram?", "@estudio.exemplo"], ["Quem mais mexe no perfil?", ""]] },
+      { id: "q3", titulo: "Rotina de gravação", status: "nao_iniciado", campos: [["Quantos dias por semana você grava?", ""], ["Onde guarda os vídeos hoje?", ""]] }
+    ] }
+  };
+  const STATUS = { nao_iniciado: "não começou", em_andamento: "em andamento", enviado: "enviado", ativo: "ativo", em_implantacao: "em implantação" };
+
+  /* ============ PEÇAS ============ */
+  const btnSaida = (rotulo, dest, cls) => `<button class="btn ${cls || ""}" data-saida="${esc(dest)}">${esc(rotulo)} <span class="seta-d" aria-hidden="true">↗</span></button>`;
+  const vai = (rotulo, rota, cls) => `<a class="btn ${cls || ""}" href="#${rota}">${esc(rotulo)} <span class="seta" aria-hidden="true">→</span></a>`;
+  const cabec = (rot, h2, ap) => `<div class="cab"><p class="rotulo">${rot}</p><h2>${h2}</h2>${ap ? `<p class="ap">${ap}</p>` : ""}</div>`;
+  const faq = it => `<div class="faq">${it.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</div>`;
+  const comoFunciona = `<div class="passos">
+    <div class="mod"><div class="tm"><span class="rotulo">01</span>${ico("card")}</div><div><h3>Paga</h3><p>Pix ou cartão, uma vez só. O acesso chega por e-mail.</p></div></div>
+    <div class="mod"><div class="tm"><span class="rotulo">02</span>${ico("download")}</div><div><h3>Baixa e conecta</h3><p>Descompacta e conecta a pasta no app do Claude ou do Codex. Sem terminal.</p></div></div>
+    <div class="mod"><div class="tm"><span class="rotulo">03</span>${ico("chat")}</div><div><h3>Pede</h3><p>Manda o comando de instalação, responde a entrevista e já usa.</p></div></div></div>
+    <p class="rotulo gar" style="margin-top:1rem">${ico("shield", "ico-peq")} 7 dias pra desistir e receber tudo de volta</p>`;
+  const listaKits = () => `<ul class="linhas">${Object.values(KITS).map((k, i) => `<li><a class="linha" href="#${k.route}"><span class="n">${k.num}</span><h3>${k.nome}</h3><p class="d">${k.curto}</p><span class="p">${k.preco}</span></a></li>`).join("")}</ul>`;
+
+  /* ============ TELAS ============ */
+  const V = {};
+
+  const REEL = [
+    ["Perfil", "Bio", "Destaques", "Posts", "Carrosséis", "Reels", "Legendas", "Calendário", "Voz", "Marca", "Campanhas", "Vídeo"],
+    ["Painel", "Agentes", "Atendimento", "Agenda", "Publis", "Casting", "Repasse", "Cobrança", "Prazos", "Documentos", "WhatsApp", "Aprovação"],
+    ["Tarefas", "Rotina", "Metas", "Consultas", "Leituras", "Projetos", "Escritório", "Diagnóstico", "Site", "Quiz", "Kits", "DNA"]
+  ];
+  V.home = () => `
+  <section class="reel" id="reel" aria-label="Cuida Company">
+    <div class="reel-stage">
+      <img class="reel-sim" src="${LOGO_SIM}" alt="Coração com um olho dentro, desenhado à mão">
+      <div class="reel-big" aria-hidden="true">cuida</div>
+      <div class="reel-rows" aria-hidden="true">${REEL.map(l => `<div class="reel-linha">${l.map((w, i) => `${i ? "<i></i>" : ""}<span>${w}</span>`).join("")}</div>`).join("")}</div>
+      <div class="reel-base wrap">
+        <h1>Você cria. Quem cuida <span class="ac">do resto?</span></h1>
+        <p class="sub">A Cuida monta sistemas pra sua renda entrar com consistência sem custar a sua paz, a sua saúde e a sua espiritualidade.</p>
+        <div class="acao">${vai("Começar por R$ 19,90", "kit-ajeita", "btn--cheio")}${vai("Fazer o quiz de 2 minutos", "quiz")}<a class="lnk" href="#home-kits" data-ancora="home-kits">ver por onde começar ↓</a></div>
+        <p class="sr">A Cuida monta: ${REEL.flat().join(", ")}.</p>
+      </div>
+    </div>
+  </section>
+    <section class="sec wrap" id="home-kits" style="padding-top:var(--secao)">${cabec("o que levar", "Comece pelo que custa menos e <span class='ac'>resolve hoje.</span>", "Primeiro o seu perfil, depois a sua marca, depois o seu vídeo. Cada um funciona sozinho.")}
+    ${listaKits()}
+    <p class="nota">Não sabe por onde começar? <a class="lnk" href="#quiz">Fazer o quiz de 2 minutos</a></p></section>
+  <section class="sec wrap">${cabec("sistemas e plataformas", "Um painel feito pro seu <span class='ac'>tipo de trabalho.</span>", "Hoje você corre entre planilha, WhatsApp e caderno pra saber o que fazer. Escolhe o seu ramo, vê o painel que a gente monta no lugar e usa com as ferramentas que você já tem.")}
+    <ul class="linhas">${RAMOS.map(r => `<li><a class="linha linha--2" href="#sistemas" data-ramo="${r.id}"><h3 class="com-ico">${ico(r.ico)}<span>${r.nome}</span></h3><p class="d">${r.t}</p><span class="p seta">→</span></a></li>`).join("")}</ul>
+    <p class="nota">Telas de exemplo, com nomes, valores e conversas inventados.</p></section>
+  <section class="sec wrap">${cabec("plataformas da casa", "Três já estão <span class='ac'>no ar.</span>")}
+    <div class="g3">${PLAT.map(p => `<a class="mod" href="#sistemas" data-plat="${p.id}">${ico(p.ico)}<div><h3>${p.nome}</h3><p>${p.t}</p></div></a>`).join("")}</div></section>
+  <section class="sec wrap">${cabec("como funciona a compra", "Paga, baixa, conecta ao Claude. Em dez minutos <span class='ac'>tá rodando.</span>")}${comoFunciona}</section>
+  <section class="sec wrap">${cabec("quem faz", "Casa criativa de Salvador, <span class='ac'>desde 2016.</span>", "Quem monta cada sistema já passou pelo cansaço de quem compra. Por isso cada kit vem com passo a passo e nada vem com enrolação. Antes se chamava Nebu. Mudou o nome, ficou o CNPJ e o jeito de trabalhar.")}
+    <div class="acao"><a class="lnk" href="#sobre">Conhecer a casa</a></div></section>
+  <section class="sec wrap"><div class="viva"><h2>Começa pelo seu perfil.</h2><div class="dir"><p>O Ajeita Meu Insta mostra onde o perfil perde gente e escreve o que falta. Se o seu já explica o que você vende, vai direto pro Kit Core.</p>
+    <div class="acao">${vai("Ver o Ajeita Meu Insta · R$ 19,90", "kit-ajeita", "btn--branco")}${vai("Ver o Kit Core · R$ 37,90", "kit-core", "btn--contorno-b")}</div></div></div></section>`;
+
+  V.kits = () => `
+  <section class="hero hero--menor wrap"><div class="hero-grid">
+    <h1>Você não precisa de mais uma ferramenta. Precisa de um sistema que <span class="ac">já sabe o que fazer.</span></h1>
+    <p class="sub">Cada kit é uma pasta que você conecta ao Claude ou ao Codex. Instala hoje e usa hoje.</p>
+    <div class="acao"><a class="btn btn--cheio" href="#kits-lista" data-ancora="kits-lista">Ver os kits <span aria-hidden="true">↓</span></a><a class="lnk" href="#kits-como" data-ancora="kits-como">Como funciona</a></div>
+  </div></section>
+  <section class="sec wrap" id="kits-lista">${cabec("escolha o seu", "Abre a página de cada kit pra ver o que vem, pra quem é e o <span class='ac'>preço.</span>")}${listaKits()}
+    <p class="nota">Não sabe qual? <a class="lnk" href="#quiz">Fazer o quiz de 2 minutos</a></p></section>
+  <section class="sec wrap" id="kits-como">${cabec("como funciona", "Como <span class='ac'>funciona.</span>")}${comoFunciona}</section>
+  <section class="sec wrap">${cabec("dúvidas", "Perguntas que sempre <span class='ac'>aparecem.</span>")}${faq(KITS.core.faq)}</section>
+  <section class="sec wrap"><div class="viva"><h2>Ideia boa merece virar alguma coisa.</h2><div class="dir"><p>Escolhe um kit pra instalar hoje, ou conta o seu caso se precisar de um sistema montado.</p>
+    <div class="acao">${vai("Escolher um kit", "kits-lista", "btn--branco").replace('href="#kits-lista"', 'href="#kits-lista" data-ancora="kits-lista"')}${vai("Sistemas sob medida", "sistemas", "btn--contorno-b")}</div></div></div></section>`;
+
+  V.kit = k => `
+  <section class="hero hero--menor wrap"><div class="hero-grid">
+    <h1>${k.h1[0]}<span class="ac">${k.h1[1]}</span></h1>
+    <p class="sub">${k.lead}</p>
+    <div class="acao">${btnSaida("Comprar o " + k.nome, "Checkout (Asaas) · " + k.asaas, "btn--cheio")}<a class="lnk" href="#k-leva" data-ancora="k-leva">Ver o que vem ↓</a></div>
+    <p class="rotulo" style="grid-column:1/-1;margin-top:1.5rem">funciona no Claude e no Codex · pagamento único · 7 dias pra desistir</p>
+  </div></section>
+  <section class="sec wrap">${cabec("cenário", esc(k.cenario[0]))}<div class="duas"><div></div><p>${esc(k.cenario[1])}</p></div></section>
+  <section class="sec wrap">${cabec("pra quem é", "Pra quem é o <span class='ac'>" + k.nome + ".</span>")}
+    <ul class="linhas">${k.pra.map((x, i) => `<li class="linha linha--2" style="grid-template-columns:3rem 1fr 1.5fr"><span class="n">0${i + 1}</span><h3>${esc(x[0])}</h3><p class="d">${esc(x[1])}</p></li>`).join("")}</ul></section>
+  <section class="sec wrap" id="k-leva">${cabec("o que você leva", "Do começo ao <span class='ac'>resultado.</span>")}
+    <div class="g3">${k.leva.map(([t, d]) => `<div class="mod">${ico(icoLeva(t))}<div><h3>${esc(t)}</h3><p>${esc(d)}</p></div></div>`).join("")}</div>
+    <div class="acao" style="margin-top:1.5rem">${btnSaida("Comprar o " + k.nome, "Checkout (Asaas) · " + k.asaas, "btn--cheio")}</div></section>
+  <section class="sec wrap">${cabec("depois", "O próximo passo, <span class='ac'>quando fizer sentido.</span>")}
+    <div class="mod mod--forte"><p>${esc(k.depois.frase)}</p><div class="acao">${k.depois.id === "medida" ? vai("Ver os sistemas", "sistemas") : vai("Ver o " + KITS[k.depois.id].nome, ROTA_KIT[k.depois.id])}</div></div></section>
+  <section class="sec wrap">${cabec("como instala", "Sem terminal.")}${comoFunciona}
+    <div class="duas" style="margin-top:2rem"><div><p class="rotulo">o que você precisa</p></div><ul class="lista-simples">${k.precisa.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div></section>
+  <section class="sec wrap"><div class="viva"><div style="grid-column:1/span 6"><p class="rotulo" style="color:var(--sobre-destaque-2)">investimento</p><h2 style="margin-top:.6rem">${k.nome}</h2></div>
+    <div class="dir"><p style="font:400 clamp(2.5rem,6vw,4.5rem)/1 var(--sans);letter-spacing:-.05em;color:#fff">${k.preco}</p><p>pagamento único · sem mensalidade · 7 dias pra desistir e receber tudo de volta</p>
+    <div class="acao">${btnSaida("Comprar o " + k.nome, "Checkout (Asaas) · " + k.asaas, "btn--branco")}</div></div></div></section>
+  <section class="sec wrap">${cabec("dúvidas", "Perguntas antes de <span class='ac'>comprar.</span>")}${faq(k.faq)}</section>`;
+
+  /* ---- sistemas ---- */
+  V.sistemas = () => {
+    const r = RAMOS.find(x => x.id === S.ramo) || RAMOS[0];
+    return `
+  <section class="hero hero--menor wrap"><div class="hero-grid">
+    <h1>Um painel feito pro seu <span class="ac">tipo de trabalho.</span></h1>
+    <p class="sub">Hoje você corre entre planilha, WhatsApp e caderno pra saber o que fazer. Escolhe o seu ramo, vê o painel que a gente monta no lugar e usa com as ferramentas que você já tem.</p>
+  </div></section>
+  <section class="sec wrap" id="s-ramos">${cabec("sistemas e plataformas", "Escolhe o <span class='ac'>seu ramo.</span>")}
+    <div style="display:grid;grid-template-columns:repeat(12,1fr);gap:var(--gutter)" class="s-dois">
+      <ul class="linhas" style="grid-column:1/span 5">${RAMOS.map(x => `<li><button class="linha linha--2" style="grid-template-columns:1fr auto" data-ramo-sel="${x.id}" aria-pressed="${x.id === S.ramo}"><h3 class="com-ico">${ico(x.ico)}<span>${x.nome}</span></h3></button></li>`).join("")}</ul>
+      <div style="grid-column:7/span 6;display:grid;gap:var(--gutter)" id="ramo-det" aria-live="polite">
+        <div class="mod mod--forte"><h3>${r.t}</h3>
+          <p class="rotulo">pra quem é</p><p style="color:var(--texto)">${r.quem}</p>
+          <p class="rotulo">o que o painel mostra</p><p style="color:var(--texto)">${r.mostra}</p>
+          <p class="rotulo">o que você decide</p><p style="color:var(--texto)">${r.decide}</p>
+          <div class="acao"><a class="btn btn--cheio" href="#contato" data-contato="Quero um painel pro meu ramo: ${esc(r.nome)}.">${r.cta} <span class="seta" aria-hidden="true">→</span></a></div></div>
+        <div class="quadro" style="min-height:220px"><p>tela de exemplo · ${esc(r.nome)}</p></div></div></div>
+    <p class="nota">Telas de exemplo, com nomes, valores e conversas inventados.</p></section>
+  <section class="sec wrap" id="s-plat">${cabec("plataformas da casa", "Três já estão <span class='ac'>no ar.</span>", "Cada uma resolve um trabalho só. Escolhe a do seu.")}
+    <div class="g3">${PLAT.map(p => `<div class="mod" id="plat-${p.id}"><div class="tm"><p class="rotulo">${p.tag}</p>${ico(p.ico)}</div><div><h3>${p.nome}</h3><p style="margin-top:.5rem">${p.t}</p><p style="margin-top:.5rem">${p.d}</p></div>
+      <div class="acao">${btnSaida(p.cta, p.dest)}</div></div>`).join("")}</div></section>
+  <section class="sec wrap"><div class="viva"><h2>Seu trabalho não coube em nenhum desses?</h2><div class="dir"><p>Conta o que você faz e onde trava. A gente conversa e vê se faz sentido montar um sistema sob medida.</p>
+    <div class="acao"><a class="btn btn--branco" href="#contato" data-contato="Quero conversar sobre um sistema sob medida.">Conversar sobre o meu caso <span class="seta" aria-hidden="true">→</span></a><a class="lnk" style="color:#fff" href="#quiz">Ou faz o quiz primeiro</a></div></div></div></section>`;
+  };
+
+  /* ---- sobre ---- */
+  V.sobre = () => `
+  <section class="hero hero--menor wrap"><div class="hero-grid">
+    <h1>Oi, eu sou a Mozi. <span class="ac">Diretora criativa.</span></h1>
+    <p class="sub">Eu penso, a Cuida faz. Monto sistema pra quem cria viver em paz, junto com a própria espiritualidade, e receber com consistência sem se esgotar. Já passei pelo cansaço de quem compra aqui. Por isso o que sai da casa leva em conta corpo, cabeça, fé, trabalho e boleto.</p>
+  </div></section>
+  <section class="sec wrap">${cabec("a casa", "Desde 2016, antes chamada <span class='ac'>Nebu.</span>")}
+    <div class="duas"><div><div class="recado-slot" role="img" aria-label="Espaço do recado à mão, escrito pela Mozi" style="border:1px dashed var(--destaque);border-radius:var(--raio-mini);color:var(--destaque);padding:1rem;font:400 var(--t-rotulo)/1.5 var(--mono);letter-spacing:.06em;text-transform:uppercase">espaço do recado à mão · escrito pela Mozi</div></div>
+    <div style="display:grid;gap:1rem"><p>Começou em Salvador, em 2016, com o nome de Nebu. Teve boné, canga, kit, consultoria e identidade visual, tudo feito pensando em quem ia usar.</p><p>O nome virou Cuida. O CNPJ, a mão e a teimosia com acabamento continuam.</p><p>O método é a sevirologia: se virar com o que tem e entregar sem cara de improviso.</p></div></div></section>
+  <section class="sec wrap">${cabec("o que a Cuida faz", "Toda a vida <span class='ac'>com você.</span>")}
+    <ul class="linhas">${[["Cura", "Cabeça, emoção e espírito. Autoconhecimento sem guru."], ["Sustenta", "Dinheiro, operação e tempo. Sistemas pra quem cria, design e site."], ["Ensina", "Trabalho e autonomia. Kits, agentes de IA e o processo mostrado por dentro."], ["Encanta", "Boné, canga, camisa e humor. A parte que dá gosto de usar e de mostrar."]].map(([t, d]) => `<li class="linha linha--2" style="grid-template-columns:1fr 2fr"><h3>${t}</h3><p class="d">${d}</p></li>`).join("")}</ul></section>
+  <section class="sec wrap">${cabec("pra onde vai", "Casa <span class='ac'>Cuida.</span>", "")}
+    <div class="duas"><div></div><p class="forte">Uma residência de arte periférica na Bahia, com tempo, estrutura, recurso e rede pra quem cria. Ainda não existe: é a meta, com prazo de cinco anos. Cada trabalho da casa ajuda a chegar lá.</p></div></section>
+  <section class="sec wrap"><div class="viva"><h2>Começa por onde aperta.</h2><div class="dir"><p>Kit pra instalar hoje ou sistema montado pro seu trabalho.</p><div class="acao">${vai("Ver os kits", "kits", "btn--branco")}${vai("Ver os sistemas", "sistemas", "btn--contorno-b")}</div></div></div></section>`;
+
+  /* ---- contato ---- */
+  function msgContato() {
+    const c = S.contato; const partes = ["Oi, aqui é " + (c.nome || "[nome]") + " (" + (c.email || "[e-mail]") + ")."];
+    if (c.msg) partes.push(c.msg);
+    if (S.quizResumo) partes.push("\nResultado do quiz:\n" + S.quizResumo);
+    return partes.join("\n");
+  }
+  V.contato = () => {
+    const c = S.contato, e = c.erros;
+    if (c.enviado) return `
+    <section class="hero hero--menor wrap"><div class="hero-grid"><h1>Quase lá. <span class="ac">Falta o WhatsApp.</span></h1>
+      <p class="sub">A mensagem já está escrita. Só falta apertar enviar por lá.</p></div></section>
+    <section class="sec wrap"><div class="bolha" role="status">${esc(msgContato())}</div>
+      <div class="acao" style="margin-top:1.5rem">${btnSaida("Abrir o WhatsApp", "WhatsApp da Cuida · (71) 99655-1316 · mensagem já escrita", "btn--cheio")}<button class="lnk" data-act="contato-editar">Editar a mensagem</button></div></section>`;
+    return `
+  <section class="hero hero--menor wrap"><div class="hero-grid"><h1>Fala com <span class="ac">a gente.</span></h1>
+    <p class="sub">Conta o que você precisa e onde trava. A gente responde em até um dia útil.</p></div></section>
+  <section class="sec wrap"><div class="duas" style="align-items:start">
+    <form class="form" id="f-contato" novalidate style="grid-column:1/span 6;max-width:none">
+      <div class="campo"><label for="c-nome">Nome</label><input id="c-nome" autocomplete="name" value="${esc(c.nome)}" ${e.nome ? 'aria-invalid="true" aria-describedby="e-nome"' : ""}>${e.nome ? `<p class="erro" id="e-nome" role="alert">${e.nome}</p>` : ""}</div>
+      <div class="campo"><label for="c-email">E-mail</label><input id="c-email" type="email" autocomplete="email" value="${esc(c.email)}" ${e.email ? 'aria-invalid="true" aria-describedby="e-email"' : ""}>${e.email ? `<p class="erro" id="e-email" role="alert">${e.email}</p>` : ""}</div>
+      <div class="campo"><label for="c-msg">O que você precisa</label><textarea id="c-msg" ${e.msg ? 'aria-invalid="true" aria-describedby="e-msg"' : ""}>${esc(c.msg)}</textarea>${e.msg ? `<p class="erro" id="e-msg" role="alert">${e.msg}</p>` : ""}
+        ${S.quizResumo ? `<p class="ajuda">O resultado do seu quiz vai junto na mensagem.</p>` : ""}</div>
+      <div class="acao"><button class="btn btn--cheio" type="submit">Enviar <span class="seta" aria-hidden="true">→</span></button></div>
+      <p class="ajuda" style="font-size:.8125rem;color:var(--texto-2)">Enviar abre o WhatsApp com a mensagem já escrita. Só falta apertar enviar por lá.</p>
+    </form>
+    <div class="linhas" style="grid-column:8/span 5;display:block"><div class="linha linha--2" style="grid-template-columns:8rem 1fr"><span class="rotulo com-ico">${ico("mail", "ico-peq")} e-mail</span><span>oi@cuidacompany.com.br</span></div><div class="linha linha--2" style="grid-template-columns:8rem 1fr"><span class="rotulo com-ico">${ico("camera", "ico-peq")} instagram</span><span>@cuida.company · @big.mozi</span></div><div class="linha linha--2" style="grid-template-columns:8rem 1fr"><span class="rotulo com-ico">${ico("chat", "ico-peq")} whatsapp</span><span>(71) 99655-1316</span></div></div>
+  </div></section>`;
+  };
+
+  /* ---- quiz ---- */
+  V.quiz = () => {
+    const z = S.quiz;
+    if (z.passo < 0) return `
+    <section class="hero hero--menor wrap"><div class="hero-grid"><p class="rotulo" style="grid-column:1/-1;margin-bottom:1rem">quiz · 2 minutos</p>
+      <h1>Por onde começar com <span class="ac">a Cuida?</span></h1>
+      <p class="sub">Seis perguntas sobre onde você está, o que quer resolver e quanto cabe agora. No fim, a gente indica um caminho.</p>
+      <div class="acao"><button class="btn btn--cheio" data-act="quiz-ini">Começar <span class="seta" aria-hidden="true">→</span></button></div></div></section>`;
+    if (z.fim) return resultado();
+    const q = Q[z.passo], sel = z.resp[q.id];
+    return `
+    <section class="hero hero--menor wrap"><div class="hero-grid">
+      <div class="quiz-prog" style="grid-column:1/-1" aria-hidden="true">${Q.map((_, i) => `<i class="${i <= z.passo ? "on" : ""}"></i>`).join("")}</div>
+      <p class="rotulo" style="grid-column:1/-1;margin-bottom:1rem">pergunta ${z.passo + 1} de ${Q.length}</p>
+      <h1 style="font-size:clamp(1.875rem,4.6vw,3.75rem)">${esc(q.titulo)}</h1>
+      <p class="sub" style="font-size:1rem">${esc(q.ajuda)}</p>
+      <div class="opcoes" role="radiogroup" aria-label="${esc(q.titulo)}" style="grid-column:1/-1">${q.op.map(([v, r]) => `<button class="op" role="radio" aria-checked="${String(sel) === String(v)}" data-op="${v}"><span class="bola"></span><span>${esc(r)}</span></button>`).join("")}</div>
+      <div class="quiz-nav" style="grid-column:1/-1"><button class="btn" data-act="quiz-volta">← Voltar</button><button class="btn btn--cheio" data-act="quiz-segue" ${sel === undefined ? "disabled" : ""}>${z.passo === Q.length - 1 ? "Ver o meu caminho" : "Continuar"} <span class="seta" aria-hidden="true">→</span></button></div>
+    </div></section>`;
+  };
+  function resumoQuiz(r, ind) {
+    return ["Nível: " + r.nivel + " · " + NIVEIS[r.nivel][0], "Ramo: " + opRot("ramo", r.ramo), "Quer resolver: " + opRot("foco", r.foco), "Tempo: " + opRot("tempo", r.tempo), "Investimento: " + opRot("investimento", r.investimento), "Claude/Codex: " + opRot("claude", r.claude), "Caminho indicado: " + CAM[ind.id].nome].join("\n");
+  }
+  function resultado() {
+    const r = S.quiz.resp, ind = indica(r), c = CAM[ind.id], n = NIVEIS[r.nivel];
+    S.quizResumo = resumoQuiz(r, ind); S.quizCaminho = c.nome;
+    const rows = [["nível", r.nivel + " · " + n[0]], ["ramo", opRot("ramo", r.ramo)], ["quer resolver", opRot("foco", r.foco)], ["tempo", opRot("tempo", r.tempo)], ["investimento", opRot("investimento", r.investimento)], ["claude ou codex", opRot("claude", r.claude)]];
+    const botaoPrim = c.contato ? `<a class="btn btn--branco" href="#contato" data-contato="Fiz o quiz e quero conversar sobre um sistema sob medida.">Conversar sobre o meu caso <span class="seta" aria-hidden="true">→</span></a>`
+      : c.kit ? btnSaida("Comprar o " + c.nome, "Checkout (Asaas) · " + c.comprar, "btn--branco") : btnSaida(c.comprarRot, c.comprar, "btn--branco");
+    const d = ind.depois && CAM[ind.depois];
+    return `
+    <section class="hero hero--menor wrap"><div class="hero-grid">
+      <p class="rotulo" style="grid-column:1/-1;margin-bottom:1rem">seu resultado</p>
+      <h1>Nível ${r.nivel}. <span class="ac">${n[0]}.</span></h1><p class="sub">${n[1]}</p></div></section>
+    <section class="sec wrap"><div class="res-grid"><ul class="linhas">${rows.map(([a, b]) => `<li class="linha linha--2" style="grid-template-columns:8rem 1fr"><span class="rotulo">${a}</span><span>${esc(b)}</span></li>`).join("")}</ul>
+      <p class="txt">Isso é o que você respondeu. O caminho abaixo sai dessas seis respostas, sem cobrança nenhuma.</p></div>
+      <div class="viva" style="display:block"><div class="res-viva"><p class="rotulo" style="color:var(--sobre-destaque-2)">caminho indicado</p><h2>${c.nome}</h2>
+        <p style="font:400 1rem/1 var(--mono);color:#fff">${c.precoTxt}</p><p>${c.porque}</p><p>${c.pede}</p>
+        ${ind.avisos.map(a => `<p class="aviso">${esc(a)}</p>`).join("")}
+        <div class="acao">${botaoPrim}${c.ver[1] !== "sistemas" || true ? `<a class="btn btn--contorno-b" href="#${c.ver[1]}" ${["ether", "orbitas", "laroia"].includes(ind.id) ? `data-plat="${ind.id}"` : ""}>${c.ver[0]} <span class="seta" aria-hidden="true">→</span></a>` : ""}</div>
+        ${d ? `<p><strong style="color:#fff">Depois:</strong> ${esc(ind.frase)} <a class="lnk" style="color:#fff" href="#${ind.depois === "medida" ? "sistemas" : ROTA_KIT[ind.depois] || "sistemas"}">Ver ${d.nome}</a></p>` : ""}</div></div>
+      <div class="acao" style="margin-top:1.5rem"><button class="lnk" data-act="quiz-refaz">Refazer o quiz</button></div></section>`;
+  }
+
+  /* ---- área de clientes ---- */
+  const barraCl = (voltar) => `<div class="cl-barra"><span>${voltar ? `<a href="#${voltar[0]}">← ${voltar[1]}</a>` : "área de clientes"}</span>${S.area.logado ? `<ul><li><a href="#area-painel">início</a></li><li><button class="lnk" style="font-size:.8125rem" data-act="area-sai">sair</button></li></ul>` : ""}</div>`;
+  V.area = () => {
+    const a = S.area;
+    if (a.logado) { location.hash = "area-painel"; return ""; }
+    const cod = a.etapa === "codigo";
+    return `<section class="hero hero--menor wrap"><div class="hero-grid" style="display:block">${barraCl()}
+      <h1>${cod ? "olha seu <span class='ac'>e-mail.</span>" : "entra na <span class='ac'>sua conta.</span>"}</h1>
+      <p class="sub" style="margin-top:1.5rem;max-width:34rem">${cod ? "Mandamos um link e um código pra " + esc(a.email) + "." : "Usa o e-mail que você passou pra Cuida."}</p>
+      <p class="aviso-demo" style="margin-top:1.5rem">protótipo: qualquer e-mail entra, e qualquer código de 6 números vale.</p>
+      <form class="form" id="f-login" novalidate>
+        ${cod ? `<div class="campo"><label for="l-cod">Código do e-mail</label><input id="l-cod" inputmode="numeric" autocomplete="one-time-code" placeholder="123456" ${a.erro ? 'aria-invalid="true" aria-describedby="l-e"' : ""}><p class="ajuda">Vem no mesmo e-mail do link. Se o link abrir em outro navegador ele não entra: usa o código.</p>${a.erro ? `<p class="erro" id="l-e" role="alert">${a.erro}</p>` : ""}</div>
+        <div class="acao"><button class="btn btn--cheio" type="submit">Entrar</button><button type="button" class="lnk" data-act="area-reenvia">Mandar de novo</button><button type="button" class="lnk" data-act="area-outro">Usar outro e-mail</button></div>`
+        : `<div class="campo"><label for="l-email">Seu e-mail</label><input id="l-email" type="email" autocomplete="email" value="${esc(a.email)}" ${a.erro ? 'aria-invalid="true" aria-describedby="l-e"' : ""}>${a.erro ? `<p class="erro" id="l-e" role="alert">${a.erro}</p>` : ""}</div>
+        <div class="acao"><button class="btn btn--cheio" type="submit">Receber link e código</button></div>`}
+      </form></div></section>`;
+  };
+  V["area-painel"] = () => {
+    if (!S.area.logado) { location.hash = "area"; return ""; }
+    const qs = S.area.quests;
+    const rot = q => q.status === "enviado" ? "Ver respostas" : q.status === "em_andamento" ? "Continuar" : "Responder";
+    return `<section class="hero hero--menor wrap"><div class="hero-grid" style="display:block">${barraCl()}
+      <p class="aviso-demo">conta de exemplo · nomes e dados inventados</p>
+      <h1 style="font-size:clamp(2rem,5vw,4rem)">Estúdio <span class="ac">Exemplo.</span></h1></div></section>
+    <section class="sec wrap">${cabec("sistemas", "Seus <span class='ac'>apps.</span>")}
+      <ul class="linhas">${[["Painel de conteúdo", "ativo", "Abrir app"], ["Atendimento no WhatsApp", "em_implantacao", "Abrir (preview)"]].map(([t, s, b]) => `<li class="linha linha--cl"><h3 class="com-ico">${ico("layout")}<span>${t}</span></h3><span class="chip" data-s="${s}">${STATUS[s]}</span><a class="btn btn--peq ${s === "ativo" ? "btn--cheio" : ""}" href="#area-app">${b}</a></li>`).join("")}</ul></section>
+    <section class="sec wrap">${cabec("questionários", "O que a Cuida <span class='ac'>precisa de você.</span>")}
+      <ul class="linhas">${qs.map(q => `<li class="linha linha--cl"><h3 class="com-ico">${ico(q.status === "enviado" ? "check" : "file")}<span>${q.titulo}</span></h3><span class="chip" data-s="${q.status}">${STATUS[q.status]}</span><a class="btn btn--peq" href="#area-questionario" data-q="${q.id}">${rot(q)}<span class="sr">: ${q.titulo}</span></a></li>`).join("")}</ul></section>
+    <section class="sec wrap">${cabec("docs", "O que a Cuida <span class='ac'>já entregou.</span>")}
+      <ul class="linhas">${["Diagnóstico do perfil", "Proposta do painel"].map(t => `<li class="linha linha--cl"><h3 class="com-ico">${ico("file")}<span>${t}</span></h3><span class="rotulo">html</span><a class="btn btn--peq" href="#area-doc">Abrir</a></li>`).join("")}</ul></section>`;
+  };
+  V["area-questionario"] = () => {
+    if (!S.area.logado) { location.hash = "area"; return ""; }
+    const q = S.area.quests.find(x => x.id === S.area.q) || S.area.quests[0], ro = q.status === "enviado";
+    return `<section class="hero hero--menor wrap"><div class="hero-grid" style="display:block">${barraCl(["area-painel", "voltar pra conta"])}
+      <div style="display:flex;gap:1rem;align-items:center;flex-wrap:wrap"><h1 style="font-size:clamp(2rem,5vw,4rem)">${q.titulo}</h1><span class="chip" data-s="${q.status}">${STATUS[q.status]}</span></div>
+      <form class="form" id="f-quest" novalidate style="margin-top:2rem">${q.campos.map(([p, v], i) => `<div class="campo"><label for="qq-${i}">${esc(p)}</label><textarea id="qq-${i}" style="min-height:90px" ${ro ? "readonly" : ""}>${esc(v)}</textarea></div>`).join("")}
+        ${ro ? `<p class="ajuda" style="color:var(--texto-2)">Enviado. A Cuida já recebeu as suas respostas.</p>` : `<div class="acao"><button class="btn btn--cheio" type="submit" data-envia="1">Enviar</button><button class="btn" type="button" data-act="quest-salva">Salvar e continuar depois</button></div>`}
+      </form></div></section>`;
+  };
+  V["area-app"] = () => S.area.logado ? `<section class="hero hero--menor wrap"><div class="hero-grid" style="display:block">${barraCl(["area-painel", "voltar pra conta"])}<h1 style="font-size:clamp(2rem,5vw,4rem)">Painel de <span class="ac">conteúdo.</span></h1>
+    <div class="quadro" style="margin-top:2rem"><p>aqui abre o app embutido da cliente</p></div>
+    <p class="nota">Se o app não aparecer aqui dentro, usa o botão pra abrir em nova aba.</p><div class="acao" style="margin-top:1rem">${btnSaida("Abrir em nova aba", "App da cliente · abre em outra aba", "btn--peq")}</div></div></section>` : (location.hash = "area", "");
+  V["area-doc"] = () => S.area.logado ? `<section class="hero hero--menor wrap"><div class="hero-grid" style="display:block">${barraCl(["area-painel", "voltar pra conta"])}<h1 style="font-size:clamp(2rem,5vw,4rem)">Diagnóstico do <span class="ac">perfil.</span></h1>
+    <div class="quadro" style="margin-top:2rem"><p>doc em html, aberto isolado</p></div><p class="nota">Esta página abre isolada: não vê a sua conta e não guarda nada neste navegador.</p></div></section>` : (location.hash = "area", "");
+
+  /* ============ MOVIMENTO: revelação ao rolar ============ */
+  const REDUZ = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let IO = null;
+  if (!REDUZ && "IntersectionObserver" in window) {
+    document.documentElement.classList.add("anim");
+    IO = new IntersectionObserver(es => es.forEach(en => {
+      if (!en.isIntersecting) return;
+      const el = en.target; IO.unobserve(el); el.classList.add("in");
+      setTimeout(() => el.classList.remove("rv", "in"), 1400);   // libera o hover depois da entrada
+    }), { threshold: .12, rootMargin: "0px 0px -6% 0px" });
+  }
+  function movimento() {
+    if (!IO) return;
+    $$("#main .cab, #main .linhas > li, #main .g2 > *, #main .g3 > *, #main .g4 > *, #main .passos > *, #main .duas, #main .viva, #main .faq details, #main .quadro, #main .bolha, #main .res-grid, #main .form").forEach(el => {
+      if (el.closest(".reel")) return;
+      const i = [...el.parentElement.children].indexOf(el);
+      el.style.setProperty("--d", Math.min(i, 5) * 55 + "ms");
+      el.classList.add("rv"); IO.observe(el);
+    });
+  }
+  function entra() { const m = $("#main"); m.classList.remove("entra"); void m.offsetWidth; m.classList.add("entra"); }
+
+  /* ============ ABERTURA COM SCROLL ============ */
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const ease = t => 1 - Math.pow(1 - t, 3);
+  let R = null;
+  function initReel() {
+    const reel = $("#reel"); if (!reel) { R = null; return; }
+    const reduzir = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    R = { reel, big: $(".reel-big"), rows: $(".reel-rows"), linhas: $$(".reel-linha"), dirs: [-1, 1, -1], foco: [.30, .56, .22], T0: 0, centros: [], larg: [], ult: [] };
+    reel.classList.add("js");
+    if (reduzir) reel.classList.add("estatico");
+    medidaReel(); desenhaReel(reduzir ? 1 : null);
+  }
+  function medidaReel() {
+    if (!R) return;
+    R.big.style.transform = "none"; R.T0 = R.big.offsetTop;
+    R.centros = R.linhas.map(l => $$("span", l).map(s => s.offsetLeft + s.offsetWidth / 2));
+    R.larg = R.linhas.map(l => l.scrollWidth);
+    R.stageH = $(".reel-stage").offsetHeight;
+  }
+  function desenhaReel(forca) {
+    if (!R) return;
+    const rect = R.reel.getBoundingClientRect(), topoH = $(".barra").offsetHeight;
+    const total = Math.max(1, rect.height - R.stageH);
+    const p = forca !== null && forca !== undefined ? forca : clamp((topoH - rect.top) / total, 0, 1);
+    const e = ease(clamp(p / .36, 0, 1));
+    const k = 1 - e * .84, dy = (6 - R.T0) * e;
+    R.big.style.transform = `translate3d(0,${dy}px,0) scale(${k})`;
+    const r = clamp((p - .2) / .2, 0, 1);
+    R.rows.style.opacity = r; R.rows.style.transform = `translateY(${(1 - r) * 36}px)`;
+    const q = clamp((p - .3) / .7, 0, 1), W = innerWidth, margem = Math.max(16, W * .04);
+    R.linhas.forEach((l, i) => {
+      const trav = Math.max(0, R.larg[i] - W + margem * 2);
+      const x = R.dirs[i] < 0 ? margem - q * trav : margem - (1 - q) * trav;
+      l.style.transform = `translate3d(${x}px,0,0)`;
+      const alvo = W * R.foco[i]; let melhor = 0, d = 1e9;
+      R.centros[i].forEach((c, j) => { const dd = Math.abs(x + c - alvo); if (dd < d) { d = dd; melhor = j; } });
+      if (R.ult[i] !== melhor) { R.ult[i] = melhor; $$("span", l).forEach((s, j) => s.classList.toggle("on", j === melhor)); }
+    });
+  }
+  let rafR = 0;
+  addEventListener("scroll", () => { if (!R || R.reel.classList.contains("estatico")) return; cancelAnimationFrame(rafR); rafR = requestAnimationFrame(() => desenhaReel()); }, { passive: true });
+  addEventListener("resize", () => { if (!R) return; medidaReel(); desenhaReel(R.reel.classList.contains("estatico") ? 1 : null); });
+
+  /* ============ ROTEADOR ============ */
+  const ROTAS = ["home", "kits", "kit-ajeita", "kit-core", "kit-basic", "kit-pro", "sistemas", "sobre", "contato", "quiz", "area", "area-painel", "area-questionario", "area-app", "area-doc"];
+  const TITULOS = { home: "início", kits: "kits", sistemas: "sistemas", sobre: "sobre", contato: "contato", quiz: "quiz", area: "área de clientes" };
+  let rotaAtual = "";
+  function rota() {
+    let r = (location.hash || "#home").slice(1);
+    if (!ROTAS.includes(r)) { if (["kits-lista", "kits-como", "k-leva", "s-ramos", "s-plat"].includes(r)) return; r = "home"; }
+    const novo = r !== rotaAtual;
+    if (r === "quiz" && novo && rotaAtual !== "quiz") { /* entra no quiz: mantém o estado, o "refazer" zera */ }
+    rotaAtual = r;
+    const kit = r.startsWith("kit-") ? Object.values(KITS).find(k => k.route === r) : null;
+    const html = kit ? V.kit(kit) : V[r]();
+    if (html === "") return;
+    $("#main").innerHTML = html;
+    document.title = (kit ? kit.nome : (TITULOS[r] || "área de clientes")) + " · Cuida · protótipo A+B";
+    $$("#nav a, .topo .cl").forEach(a => { const on = a.dataset.r.split(" ").includes(r); on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"); });
+    $("#nav").classList.remove("aberto"); $("#menu").setAttribute("aria-expanded", "false");
+    if (S.trilha[S.trilha.length - 1] !== r) S.trilha.push(r);
+    if (novo) { window.scrollTo(0, 0); $("#main").focus({ preventScroll: true }); }
+    initReel(); movimento(); if (novo) entra();
+    mapa();
+    if (r === "sistemas" && S.rolar) { const id = S.rolar; S.rolar = null; setTimeout(() => { const el = $("#" + id); el && el.scrollIntoView({ behavior: "smooth", block: "start" }); }, 30); }
+  }
+
+  /* ============ MAPA DOS FLUXOS (ferramenta de revisão) ============ */
+  const FLUXOS = [
+    ["1 · descoberta e compra", [["home", "home"], ["kits", "kits"], ["kit-ajeita", "kit-ajeita"], ["checkout ↗", "#"]]],
+    ["2 · quiz", [["quiz", "quiz"], ["kit indicado", "kit-core"], ["ou contato", "contato"]]],
+    ["3 · sistema sob medida", [["sistemas", "sistemas"], ["contato", "contato"], ["whatsapp ↗", "#"]]],
+    ["4 · contato direto", [["contato", "contato"], ["whatsapp ↗", "#"]]],
+    ["5 · área de clientes", [["login", "area"], ["conta", "area-painel"], ["questionário", "area-questionario"], ["app", "area-app"], ["doc", "area-doc"]]],
+    ["6 · outras páginas", [["sobre", "sobre"], ["edita basic", "kit-basic"], ["edita pro", "kit-pro"]]]
+  ];
+  function mapa() {
+    const el = $("#mapa"); if (el.hidden) return;
+    el.innerHTML = `<h2>mapa dos fluxos</h2><ol>${FLUXOS.map(([t, ps]) => `<li><b>${t}</b><div class="passo">${ps.map(([n, r], i) => `${i ? "<span>→</span>" : ""}${ROTAS.includes(r) ? `<button data-go="${r}" ${r === rotaAtual ? 'aria-current="true"' : ""}>${n}</button>` : `<button data-go-fake="${r}" disabled style="opacity:.5">${n}</button>`}`).join("")}</div></li>`).join("")}</ol>
+    <h2>caminho percorrido</h2><p class="trilha">${S.trilha.slice(-12).join(" → ")}</p>
+    <p class="trilha" style="margin-top:.6rem">Botões com ↗ simulam saídas pra fora do site (checkout, WhatsApp, plataformas). Nada é enviado.</p>`;
+  }
+
+  /* ============ EVENTOS ============ */
+  document.addEventListener("click", e => {
+    const t = e.target.closest("[data-saida]");
+    if (t) { e.preventDefault(); const [a, b] = t.dataset.saida.split("|"); $("#saida-t").textContent = a; $("#saida-d").textContent = b || "No site real, isto abre uma página de outro endereço. Aqui o protótipo para."; $("#saida").hidden = false; $("#saida-ok").focus(); return; }
+    if (e.target.closest("#saida-ok") || e.target.id === "saida") { $("#saida").hidden = true; return; }
+    const ra = e.target.closest("[data-ramo]"); if (ra) { S.ramo = ra.dataset.ramo; S.rolar = "s-ramos"; }
+    const pl = e.target.closest("[data-plat]"); if (pl) { S.rolar = "plat-" + pl.dataset.plat; }
+    const ct = e.target.closest("[data-contato]"); if (ct) { S.contato.msg = ct.dataset.contato; S.contato.enviado = false; }
+    const an = e.target.closest("[data-ancora]"); if (an) { e.preventDefault(); const el = $("#" + an.dataset.ancora); el && el.scrollIntoView({ behavior: "smooth" }); return; }
+    const rs = e.target.closest("[data-ramo-sel]"); if (rs) { S.ramo = rs.dataset.ramoSel; rotaAtual = ""; rota(); return; }
+    const op = e.target.closest("[data-op]"); if (op) { const q = Q[S.quiz.passo]; S.quiz.resp[q.id] = q.id === "nivel" || q.id === "tempo" ? Number(op.dataset.op) : op.dataset.op; $("#main").innerHTML = V.quiz(); const f = $(`[data-op="${op.dataset.op}"]`); f && f.focus(); return; }
+    const q = e.target.closest("[data-q]"); if (q) S.area.q = q.dataset.q;
+    const g = e.target.closest("[data-go]"); if (g) { location.hash = g.dataset.go; return; }
+    const ac = e.target.closest("[data-act]"); if (ac) acao(ac.dataset.act);
+    if (e.target.closest("#menu")) { const n = $("#nav"); const on = n.classList.toggle("aberto"); $("#menu").setAttribute("aria-expanded", on); }
+    if (e.target.closest("#mapa-btn")) { const m = $("#mapa"); m.hidden = !m.hidden; $("#mapa-btn").setAttribute("aria-expanded", String(!m.hidden)); mapa(); }
+  });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") { $("#saida").hidden = true; } });
+  function redesenha() { const y = scrollY; $("#main").innerHTML = (V[rotaAtual] || (() => ""))(); window.scrollTo(0, y); entra(); mapa(); }
+  function acao(a) {
+    const z = S.quiz;
+    if (a === "quiz-ini") { z.passo = 0; z.resp = {}; z.fim = false; S.quizResumo = ""; redesenha(); $("#main").focus(); }
+    else if (a === "quiz-volta") { if (z.passo <= 0) { z.passo = -1; } else { z.passo--; } z.fim = false; redesenha(); }
+    else if (a === "quiz-segue") { if (z.passo === Q.length - 1) { z.fim = true; z.passo = Q.length - 1; } else z.passo++; redesenha(); window.scrollTo(0, 0); }
+    else if (a === "quiz-refaz") { S.quiz = { passo: 0, resp: {}, fim: false }; S.quizResumo = ""; redesenha(); window.scrollTo(0, 0); }
+    else if (a === "contato-editar") { S.contato.enviado = false; redesenha(); }
+    else if (a === "area-sai") { S.area.logado = false; S.area.etapa = "email"; S.area.email = ""; location.hash = "area"; }
+    else if (a === "area-outro") { S.area.etapa = "email"; S.area.erro = ""; redesenha(); }
+    else if (a === "area-reenvia") { S.area.erro = "Mandamos de novo. Confere a caixa de spam."; redesenha(); }
+    else if (a === "quest-salva") { const q = S.area.quests.find(x => x.id === S.area.q); lerQuest(q); if (q.status === "nao_iniciado" && q.campos.some(c => c[1])) q.status = "em_andamento"; location.hash = "area-painel"; }
+  }
+  function lerQuest(q) { q.campos.forEach((c, i) => { const el = $("#qq-" + i); if (el) c[1] = el.value; }); }
+  document.addEventListener("input", e => {
+    if (e.target.id === "c-nome") S.contato.nome = e.target.value;
+    if (e.target.id === "c-email") S.contato.email = e.target.value;
+    if (e.target.id === "c-msg") S.contato.msg = e.target.value;
+  });
+  document.addEventListener("submit", e => {
+    e.preventDefault();
+    if (e.target.id === "f-contato") {
+      const c = S.contato, er = {};
+      if (!c.nome.trim()) er.nome = "Falta o seu nome.";
+      if (!/^\S+@\S+\.\S+$/.test(c.email.trim())) er.email = "Esse e-mail parece incompleto. Confere o formato nome@site.com.";
+      if (!c.msg.trim()) er.msg = "Conta em uma ou duas frases o que você precisa.";
+      c.erros = er;
+      if (!Object.keys(er).length) c.enviado = true;
+      redesenha();
+      const p = $("[aria-invalid='true']"); p && p.focus();
+    } else if (e.target.id === "f-login") {
+      const a = S.area;
+      if (a.etapa === "email") {
+        const v = $("#l-email").value.trim();
+        if (!/^\S+@\S+\.\S+$/.test(v)) { a.email = v; a.erro = "Esse e-mail parece incompleto. Confere o formato nome@site.com."; }
+        else { a.email = v; a.erro = ""; a.etapa = "codigo"; }
+        redesenha(); const f = $("[aria-invalid='true'], #l-cod"); f && f.focus();
+      } else {
+        const v = $("#l-cod").value.replace(/\s/g, "");
+        if (!/^\d{6}$/.test(v)) { a.erro = "O código tem 6 números. Confere o e-mail."; redesenha(); $("#l-cod").focus(); }
+        else { a.erro = ""; a.logado = true; location.hash = "area-painel"; }
+      }
+    } else if (e.target.id === "f-quest") {
+      const q = S.area.quests.find(x => x.id === S.area.q); lerQuest(q);
+      if (e.submitter && e.submitter.dataset.envia) { q.status = "enviado"; redesenha(); }
+    }
+  });
+  window.addEventListener("hashchange", rota);
+  rota();
+})();
+</script>
+</body>
+</html>
