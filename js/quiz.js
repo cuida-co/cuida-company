@@ -28,7 +28,9 @@
   // ---------- regra: qual caminho indicar ----------
   function indica(r) {
     var teto = opcao("investimento", r.investimento).teto;
-    var nivel = Number(r.nivel);
+    // projeto na cabeça conta como nível 1; quem está migrando ou começando do zero também começa pelo /dna, não pelo perfil
+    var projeto = r.nivel === "projeto" || r.ramo === "migrando" || r.ramo === "novo";
+    var nivel = projeto ? 1 : Number(r.nivel);
     var ideal;
     if (r.ramo === "astro" && ["gestao", "repetido", "naosei"].indexOf(r.foco) > -1) ideal = "orbitas";
     else if (r.ramo === "arq" && ["gestao", "repetido", "naosei"].indexOf(r.foco) > -1) ideal = "laroia";
@@ -37,16 +39,16 @@
     else if (r.foco === "video") ideal = (r.ramo === "assessoria" || (nivel >= 3 && Number(r.tempo) >= 2 && teto >= 497)) ? "pro" : "basic";
     else if (r.foco === "marca") ideal = nivel === 1 ? "ajeita" : "core";
     else if (r.foco === "perfil") ideal = "ajeita";
-    else if (r.foco === "projeto") ideal = nivel <= 2 ? "core" : "medida"; // dar o start: no começo, o /dna do Kit Core; com base, conversa sob medida
     else if (r.foco === "migrar") ideal = nivel <= 2 ? "ajeita" : "core"; // o perfil é a vitrine de quem está começando no digital
     else ideal = (nivel <= 2 && r.ramo !== "zap") ? "ajeita" : "medida"; // naosei
 
+    if (projeto && ideal === "ajeita" && ["marca", "naosei", "migrar"].indexOf(r.foco) > -1) ideal = "core"; // projeto novo começa pelo /dna do Kit Core, não pelo perfil
     var c = D.caminhos[ideal];
     // sob medida começa numa conversa, sem custo; só fica de fora de quem pode até R$ 50
     var cabe = ideal === "medida" ? teto > 50 : c.preco <= teto;
     var primario = ideal, depois = D.depois[ideal] && D.depois[ideal].caminho, depoisFrase = D.depois[ideal] && D.depois[ideal].frase, avisos = [];
     if (!cabe) {
-      primario = nivel <= 2 ? "ajeita" : "core";
+      primario = (nivel <= 2 && !projeto) ? "ajeita" : "core";
       depois = ideal;
       depoisFrase = "Quando couber: " + c.nome + ". " + c.porque;
       avisos.push(D.aviso.preco.replace("{ideal}", c.nome).replace("{preco}", isFinite(c.preco) ? "(" + c.precoTxt + ")" : "(que tem orçamento próprio)"));
@@ -62,7 +64,7 @@
     var n = D.niveis[r.nivel];
     return [
       "Resultado do quiz da Cuida",
-      "Nível: " + r.nivel + " · " + n.nome,
+      "Nível: " + n.n + " · " + n.nome + (r.nivel === "projeto" ? " (projeto na cabeça)" : ""),
       "Ramo: " + opcao("ramo", r.ramo).rotulo,
       "Em mente: " + opcao("foco", r.foco).rotulo,
       "Tempo por semana: " + opcao("tempo", Number(r.tempo)).rotulo,
@@ -104,7 +106,7 @@
       var marcado = form.querySelector("input:checked");
       if (!marcado) { erro.hidden = false; campo.classList.add("tem-erro"); lista.querySelector("input").focus(); return; }
       var v = marcado.value;
-      resp[q.id] = (q.id === "nivel" || q.id === "tempo") ? Number(v) : v;
+      resp[q.id] = ((q.id === "nivel" && v !== "projeto") || q.id === "tempo") ? Number(v) : v;
       if (passo < D.perguntas.length - 1) { passo += 1; mostraPergunta(); } else { mostraResultado(); }
     });
     form.addEventListener("change", function () { erro.hidden = true; campo.classList.remove("tem-erro"); });
@@ -123,7 +125,7 @@
     try { sessionStorage.setItem("cuida-quiz", JSON.stringify({ resumo: resumo(resp, ind), caminho: c.nome })); } catch (e) { /* sem storage, segue sem pré-preencher */ }
     limpa(true);
 
-    var titulo = el("h2", { class: "titulo-grande", id: "res-titulo", texto: "Nível " + resp.nivel + ". " + nivel.nome + "." });
+    var titulo = el("h2", { class: "titulo-grande", id: "res-titulo", texto: "Nível " + nivel.n + ". " + nivel.nome + "." });
     var topo = el("div", { class: "res__topo" }, [
       el("p", { class: "mono sec__rotulo", texto: "seu resultado" }),
       titulo,

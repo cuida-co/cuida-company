@@ -13,6 +13,7 @@
       ajuda: "Escolhe a frase que mais parece com a sua semana.",
       opcoes: [
         { valor: 1, rotulo: "Ainda não comecei de verdade. Perfil parado, sem rotina e sem saber o que postar." },
+        { valor: "projeto", rotulo: "Tenho um projeto na cabeça, mas ainda não saiu do papel." },
         { valor: 2, rotulo: "Posto quando dá. Tem conteúdo, mas sem constância e sem direção." },
         { valor: 3, rotulo: "Tenho marca e rotina, mas tudo depende de mim e o dia não fecha." },
         { valor: 4, rotulo: "Já tenho clientes ou equipe, e planilha com conversa não dão mais conta." }
@@ -30,6 +31,8 @@
         { valor: "astro", rotulo: "Atendo com astrologia, tarô ou terapia" },
         { valor: "arq", rotulo: "Trabalho com arquitetura, engenharia ou interiores" },
         { valor: "zap", rotulo: "Vendo ou agendo pelo WhatsApp" },
+        { valor: "migrando", rotulo: "Trabalho em outra área e quero migrar pro digital" },
+        { valor: "novo", rotulo: "Ainda não trabalho com isso: tenho um projeto pra começar" },
         { valor: "outro", rotulo: "Outra coisa" }
       ]
     },
@@ -44,7 +47,6 @@
         { valor: "video", rotulo: "Editar vídeo sem perder dias na linha do tempo", frase: "editar vídeo sem perder dias na linha do tempo" },
         { valor: "gestao", rotulo: "Organizar tarefa, rotina, publi e cobrança num lugar só", frase: "organizar tarefa, rotina, publi e cobrança num lugar só" },
         { valor: "repetido", rotulo: "Passar o trabalho repetido pra um agente ou atendimento automático", frase: "passar o trabalho repetido pra um agente ou atendimento automático" },
-        { valor: "projeto", rotulo: "Dar o start num projeto que hoje está só na cabeça", frase: "dar o start num projeto que hoje está só na cabeça" },
         { valor: "migrar", rotulo: "Migrar pro digital e trabalhar remoto", frase: "migrar pro digital e trabalhar remoto" },
         { valor: "naosei", rotulo: "Não sei. Só sei que está pesado.", frase: "descobrir por onde começar, porque está pesado" }
       ]
@@ -88,10 +90,11 @@
 
   // ---------- níveis ----------
   D.niveis = {
-    1: { nome: "Ponto de partida", texto: "Falta a base: um perfil que explique o que você faz e um jeito simples de aparecer toda semana." },
-    2: { nome: "Em movimento", texto: "Você já mostra o trabalho. Falta constância e direção, pra cada post ter uma função." },
-    3: { nome: "Rodando no braço", texto: "A marca existe e vende, mas tudo passa por você. O que pesa é a operação, não a ideia." },
-    4: { nome: "Hora de sistema", texto: "Tem cliente, equipe ou volume. Planilha e conversa viraram o gargalo: pede um sistema pro seu jeito de trabalhar." }
+    projeto: { n: 1, nome: "Ponto de partida", texto: "Você tem um projeto na cabeça e ainda não deu o primeiro passo. Falta transformar a ideia em marca, oferta e um começo que caiba na sua semana." },
+    1: { n: 1, nome: "Ponto de partida", texto: "Falta a base: um perfil que explique o que você faz e um jeito simples de aparecer toda semana." },
+    2: { n: 2, nome: "Em movimento", texto: "Você já mostra o trabalho. Falta constância e direção, pra cada post ter uma função." },
+    3: { n: 3, nome: "Rodando no braço", texto: "A marca existe e vende, mas tudo passa por você. O que pesa é a operação, não a ideia." },
+    4: { n: 4, nome: "Hora de sistema", texto: "Tem cliente, equipe ou volume. Planilha e conversa viraram o gargalo: pede um sistema pro seu jeito de trabalhar." }
   };
 
   // ---------- caminhos ----------
