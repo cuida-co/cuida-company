@@ -410,6 +410,12 @@
       };
     },
 
+    async transcrever(pid) {
+      if (!workerUrl) return { semWorker: true };
+      return fetchWorker(`/api/projetos/${pid}/transcrever`, { method: "POST", body: {} });
+    },
+    legendaUrl(pid) { return workerUrl ? `${workerUrl}/api/projetos/${pid}/legenda.srt` : null; },
+
     async obterJob(jid) {
       if (workerUrl) return fetchWorker(`/api/jobs/${jid}`);
       return { id: jid, estado: "pronto", progresso: 100, log: [] };

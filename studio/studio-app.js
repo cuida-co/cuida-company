@@ -613,6 +613,33 @@
   }
   ligaSeletores((tipo) => API.escolherArquivo(tipo), () => $("#btnInspecionarMidia").click());
 
+
+  // ---------- transcrição + legenda reais (worker local) ----------
+  function mostraSrt(url) { const a = $("#linkSrt"); if (!a) return; if (url) { a.href = url; a.hidden = false; } else a.hidden = true; }
+  $("#btnTranscrever").addEventListener("click", async () => {
+    const proj = getProjeto();
+    const bt = $("#btnTranscrever"), msg = $("#transcMsg");
+    bt.disabled = true; msg.textContent = "começando…";
+    try {
+      const r = await API.transcrever(proj.id);
+      if (r && r.semWorker) { msg.textContent = "liga o editor local no Mac (run.sh) pra transcrever"; return; }
+      const fim = await new Promise((ok) => {
+        const t = setInterval(async () => {
+          let job; try { job = await API.obterJob(r.job.id); } catch (e) { return; }
+          const ult = (job.log || []).slice(-1)[0] || "";
+          msg.textContent = `${job.progresso}% · ${ult.replace(/^\[[^\]]+\]\s*/, "").slice(0, 90)}`;
+          if (job.estado === "pronto" || job.estado === "erro") { clearInterval(t); ok(job); }
+        }, 1500);
+      });
+      if (fim.estado === "erro") { msg.textContent = (fim.log || []).slice(-1)[0] || "deu erro"; toast("a transcrição falhou — veja a mensagem"); return; }
+      await carregarTudo();
+      mostraSrt(API.legendaUrl(proj.id));
+      msg.textContent = "✓ transcrição pronta · legenda .srt gerada ao lado do vídeo";
+      toast("transcrição pronta");
+      window.abrirEsteira(2);
+    } catch (e) { msg.textContent = "erro: " + e.message; }
+    finally { bt.disabled = false; }
+  });
   $("#buscaFala").addEventListener("input", renderEsteira);
   $("#btnInspecionarMidia").addEventListener("click", async () => {
     const proj = getProjeto();

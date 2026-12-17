@@ -235,6 +235,13 @@
                 <span class="mono muted" id="inSourceMeta"></span>
                 <button class="btn btn--sm btn--primario" id="btnInspecionarMidia">inspecionar arquivo local</button>
               </div>
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-top:12px; padding-top:12px; border-top:1px solid var(--borda);">
+                <span class="mono muted" id="transcMsg">transcrição e legenda (.srt) saem do Whisper no seu Mac</span>
+                <span style="display:flex; gap:8px; flex-wrap:wrap;">
+                  <a class="btn btn--sm" id="linkSrt" hidden download>baixar legenda .srt</a>
+                  <button class="btn btn--sm btn--primario" id="btnTranscrever" type="button">gerar transcrição + legenda</button>
+                </span>
+              </div>
             </div>
             <div class="box">
               <div class="box__title"><span>Brand Kit aplicado</span><button class="btn btn--sm btn--ghost" onclick="irVisao('brand')">editar kit →</button></div>
