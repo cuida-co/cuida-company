@@ -324,6 +324,12 @@
       return { ok: true, projeto: novo };
     },
 
+    // Seletor de arquivo: com o worker ligado abre o seletor do Mac e devolve o caminho real.
+    async escolherArquivo(tipo) {
+      if (!workerUrl) return { semWorker: true };
+      return fetchWorker("/api/escolher-arquivo", { method: "POST", body: { tipo } });
+    },
+
     async ingerirMidia(pid, body) {
       if (workerUrl) return fetchWorker(`/api/projetos/${pid}/ingerir`, { method: "POST", body });
       const d = loadLocal();

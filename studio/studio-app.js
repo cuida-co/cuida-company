@@ -580,6 +580,39 @@
     `).join("");
   }
 
+
+  // ---------- selecionar arquivo (vídeo bruto / áudio master) ----------
+  function ligaSeletores(escolher, aoEscolher) {
+    document.querySelectorAll("[data-escolher]").forEach((bt) => {
+      const alvo = document.getElementById(bt.dataset.alvo);
+      const arq = document.querySelector(`[data-arquivo-alvo="${bt.dataset.alvo}"]`);
+      const preenche = (v) => { alvo.value = v; aoEscolher(); };
+      bt.addEventListener("click", async () => {
+        bt.disabled = true;
+        try {
+          const r = await escolher(bt.dataset.escolher);
+          if (r && r.caminho) preenche(r.caminho);
+          else if (r && r.semWorker && arq) arq.click();
+        } catch (e) { if (arq) arq.click(); }
+        finally { bt.disabled = false; }
+      });
+      if (arq) arq.addEventListener("change", () => {
+        const f = arq.files && arq.files[0];
+        if (!f) return;
+        alvo.value = f.name; arq.value = "";
+        toast("nome do arquivo guardado. Pra validar e renderizar, liga o editor local no Mac e seleciona de novo.");
+      });
+      alvo.addEventListener("dragover", (e) => { e.preventDefault(); alvo.classList.add("drag-over"); });
+      alvo.addEventListener("dragleave", () => alvo.classList.remove("drag-over"));
+      alvo.addEventListener("drop", (e) => {
+        e.preventDefault(); alvo.classList.remove("drag-over");
+        const f = e.dataTransfer.files && e.dataTransfer.files[0];
+        if (f) { alvo.value = f.path || f.name; if (!f.path) toast("o navegador só passa o nome. Pro caminho completo, usa o selecionar… com o editor local ligado."); }
+      });
+    });
+  }
+  ligaSeletores((tipo) => API.escolherArquivo(tipo), () => $("#btnInspecionarMidia").click());
+
   $("#buscaFala").addEventListener("input", renderEsteira);
   $("#btnInspecionarMidia").addEventListener("click", async () => {
     const proj = getProjeto();

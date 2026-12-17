@@ -225,11 +225,11 @@
               <p class="muted" style="margin:0 0 12px; font-size:13px;">Com o Worker Local ativo na sua máquina, o vídeo fica no disco e só os cortes leves sobem para a cliente.</p>
               <div style="margin-bottom:10px;">
                 <label class="label">caminho do vídeo principal (MP4 / MOV)</label>
-                <input class="input" id="inSourceVideo">
+                <div class="seletor-arquivo" style="display:flex; gap:8px; align-items:stretch;"><input class="input" style="flex:1; min-width:0;" id="inSourceVideo" placeholder="clica em selecionar… ou arrasta o vídeo aqui"><button type="button" class="btn btn--sm" data-escolher="video" data-alvo="inSourceVideo">selecionar…</button><input type="file" hidden accept="video/*,.mp4,.mov" data-arquivo-alvo="inSourceVideo"></div>
               </div>
               <div style="margin-bottom:12px;">
                 <label class="label">áudio master opcional (WAV)</label>
-                <input class="input" id="inSourceAudio">
+                <div class="seletor-arquivo" style="display:flex; gap:8px; align-items:stretch;"><input class="input" style="flex:1; min-width:0;" id="inSourceAudio" placeholder="opcional"><button type="button" class="btn btn--sm" data-escolher="audio" data-alvo="inSourceAudio">selecionar…</button><input type="file" hidden accept="audio/*,.wav" data-arquivo-alvo="inSourceAudio"></div>
               </div>
               <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
                 <span class="mono muted" id="inSourceMeta"></span>
