@@ -7,10 +7,12 @@
   var status = document.getElementById("form-status");
   var W = window.CUIDA_WHATS;
 
+  var assunto = new URLSearchParams(location.search).get("assunto");
+  if (assunto && !form.msg.value) form.msg.value = "Quero conversar sobre: " + assunto + ".\n\nO que eu faço e onde trava:\n";
   if (/[?&]de=quiz\b/.test(location.search)) {
     try {
       var q = JSON.parse(sessionStorage.getItem("cuida-quiz") || "null");
-      if (q && q.resumo && !form.msg.value) form.msg.value = q.resumo + "\n\nQuero falar sobre esse caminho.";
+      if (q && q.resumo) form.msg.value = (form.msg.value ? form.msg.value + "\n\n" : "") + q.resumo + "\n\nQuero falar sobre esse caminho.";
     } catch (e) { /* sem resumo, o campo fica em branco */ }
   }
 

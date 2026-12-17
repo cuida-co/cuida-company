@@ -92,7 +92,7 @@ window.CUIDA_V2 = {
       ctas: [
         { texto: "Ver o kit", destino: "../ajeita-meu-insta/", nome: "Ajeita Meu Insta", nomeVisivel: true },
         { texto: "Comprar o Kit Core", destino: "https://www.asaas.com/c/fecavsge96hcbkv4", nome: "Kit Core", nomeVisivel: true },
-        { texto: "Perguntar sobre o Criando em Paz", destino: "mailto:oi@cuidacompany.com.br?subject=Criando%20em%20Paz", nome: "Criando em Paz", nomeVisivel: true }
+        { texto: "Perguntar sobre o Criando em Paz", destino: "../contato/?assunto=Criando%20em%20Paz", nome: "Criando em Paz", nomeVisivel: true }
       ] }
   ],
   /* Produto pausado ou esgotado não aparece em nenhum lugar do site. */
@@ -153,7 +153,7 @@ window.CUIDA_V2 = {
       cta: { texto: "Comprar", destino: "https://www.asaas.com/c/fecavsge96hcbkv4", nome: "Kit Core" } },
     { nome: "Criando em Paz", funcao: "Produto assinado pela Mozi.", selo: "produto da Mozi",
       marcadores: ["produto da Mozi", "assinado pela Mozi"],
-      cta: { texto: "Perguntar sobre o Criando em Paz", destino: "mailto:oi@cuidacompany.com.br?subject=Criando%20em%20Paz", nome: "Criando em Paz" } }
+      cta: { texto: "Perguntar sobre o Criando em Paz", destino: "../contato/?assunto=Criando%20em%20Paz", nome: "Criando em Paz" } }
   ],
 
   /* ---------- 8. calculadora de horas devolvidas ----------
