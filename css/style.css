@@ -43,7 +43,7 @@ img { max-width: 100%; display: block; }
 .hero {
   --reserva: 25rem;
   --coracao: clamp(6.5rem, min(22vw, 25svh), 20rem);
-  --balao: clamp(5rem, 10vw, 10.5rem);
+  --balao: clamp(5.5rem, 11vw, 11.5rem);
   position: relative;
   min-height: 100svh; display: flex; flex-direction: column;
   padding: 4.5rem var(--pad) clamp(1rem, 3svh, 2.5rem);
@@ -58,9 +58,10 @@ img { max-width: 100%; display: block; }
   display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 1.5rem 2rem;
   margin-top: auto; padding-top: clamp(1rem, 3svh, 3rem);
 }
-.hero__text { max-width: 44rem; display: grid; gap: clamp(.6rem, 2svh, 1.25rem); }
+.hero__text { max-width: 52rem; display: grid; gap: clamp(.6rem, 2svh, 1.25rem); }
 .hero__phrase { font-weight: 800; font-size: clamp(1.4rem, min(1rem + 2.4vw, 5.2svh), 3rem); line-height: 1.08; letter-spacing: -.025em; text-wrap: balance; }
 .hero__read { max-width: 32rem; }
+.hero__acoes { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem .75rem; }
 .hero__down { justify-self: start; text-decoration: none; border-bottom: var(--traco) solid var(--cor-destaque); padding-bottom: .15rem; }
 .hero__down:hover { color: var(--cor-destaque); }
 
