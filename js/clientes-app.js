@@ -74,6 +74,7 @@
 
   function mostra(titulo, filhos, o) {
     o = o || {};
+    if (window.CUIDA_BM && window.CUIDA_BM.desmontar) window.CUIDA_BM.desmontar();
     document.title = titulo + " · Área de clientes · Cuida";
     var blocos = [barra(o.voltar)], quadro = null;
     if (recado) { quadro = msg("cl__recado"); blocos.push(quadro); }
@@ -570,7 +571,7 @@
       m
     ].concat(secoes);
     if (admin) filhos.push(await painelAdmin(cli, qs, m));
-    mostra(cli.nome, filhos, { voltar: semLista ? null : { href: "#/", texto: admin ? "clientes" : "suas contas" } });
+    mostra(cli.nome, filhos, { voltar: semLista ? null : { href: admin ? "#/bm/projetos" : "#/", texto: admin ? "Business Manager" : "suas contas" } });
   }
 
   async function painelAdmin(cli, qs, m) {
@@ -817,10 +818,17 @@
     var p = location.hash.replace(/^#\/?/, "").split("/");
     try {
       if (!perfil) return viewLogin();
+      if (p[0] === "bm") {
+        if (!perfil.admin) { location.hash = "#/"; return; }
+        if (window.CUIDA_BM) return await window.CUIDA_BM.render(raiz, { perfil: perfil, secao: p[1] || "mesa", sub: p[2] || "", sair: sair, avisa: avisa, recadoInicial: recado, limparRecado: function () { recado = ""; } });
+      }
       if (p[0] === "c" && p[1]) return await viewPainel(r, p[1], false);
       if (p[0] === "s" && p[1]) return await viewSistema(r, p[1]);
       if (p[0] === "q" && p[1]) return await viewQuestionario(r, p[1]);
       if (p[0] === "a" && p[1]) return await viewApp(r, p[1]);
+      if (perfil.admin && window.CUIDA_BM && p[0] !== "clientes-lista") {
+        return await window.CUIDA_BM.render(raiz, { perfil: perfil, secao: "mesa", sub: "", sair: sair, avisa: avisa, recadoInicial: recado, limparRecado: function () { recado = ""; } });
+      }
       return await viewInicio(r);
     } catch (e) { if (r === rodada) viewErro(e); }
   }

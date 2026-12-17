@@ -30,6 +30,14 @@ insert into cuida.sistemas (id, cliente_id, slug, nome, descricao, url, modo_abe
   ('b3000000-0000-4000-8000-000000000001', 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'orbitas', 'Órbitas', 'Leitura de mapa astral.', 'https://orbitas.app.br', 'nova_aba', 'ativo', 'estrela', 1);
 insert into cuida.demandas (id, slug, titulo, projeto, corpo_md) values
   ('d0000000-0000-4000-8000-000000000001', 'demanda-interna', 'Demanda interna da Mozi', 'Cuida', 'texto interno');
+insert into cuida.projetos (id, slug, cliente_id, nome, horas_semana, valor_contrato) values
+  ('e0000000-0000-4000-8000-000000000001', 'proj-teste-a', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'Projeto Interno A', 4, 3500);
+insert into cuida.negocios (id, cliente_id, nome, etapa, valor_setup) values
+  ('e1000000-0000-4000-8000-000000000001', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'Proposta Teste A', 'proposta', 5000);
+insert into cuida.cobrancas (id, cliente_id, projeto_id, descricao, valor, vencimento, status) values
+  ('e2000000-0000-4000-8000-000000000001', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'e0000000-0000-4000-8000-000000000001', 'Parcela teste', 1500, '2026-12-20', 'a_vencer');
+insert into cuida.custos_fixos (id, nome, categoria, valor_mensal) values
+  ('e3000000-0000-4000-8000-000000000001', 'Ferramenta teste', 'ia', 120);
 insert into storage.objects (bucket_id, name, owner) values
   ('cuida-clientes', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/app.html', null),
   ('cuida-clientes', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/doc.md', null),
@@ -50,6 +58,16 @@ begin
   begin perform 1 from cuida.sistemas; raise exception 'FALHA: anon leu sistemas';
   exception when insufficient_privilege then null; end;
   begin perform 1 from cuida.demandas; raise exception 'FALHA: anon leu demandas';
+  exception when insufficient_privilege then null; end;
+  begin perform 1 from cuida.projetos; raise exception 'FALHA: anon leu projetos';
+  exception when insufficient_privilege then null; end;
+  begin perform 1 from cuida.negocios; raise exception 'FALHA: anon leu negocios';
+  exception when insufficient_privilege then null; end;
+  begin perform 1 from cuida.cobrancas; raise exception 'FALHA: anon leu cobrancas';
+  exception when insufficient_privilege then null; end;
+  begin perform 1 from cuida.custos_fixos; raise exception 'FALHA: anon leu custos_fixos';
+  exception when insufficient_privilege then null; end;
+  begin perform 1 from cuida.config_negocio; raise exception 'FALHA: anon leu config_negocio';
   exception when insufficient_privilege then null; end;
   begin perform cuida.eh_admin(); raise exception 'FALHA: anon executou eh_admin';
   exception when insufficient_privilege then null; end;
@@ -84,6 +102,11 @@ begin
   if n <> 1 then raise exception 'FALHA: A vê % membros (esperado 1, ele mesmo)', n; end if;
   select count(*) into n from cuida.admins;
   if n <> 0 then raise exception 'FALHA: A lê a tabela de admins'; end if;
+  select count(*) into n from cuida.projetos; if n <> 0 then raise exception 'FALHA: A vê projetos internos'; end if;
+  select count(*) into n from cuida.negocios; if n <> 0 then raise exception 'FALHA: A vê negocios internos'; end if;
+  select count(*) into n from cuida.cobrancas; if n <> 0 then raise exception 'FALHA: A vê cobrancas internas'; end if;
+  select count(*) into n from cuida.custos_fixos; if n <> 0 then raise exception 'FALHA: A vê custos_fixos internos'; end if;
+  select count(*) into n from cuida.config_negocio; if n <> 0 then raise exception 'FALHA: A vê config_negocio'; end if;
   select count(*) into n from storage.objects where bucket_id = 'cuida-clientes';
   if n <> 1 then raise exception 'FALHA: A vê % arquivos (esperado 1: só o do app)', n; end if;
   select count(*) into n from storage.objects where name like '%/doc.%';
@@ -171,6 +194,11 @@ begin
   select count(*) into n from cuida.sistemas; if n <> 0 then raise exception 'FALHA: estranho vê sistemas'; end if;
   select count(*) into n from storage.objects where bucket_id = 'cuida-clientes'; if n <> 0 then raise exception 'FALHA: estranho vê arquivos'; end if;
   select count(*) into n from cuida.demandas; if n <> 0 then raise exception 'FALHA: estranho vê demandas'; end if;
+  select count(*) into n from cuida.projetos; if n <> 0 then raise exception 'FALHA: estranho vê projetos'; end if;
+  select count(*) into n from cuida.negocios; if n <> 0 then raise exception 'FALHA: estranho vê negocios'; end if;
+  select count(*) into n from cuida.cobrancas; if n <> 0 then raise exception 'FALHA: estranho vê cobrancas'; end if;
+  select count(*) into n from cuida.custos_fixos; if n <> 0 then raise exception 'FALHA: estranho vê custos_fixos'; end if;
+  select count(*) into n from cuida.config_negocio; if n <> 0 then raise exception 'FALHA: estranho vê config_negocio'; end if;
   begin insert into cuida.demandas (slug, titulo) values ('x', 'x'); raise exception 'FALHA: estranho criou demanda';
   exception when insufficient_privilege or check_violation then null; end;
   raise notice 'ok: e-mail logado sem conta não vê nada';
@@ -215,6 +243,13 @@ begin
   get diagnostics n = row_count; if n <> 1 then raise exception 'FALHA: admin não editou questionário enviado'; end if;
   insert into storage.objects (bucket_id, name) values ('cuida-clientes', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/novo.html');
   select count(*) into n from cuida.demandas where slug = 'demanda-interna'; if n <> 1 then raise exception 'FALHA: admin não vê a demanda de teste'; end if;
+  select count(*) into n from cuida.projetos where slug = 'proj-teste-a'; if n <> 1 then raise exception 'FALHA: admin não vê projeto de teste'; end if;
+  select count(*) into n from cuida.negocios where id = 'e1000000-0000-4000-8000-000000000001'; if n <> 1 then raise exception 'FALHA: admin não vê negócio de teste'; end if;
+  select count(*) into n from cuida.cobrancas where id = 'e2000000-0000-4000-8000-000000000001'; if n <> 1 then raise exception 'FALHA: admin não vê cobrança de teste'; end if;
+  select count(*) into n from cuida.custos_fixos where id = 'e3000000-0000-4000-8000-000000000001'; if n <> 1 then raise exception 'FALHA: admin não vê custo de teste'; end if;
+  select count(*) into n from cuida.config_negocio where id = 'padrao'; if n <> 1 then raise exception 'FALHA: admin não vê config_negocio'; end if;
+  update cuida.config_negocio set teto_horas_semana = 28 where id = 'padrao';
+  get diagnostics n = row_count; if n <> 1 then raise exception 'FALHA: admin não atualizou config_negocio'; end if;
   insert into cuida.demandas (slug, titulo, projeto, status, prioridade) values ('nova-do-admin', 'Criada pelo admin', 'KIRA', 'em_andamento', 'alta');
   update cuida.demandas set status = 'feita' where slug = 'nova-do-admin';
   get diagnostics n = row_count; if n <> 1 then raise exception 'FALHA: admin não atualizou demanda'; end if;
@@ -239,6 +274,11 @@ begin
   select count(*) into n from cuida.clientes; if n <> 1 then raise exception 'FALHA: C vê % clientes', n; end if;
   select count(*) into n from cuida.respostas; if n <> 0 then raise exception 'FALHA: C vê respostas alheias'; end if;
   select count(*) into n from cuida.demandas; if n <> 0 then raise exception 'FALHA: C vê demandas internas'; end if;
+  select count(*) into n from cuida.projetos; if n <> 0 then raise exception 'FALHA: C vê projetos internos'; end if;
+  select count(*) into n from cuida.negocios; if n <> 0 then raise exception 'FALHA: C vê negocios internos'; end if;
+  select count(*) into n from cuida.cobrancas; if n <> 0 then raise exception 'FALHA: C vê cobrancas internas'; end if;
+  select count(*) into n from cuida.custos_fixos; if n <> 0 then raise exception 'FALHA: C vê custos_fixos internos'; end if;
+  select count(*) into n from cuida.config_negocio; if n <> 0 then raise exception 'FALHA: C vê config_negocio'; end if;
   delete from cuida.demandas; get diagnostics n = row_count; if n <> 0 then raise exception 'FALHA: C apagou demandas'; end if;
   update cuida.demandas set titulo = 'hack'; get diagnostics n = row_count; if n <> 0 then raise exception 'FALHA: C editou demandas'; end if;
   raise notice 'ok: membro adicionado pelo admin vê só a conta dele';

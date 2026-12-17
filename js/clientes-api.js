@@ -108,6 +108,7 @@
     var perfilCache = null;
     var api = {
       modo: "supabase",
+      _sb: cliente,
       async sessao() {
         var s = ok(await cliente().auth.getSession());
         if (!s || !s.session || !s.session.user || !s.session.user.email) { perfilCache = null; return null; }

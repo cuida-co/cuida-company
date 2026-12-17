@@ -19,7 +19,7 @@ A área de clientes usa o **mesmo projeto Supabase do Akasa/Ether** (a URL e a c
 
 ## O que a Mozi faz, em ordem
 
-1. **Rodar o SQL.** No projeto do Akasa: SQL Editor → New query → colar `supabase/clientes.sql` inteiro → Run; depois, em outra query, `supabase/demandas.sql` inteiro → Run (o banco da Cuida, ver "Banco da Cuida inteira" abaixo). Cria o schema `cuida`, as tabelas, a RLS, os gatilhos e o bucket privado `cuida-clientes` (20 MB, só md, html, pdf). Idempotente.
+1. **Rodar o SQL.** No projeto do Akasa: SQL Editor → New query → colar `supabase/clientes.sql` inteiro → Run; depois, em outra query, `supabase/demandas.sql` inteiro → Run; por fim, `supabase/business.sql` inteiro → Run (tabelas 100% admin-only do **Cuida Business Manager**: `projetos`, `negocios`, `cobrancas`, `custos_fixos`, `config_negocio` + colunas leves `na_semana`, `peso`, `projeto_id` em `cuida.demandas`). Tudo idempotente.
 2. **Expor o schema.** Project Settings → API → *Exposed schemas* (ou Data API Settings): adicionar `cuida` ao lado de `public` → Save. Sem isso o site recebe erro de schema. Se o painel pedir, conferir que `authenticated` e `service_role` têm uso no schema (o SQL já concede).
 3. **Criar o primeiro admin.** Em outra query, com o e-mail da Mozi (o mesmo com que ela entra, por link ou por Google):
    ```sql

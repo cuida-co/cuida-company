@@ -15,5 +15,7 @@ $P < supabase/clientes.sql
 $P < supabase/clientes.sql   # idempotente: rodar duas vezes não pode dar erro
 $P < supabase/demandas.sql
 $P < supabase/demandas.sql
+$P < supabase/business.sql
+$P < supabase/business.sql
 $P < supabase/testes/rls.sql
 echo "RLS: todos os testes passaram."
