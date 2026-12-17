@@ -1294,10 +1294,45 @@
     return blocos;
   }
 
+  /* ============================================================ Drawer (mobile) */
+  var drawerAberto = false, drawerOrigem = null;
+  function abreDrawer(origem) {
+    var sh = document.querySelector(".bm-shell");
+    if (!sh) return;
+    drawerAberto = true; drawerOrigem = origem || null;
+    sh.classList.add("is-drawer");
+    if (origem) { origem.setAttribute("aria-expanded", "true"); origem.setAttribute("aria-label", "fechar menu"); }
+    var primeiro = sh.querySelector(".bm-rail a, .bm-rail button");
+    if (primeiro) primeiro.focus();
+  }
+  function fechaDrawer() {
+    var sh = document.querySelector(".bm-shell");
+    if (!drawerAberto || !sh) return;
+    drawerAberto = false;
+    sh.classList.remove("is-drawer");
+    if (drawerOrigem) { drawerOrigem.setAttribute("aria-expanded", "false"); drawerOrigem.setAttribute("aria-label", "abrir menu"); drawerOrigem.focus(); }
+  }
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key === "Escape" && drawerAberto && !modalEl) fechaDrawer();
+  });
+
+  // tudo que os módulos do Embalo (js/embalo-modulos.js) precisam do BM
+  function kitEmbalo(m) {
+    return {
+      el: el, svg: svg, estado: estado, m: m, BM: BM, API: API, perfil: ctxAtual.perfil,
+      recarregar: recarregar, pintar: pintar, notifica: notifica,
+      modalDemanda: modalDemanda, abreModal: abreModal, fechaModal: fechaModal,
+      campo: campo, selectDe: selectDe, dataBr: dataBr, brl: brl, sem: sem,
+      studioHref: studioHref, LABEL_STATUS_DEM: LABEL_STATUS_DEM
+    };
+  }
+
   /* ============================================================ Shell & Render */
   function pintar() {
     if (!raizAtual || !ctxAtual || !estado) return;
-    var sec = ctxAtual.secao || "mesa";
+    var EMB = window.CUIDA_EMBALO;
+    var sec = ctxAtual.secao || "inicio";
+    if (sec === "mesa" && EMB) sec = "inicio";
     if (sec === "comercial" && ctxAtual.sub === "cobrancas") ui.comSub = "cobrancas";
     var m = BM.calcularMetricas(estado);
     var tema = temaAtual();
@@ -1310,7 +1345,8 @@
       comercial: "Comercial & Cobranças",
       caixa: "Caixa & Metas"
     };
-    document.title = (titulos[sec] || "Business Manager") + " · Cuida Business";
+    if (EMB) Object.keys(EMB.TITULOS).forEach(function (k) { titulos[k] = EMB.TITULOS[k]; });
+    document.title = (titulos[sec] || "Embalo") + " · Embalo";
 
     // Rail esquerdo: colapsado (56px, só ícone + tooltip) ou aberto (232px, ícone + nome). Estado em localStorage.
     var railAberto = railEstaAberto();
@@ -1319,8 +1355,8 @@
       attrs["data-dica"] = nome;
       return el(tag, attrs, [icone, el("span", { class: "bm-rail__txt", "aria-hidden": "true", text: nome })]);
     }
-    var btLogo = itemRail("button", { type: "button", class: "bm-rail__logo" }, logoRail(), "Cuida Business, início");
-    btLogo.addEventListener("click", function () { location.hash = "#/bm/mesa"; });
+    var btLogo = itemRail("button", { type: "button", class: "bm-rail__logo" }, logoRail(), EMB ? "Embalo, início" : "Cuida Business, início");
+    btLogo.addEventListener("click", function () { location.hash = EMB ? "#/bm/inicio" : "#/bm/mesa"; });
 
     var btAdd = itemRail("button", { type: "button", class: "bm-rail__add" }, el("span", { class: "bm-rail__mais", "aria-hidden": "true", text: "+" }), "Criar agora");
     btAdd.addEventListener("click", modalAcaoRapida);
@@ -1332,15 +1368,31 @@
       ["comercial", "Comercial & Cobranças", '<path d="M3 17 9 11l4 4 8-8"/><path d="M16 7h5v5"/>'],
       ["caixa", "Caixa & Metas", '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>']
     ];
-    var navEls = navDefs.map(function (n) {
-      return itemRail("a", {
-        class: "bm-rail__btn" + (sec === n[0] ? " is-ativo" : ""),
-        href: "#/bm/" + n[0],
-        "aria-current": sec === n[0] ? "page" : null
-      }, svg(n[2]), n[1]);
-    });
+    var studioAtivo = false;
+    function navItem(secId, nome, icone, href, externo) {
+      var ativo = sec === secId;
+      var at = { class: "bm-rail__btn" + (ativo ? " is-ativo" : ""), href: href || "#/bm/" + secId, "aria-current": ativo ? "page" : null };
+      if (externo) { at.target = "_blank"; at.rel = "noopener noreferrer"; }
+      var a = itemRail("a", at, svg(icone), nome);
+      a.addEventListener("click", fechaDrawer);
+      return a;
+    }
+    var navEls = [];
+    if (EMB) {
+      EMB.NAV.forEach(function (bl) {
+        var itens = bl.itens.map(function (it) {
+          return navItem(it.secao, it.nome, it.icone, it.externo ? studioUrl : null, it.externo);
+        });
+        if (bl.id === "sistema" || !itens.length) return;
+        navEls.push(el("div", { class: "bm-rail__bloco", "aria-hidden": "true", text: bl.rotulo }));
+        navEls = navEls.concat(itens);
+      });
+      studioAtivo = true;
+    } else {
+      navEls = navDefs.map(function (n) { return navItem(n[0], n[1], n[2]); });
+    }
 
-    var btStudio = itemRail("a", { class: "bm-rail__btn", href: studioUrl },
+    var btStudio = studioAtivo ? null : itemRail("a", { class: "bm-rail__btn", href: studioUrl },
       svg('<rect x="3" y="5" width="15" height="14" rx="2"/><path d="m18 10 4-2v8l-4-2"/>'), "Cuida Studio");
 
     var btTema = itemRail("button", { type: "button", class: "bm-rail__btn" },
@@ -1368,9 +1420,10 @@
     var rail = el("nav", { class: "bm-rail", id: "bm-rail", "aria-label": "Business Manager" }, [
       btLogo, btAdd
     ].concat(navEls).concat([
-      el("div", { class: "bm-rail__sep" }),
+      btStudio ? el("div", { class: "bm-rail__sep" }) : null,
       btStudio,
       el("div", { class: "bm-rail__spacer" }),
+      EMB ? el("div", { class: "bm-rail__bloco", "aria-hidden": "true", text: "sistema" }) : null,
       btTema,
       btRail
     ]));
@@ -1386,27 +1439,32 @@
       el("img", { src: "../assets/img/logo/cuida-assinatura-a-mao-branco.png", alt: "cuida company", height: "24", class: "bm-brand-word bm-brand-word--dark" }),
       el("img", { src: "../assets/img/logo/cuida-assinatura-a-mao-preto.png", alt: "cuida company", height: "24", class: "bm-brand-word bm-brand-word--light" })
     ]);
-    lockup.addEventListener("click", function () { location.hash = "#/bm/mesa"; });
+    lockup.addEventListener("click", function () { location.hash = EMB ? "#/bm/inicio" : "#/bm/mesa"; });
+    var btMenu = el("button", { type: "button", class: "bm-btn bm-btn--sm bm-btn--ghost bm-hamb", "aria-label": "abrir menu", "aria-controls": "bm-rail", "aria-expanded": "false" },
+      [svg('<path d="M4 7h16M4 12h16M4 17h16"/>', 20)]);
+    btMenu.addEventListener("click", function () { abreDrawer(btMenu); });
     var topbar = el("header", { class: "bm-topbar" }, [
       el("div", { class: "bm-crumb" }, [
+        btMenu,
         lockup,
+        el("span", { class: "bm-faint bm-crumb__opc", text: "/" }),
+        el("span", { class: "bm-mono bm-crumb__opc", text: "embalo" }),
         el("span", { class: "bm-faint", text: "/" }),
-        el("span", { class: "bm-mono", text: "business" }),
-        el("span", { class: "bm-faint", text: "/" }),
-        el("strong", { text: titulos[sec] || "Mesa" }),
-        el("span", { class: "bm-tag", text: API.modo === "local" ? "LOCAL" : "SUPABASE" })
+        el("strong", { class: "bm-crumb__titulo", text: titulos[sec] || "Início" }),
+        el("span", { class: "bm-tag bm-crumb__opc", text: API.modo === "local" ? "LOCAL" : "SUPABASE" })
       ]),
       el("div", { class: "bm-topbar__dir" }, [
-        el("span", { class: capTagCls, text: m.horasTotal + "h / " + m.teto + "h sem" }),
-        btTemaTxt,
-        el("span", { class: "bm-mono bm-muted", text: ctxAtual.perfil.email }),
+        el("span", { class: capTagCls + " bm-topbar__carga", text: m.horasTotal + "h / " + m.teto + "h" }),
+        el("span", { class: "bm-topbar__opc" }, [btTemaTxt]),
+        el("span", { class: "bm-mono bm-muted bm-topbar__opc", text: ctxAtual.perfil.email }),
         btSair
       ])
     ]);
 
     // Conteúdo da aba ativa
     var conteudo = [];
-    if (sec === "projetos") conteudo = viewProjetos();
+    if (EMB && EMB.temTela(sec)) conteudo = EMB.render(sec, kitEmbalo(m));
+    else if (sec === "projetos") conteudo = viewProjetos();
     else if (sec === "demandas") conteudo = viewDemandas();
     else if (sec === "comercial") conteudo = viewComercial();
     else if (sec === "caixa") conteudo = viewCaixa();
@@ -1423,7 +1481,10 @@
     }
 
     var body = el("div", { class: "bm-body" }, [slotRecado].concat(conteudo));
-    var shell = el("div", { class: "bm-shell" + (railAberto ? " is-rail-aberto" : "") }, [rail, el("div", { class: "bm-main" }, [topbar, body])]);
+    var veu = el("div", { class: "bm-veu", "aria-hidden": "true" });
+    veu.addEventListener("click", fechaDrawer);
+    var shell = el("div", { class: "bm-shell" + (railAberto ? " is-rail-aberto" : "") }, [rail, veu, el("div", { class: "bm-main" }, [topbar, body])]);
+    drawerAberto = false;
 
     raizAtual.replaceChildren(shell);
     raizAtual.removeAttribute("aria-busy");
