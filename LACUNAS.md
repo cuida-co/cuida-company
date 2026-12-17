@@ -6,10 +6,10 @@ Marcadores `{{confirmar}}` e `{{link}}` do briefing que ainda estão abertos. **
 
 ## Fase 1: decisões da correção de 12/12/2026
 - E-mail do rodapé: `oi@cuidacompany.com.br`, provisório da fase 1, destino de todo botão de contato. **Trocar pelo institucional quando existir.**
-- CNPJ: fora do site nesta fase (o Moziverso exibe um, mas não usei sem confirmação).
+- CNPJ: já está no rodapé (37.162.375/0001-68).
 - Órbitas: texto da correção ("a plataforma não interpreta o mapa por ela", teste de 7 dias, até 10 leituras grátis, sem cartão) e botão "vê se é sua cara" para https://orbitas.app.br. **Conflito a decidir:** a página do Moziverso diz "interpretação assistida por modelo, com a astróloga no controle". Qual descrição vale?
 - Ether: botão para https://akasa-v1-app.vercel.app/ (o Moziverso aponta para ether-v1.vercel.app). Data do beta mantida em 07/01/2027.
-- Kit Core: https://moziverso.com.br/kits/core.
+- Kits: vendidos só aqui, pelo Asaas (links em `kits/`, `kit-core/`, `ajeita-meu-insta/`). Saíram do moziverso em 17/12/2026.
 
 ## Links de próximo passo (hoje apontam para o contato do rodapé, `#contato`)
 - [ ] **Embalo** — página, lista de espera ou contato próprio.
@@ -17,29 +17,12 @@ Marcadores `{{confirmar}}` e `{{link}}` do briefing que ainda estão abertos. **
 - [ ] **Criando em Paz** — página do produto (formato ainda não definido; nada foi prometido).
 
 ## Seção nova: setores, Implantação Cuida e aplicação (adendo)
-- [ ] **{{confirmar: preços e condições da Implantação Cuida antes de publicar}}** — R$ 1.500 (diagnóstico), R$ 8.500 (implantação), R$ 890/mês (sustentação), faixa até R$ 12.000, 4 semanas, pagamento em duas partes, 30 dias de correção, vaga por vez. Tudo é proposta do adendo, nada aprovado. Está em `js/dados.js`.
 - [ ] **{{confirmar: destino do formulário de aplicação}}** — hoje abre o e-mail do visitante para oi@cuidacompany.com.br (`mailto`); decidir se vira planilha ou CRM e quem responde em quanto tempo.
 - [ ] **{{confirmar: autorizações de case}}** — nenhum case, número ou nome de cliente foi publicado; só entram com autorização por escrito.
 - [x] **LARÔ.IA:** a correção de 12/12/2026 fixou "agentes de IA para escritório de arquitetura, engenharia e interiores"; faixa, cartão de setor e versão alternativa usam essa descrição.
 - [ ] **Captura de tela real de cada produto** para os cartões de setor (sem dado de cliente nem de consulente). Sem imagem, o cartão é um bloco de cor.
 - [ ] Revisar a frase de fecho "site sozinho, sem sistema, a gente não vende." (veio do adendo; pode virar a nota manuscrita da seção).
 
-## Versão alternativa (/alternativo/)
-- [ ] **Qual versão segue?** A enxuta (raiz) ou a de catálogo completo. A alternativa está com `noindex` e sem link a partir da raiz.
-- [ ] **{{confirmar: preços e condições antes de publicar}}** também no catálogo (itens 9 a 11) e na pergunta "quanto custa". Mesma fonte: `js/dados.js`.
-- [ ] **{{confirmar: status e destino do Criando em Paz}}** — item 8 do catálogo diz só "produto assinado pela Mozi", sem formato nem preço.
-- [ ] **{{confirmar: depoimentos autorizados}}** — seção de prova social não existe na página pública.
-- [ ] **{{confirmar: parceiros e autorizações}}** — só a Affectio, na LARÔ.IA.
-- [ ] **{{confirmar: modelo de parceria antes de publicar}}** — o bloco de indicação não promete comissão nem percentual.
-- [ ] **{{confirmar: conteúdos para exibir}}** — até três conteúdos reais do @big.mozi ou do Moziverso (título, data, link). Sem isso a grade não aparece.
-- [ ] **{{confirmar: destino da lista de e-mails}}** — hoje abre o e-mail do visitante para oi@cuidacompany.com.br (`mailto`).
-- [ ] **{{confirmar: e-mail institucional}}** — o gigante no fim da aplicação usa o provisório oi@cuidacompany.com.br.
-- [ ] **{{confirmar: qualquer selo ou conformidade}}** — nenhuma conformidade, certificação ou auditoria é afirmada.
-- [ ] **{{confirmar: tela real autorizada de Ether ou Órbitas}}** — hoje o painel é de exemplo, desenhado em código, rotulado como exemplo. Os números do painel de exemplo (12 de 18, 2, 5) são fictícios.
-- [ ] **Data de expiração da novidade do Edit AI** (13/01/2027) é sugestão minha; a do Ether (07/01/2027) é a data do briefing.
-- [ ] **Bloco preto** (cultura): a identidade da Mozi diz que preto nunca é campo. Manter ou trocar por vermelho.
-- [ ] **Texto do menu "implantação" e "como funciona"**: apontam para "como funciona, sete passos" e "plataformas". Confirmar se é isso.
-- [ ] Texto de "perguntas frequentes" e do título da seção: o título "perguntas frequentes." é meu, o briefing só dá o rótulo.
 
 ## Fonte e símbolo
 - [ ] **Neue Haas Grotesk, arquivos web (woff2) licenciados.** Por enquanto a fonte é Helvetica Neue/Helvetica (Mac, iPhone) e Arial (Windows, Android) na frente, com Inter Tight como reserva. Em máquina sem Helvetica a aparência muda um pouco. Você pediu a fonte, mas a pasta do Drive não traz o arquivo, e o brandbook da Mozi marca a licença como "a provar". O site está pronto para receber (README, "Neue Haas Grotesk"); até lá roda em Inter Tight.

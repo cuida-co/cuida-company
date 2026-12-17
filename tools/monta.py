@@ -4,7 +4,7 @@ e espalha o e-mail definido em js/contato.js. Rodar na raiz do site: python3 too
 import re, pathlib
 R = pathlib.Path(__file__).resolve().parent.parent
 email = re.search(r'EMAIL = "([^"]+)"', (R/"js/contato.js").read_text()).group(1)
-PAGS = ["index.html", "kits/index.html", "plataformas/index.html", "edita-core-basic/index.html", "edita-core-pro/index.html", "alternativo/index.html", "clientes/index.html", "sobre/index.html", "quiz/index.html", "ajeita-meu-insta/index.html", "kit-core/index.html", "contato/index.html"]
+PAGS = ["index.html", "kits/index.html", "plataformas/index.html", "edita-core-basic/index.html", "edita-core-pro/index.html", "clientes/index.html", "sobre/index.html", "quiz/index.html", "ajeita-meu-insta/index.html", "kit-core/index.html", "contato/index.html"]
 def troca_email(t):
     return re.sub(r'[\w.+-]+@(?:gmail\.com|cuidacompany\.com\.br)', email, t)
 for p in PAGS:

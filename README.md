@@ -15,13 +15,7 @@ css/tokens.css    TOKENS: todas as cores, medidas e tipografia (primitivos → s
 css/style.css     COMPONENTES: layout e aparência, usando só tokens semânticos
 css/fontes.css    @font-face (só carrega arquivos de fonte)
 ds/               página do design system, em /ds/ (noindex, fora do sitemap e dos menus); moldura em css/ds.css, referência escrita em produtos/cuida/DS.md no vault
-js/dados.js       CONTEÚDO EDITÁVEL da seção de setores, Implantação e aplicação (textos, preços, status, links, destino do formulário)
-js/implantacao.js monta essa seção a partir de dados.js (não editar para mudar texto)
-js/util.js        utilidades das duas versões (montar elementos, formatar reais, preencher valores da oferta)
-js/dados-v2.js    CONTEÚDO EDITÁVEL da versão alternativa (novidades com expiração, perfis, iniciativas, catálogo, calculadora, passos, perguntas)
-js/catalogo.js    monta a versão alternativa a partir de dados-v2.js
-css/catalogo.css  COMPONENTES da versão alternativa (só tokens)
-alternativo/      versão alternativa do site (catálogo completo), em /alternativo/
+js/util.js        utilidades (montar elementos), usadas pela área de clientes
 js/main.js        coração com olho, acordeão, entrada de seção, cabeçalho
 assets/           nota-abertura.svg, simbolo.svg, favicon, og.png, apple-touch-icon, fontes (OFL, auto-hospedadas)
 tools/            scripts que geram og.png, apple-touch-icon e a nota manuscrita
@@ -34,7 +28,7 @@ LACUNAS.md        o que ainda falta confirmar
 2. **CSS** (`style.css`) desenha os componentes e só consome tokens semânticos (`var(--cor-destaque)`, `var(--raio)`...). Não há `#hex` nele.
 3. **Tokens** (`tokens.css`) são o único lugar onde cor e medida existem. Para mudar o vermelho do site inteiro: `--paleta-vermelho`. Para mudar o que é "destaque": `--cor-destaque`.
 4. **Variação** de um bloco (vermelho ou branco) é `data-tom="vermelho"` ou `data-tom="branco"`, definido em `tokens.css`. O JS só liga e desliga classes e atributos; o único valor de estilo escrito por JS é o deslocamento da pupila do olho, que é calculado em tempo real.
-5. **Conteúdo** que muda com frequência (preço, status, link, texto de cartão) fica em `js/dados.js`, fora do HTML e do CSS.
+5. **Conteúdo** (preço, status, link, texto de cartão) fica no HTML de cada página.
 
 Exceção consciente: os `.svg` em `assets/` são imagens independentes e não enxergam os tokens da página; o símbolo inline no `index.html` usa `--sym-red` e `--sym-black`, que vêm dos tokens.
 
@@ -51,11 +45,11 @@ Para ver local: `python3 -m http.server` na pasta e abrir http://localhost:8000.
 
 **Foto da faixa.** Salve em `assets/img/` (JPG ou WebP, já comprimida, uns 800×1000, abaixo de 150 KB) e descomente o `<figure class="band__photo">` da faixa, preenchendo o `alt`. O duotone é aplicado por CSS; não precisa tratar a imagem. Fica tudo em `loading="lazy"`.
 
-**E-mail.** `oi@cuidacompany.com.br` é o e-mail provisório da fase 1 e destino de todo botão de contato. Para trocar: o `href` e o texto do `<a class="foot__mail">` no rodapé (`index.html` e `alternativo/index.html`) e `contato.email` e `aplicacao.destino` em `js/dados.js`, `lista.destino` em `js/dados-v2.js`.
+**E-mail.** `oi@cuidacompany.com.br` é o e-mail provisório da fase 1 e destino de todo botão de contato. Para trocar: o `href` e o texto do `<a class="foot__mail">` no rodapé e rodar `python3 tools/monta.py`.
 
 **CNPJ.** Não aparece no site nesta fase. A linha "Operou como Nebu, hoje assina Cuida. Mesmo CNPJ, mesma casa." continua no rodapé.
 
-**Grafia.** Títulos de exibição vão em minúsculas por CSS. Nomes cuja caixa é parte do nome ("LARÔ.IA", "Edit AI", "Editzinho") levam `data-grafia="fixa"` no HTML (faixas), `grafia: "fixa"` em `js/dados.js` (setores) ou entram em `grafiaFixa` de `js/dados-v2.js` (versão alternativa).
+**Grafia.** Títulos de exibição vão em minúsculas por CSS. Nomes cuja caixa é parte do nome ("LARÔ.IA", "Edit AI", "Editzinho") levam `data-grafia="fixa"` no HTML (faixas).
 
 **Faixa aberta (desktop).** A composição tipográfica (`.band__arte`: numeral em contorno e o coração do tom) ocupa a metade de cima; quando a faixa ganhar `<figure class="band__photo">`, a foto entra e a composição sai sozinha.
 
@@ -85,28 +79,7 @@ Rótulos e dados usam JetBrains Mono (SIL OFL), como no brandbook.
 - **Teclado.** No acordeão, cada título vira um `<button>` com `aria-expanded`; foco ou hover abre a faixa, Tab entra no link dela.
 - **Sem rastreador, sem formulário, sem cookie.**
 
-## Seção "pra quem a gente constrói", Implantação Cuida e aplicação
 
-Fica entre as iniciativas e o rodapé (`#setores`, `#implantacao`, `#aplicacao`). Tudo que é conteúdo está em **`js/dados.js`**:
-
-- `setores[]`: um por setor. Troque `status`, `problema`, `construido`, `ctasPrincipais[]` (texto e `destino`; links ainda não confirmados têm `pendente`), `imagem` e `alt` (captura de tela real do produto, sem dado de cliente), `tom`.
-- `oferta`: preços (`diagnostico`, `implantacao`, `sustentacao`, `faixaAlta`), `condicoes`, `entregaveis`, `exclusoes`, `linhaDoTempo`, `compromisso`, `avisoBotao`. **Os valores são proposta, ainda sem aprovação** (`{{confirmar: preços e condições da Implantação Cuida antes de publicar}}`). Mudou o número aqui, mudou em todo o site, inclusive nas faixas do formulário.
-- `aplicacao`: campos do formulário, mensagens e **`destino`**. Hoje é `{ tipo: "mailto", valor: "oi@cuidacompany.com.br" }`: abre o e-mail do visitante já preenchido, e a tela diz que falta enviar por lá (não finge "recebido"). Sem destino, o formulário valida mas **não envia nada** e avisa isso na tela. Alternativa: `{ tipo: "post", valor: "URL" }` (envia JSON por POST). Defina antes o que acontece com os dados (LGPD: o texto de privacidade do formulário já diz que são usados só para avaliar a aplicação).
-
-Texto do HTML dessa seção (títulos, "o que a Cuida constrói") está no `index.html`; a montagem dos cartões, da oferta e do formulário está em `js/implantacao.js`. Sem JS, a seção avisa e manda para o contato do rodapé.
-
-## Versão alternativa (catálogo completo): /alternativo/
-
-Segunda versão do site, seguindo a ordem de seções do briefing "layout alternativo": cabeçalho com menu e botão, hero, novidades (com expiração), comece por aqui por perfil, seis iniciativas (bloco inteiro clicável), plataformas com painel e conversa de exemplo, catálogo de onze soluções com status, calculadora de horas devolvidas, como funciona em sete passos, cultura e instituições (bloco preto), dados e limites, por que a Cuida com contadores reais, parceiros, indicação, presença, perguntas frequentes, conteúdos e lista, aplicação com chamada final e rodapé.
-
-Reaproveita as mesmas camadas da versão enxuta (`tokens.css`, `style.css`, `main.js`, `util.js`, `dados.js`, `implantacao.js` para o formulário). Preços e condições continuam em `js/dados.js`; o resto do conteúdo está em `js/dados-v2.js`.
-
-- **Novidade.** Cada uma tem `expira` (AAAA-MM-DD). Passou a data, sai da faixa; se todas saírem, a faixa some. Para conferir: abrir `/alternativo/?hoje=2027-01-10`.
-- **Status, preço, texto de solução.** `catalogo[]` e `iniciativas[]` em `js/dados-v2.js`. Preços da oferta aparecem como `{diagnostico}`, `{implantacao}`, `{sustentacao}`, `{faixaAlta}` e vêm de `js/dados.js`.
-- **Destino do formulário.** `aplicacao.destino` em `js/dados.js` (vale para as duas versões). **Destino da lista de e-mails:** `lista.destino` em `js/dados-v2.js`. Hoje os dois usam `mailto` para o e-mail provisório; sem destino, nenhum envia ou coleta nada e a tela diz isso, sem marcador técnico.
-- **Seções que ainda não vão ao ar.** Prova social (sem depoimento autorizado) fica só como comentário no HTML; a grade de conteúdos some enquanto `conteudos` estiver vazio.
-- **Tom preto.** O bloco de cultura usa `data-tom="preto"` (em `tokens.css`), como o briefing alternativo pede. A identidade da Mozi diz que preto nunca é campo; é decisão da Mozi manter ou trocar por `vermelho`.
-- A página está com `noindex` e não é linkada pela versão enxuta.
 
 ## Área de clientes (`/clientes/`)
 
