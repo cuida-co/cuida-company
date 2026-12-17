@@ -139,6 +139,15 @@ textarea.input { resize: vertical; line-height: 1.55; }
   border-bottom: 1px solid var(--borda);
   display: flex; align-items: center; justify-content: space-between; gap: 14px;
 }
+.topbar__esq { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.brand-lockup { display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; padding: 0; cursor: pointer; flex-shrink: 0; }
+.brand-sym { display: block; object-fit: contain; }
+.brand-sym--top { display: none; }
+.app-shell.modo-cliente .brand-sym--top { display: block; }
+.brand-word { display: block; height: 26px; width: auto; object-fit: contain; }
+[data-tema="escuro"] .brand-word--light { display: none; }
+[data-tema="claro"] .brand-word--dark { display: none; }
+.brand-sep { color: var(--txt-3); font-size: 13px; }
 .breadcrumb { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--txt-2); min-width: 0; }
 .breadcrumb strong { color: var(--txt); font-weight: 600; }
 .breadcrumb button, .breadcrumb a { background: none; border: 0; padding: 0; color: inherit; cursor: pointer; text-decoration: none; }

@@ -259,12 +259,12 @@
     const navAtivo = estado.visao === "esteira" && estado.etapa === 3 ? "copy" : estado.visao;
     $$(".rail__btn[data-nav]").forEach(b => b.classList.toggle("ativo", b.dataset.nav === navAtivo));
     if (estado.visao === "home") {
-      $("#breadcrumb").innerHTML = `<a href="../">cuida</a> <span>/</span> <strong>studio</strong>`;
+      $("#breadcrumb").innerHTML = `<strong>studio</strong> <span>·</span> <span>início</span>`;
     } else if (estado.visao === "brand") {
-      $("#breadcrumb").innerHTML = `<button onclick="irVisao('home')">cuida studio</button> <span>/</span> <strong>brand kits</strong>`;
+      $("#breadcrumb").innerHTML = `<button onclick="irVisao('home')">studio</button> <span>/</span> <strong>brand kits</strong>`;
     } else {
       const nomes = ["", "01 ingestão", "02 cortes", "03 copy & capa", "04 vídeo & render", "05 portal & ajustes", "06 pacote & agenda"];
-      $("#breadcrumb").innerHTML = `<button onclick="irVisao('home')">cuida studio</button> <span>/</span> <span>${cli?.nome || ""}</span> <span>/</span> <strong>${nomes[estado.etapa]}</strong>`;
+      $("#breadcrumb").innerHTML = `<button onclick="irVisao('home')">studio</button> <span>/</span> <span>${cli?.nome || ""}</span> <span>/</span> <strong>${nomes[estado.etapa]}</strong>`;
     }
   }
 
