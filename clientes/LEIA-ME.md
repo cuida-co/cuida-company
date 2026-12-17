@@ -71,7 +71,8 @@ O schema `cuida` é o banco da Cuida, não só da área de clientes. Primeira pe
 - **Entrar como Mozi:** `/clientes/` → e-mail da Mozi → link (ou código) no e-mail. A tela inicial lista todos os clientes.
 - **Novo cliente:** botão *Novo cliente*. O e-mail informado é a chave da conta: quem entra com ele vê aquela conta e só ela. Mais gente na mesma conta: seção *só a Cuida vê esta parte* → *Adicionar e-mail à conta*.
 - **Questionário na call:** abrir a conta → *Adicionar questionário* → abrir e preencher. Fica gravado com o e-mail da Mozi como autor. *Marcar como enviado* trava a edição para o cliente (a Mozi continua editando); o cliente pode reabrir.
-- **App e doc** (a rota `#/a/` e a tabela `cuida.apps` seguem com o nome antigo; o tipo vem da extensão): na conta, *Subir pra conta* (md, html ou pdf, até 20 MB). `.html` é **app**: a cliente vê e abre. `.md` e `.pdf` são **doc**: material interno, só o admin vê na tela. Vale no banco também: a política `apps_ler` e a leitura do arquivo no Storage (`pode_ler_objeto`) só liberam `html` pra cliente; doc só o admin lê. **Quem já tem o `clientes.sql` rodado precisa rodá-lo de novo** (é idempotente) pra valer, sem coluna nova. Limite: o tipo vem da extensão, então um PDF que a cliente deva ver não dá hoje (decisão pendente: coluna `interno`). Quem abre vê o arquivo por link assinado de 60 segundos; o HTML roda em `iframe sandbox="allow-scripts"` **sem** `allow-same-origin` (ele não enxerga a conta, o `localStorage` nem a sessão). As telas de campos editáveis dentro de uma apresentação HTML **não gravam** na conta (o iframe não tem armazenamento): a fonte das respostas é o questionário da conta.
+- **Apps (sistemas, tabela `cuida.sistemas`):** ficam no topo da conta em grade de cards, com ícone, status (`ativo`, `em_implantacao`, `manutencao`, `pausado`), descrição e endereço (`https://...` ou `/rota`). Padrão abre em nova aba; sistemas próprios também podem abrir embutidos em `#/s/<id>`. Status fora de `ativo` (incluindo `pausado`) aparecem bloqueados para o cliente; o admin continua vendo preview, edição inline e exclusão. Para cadastrar rápido: *Vincular app (sistema)* no bloco *só a Cuida vê esta parte* (com presets de Ether, Órbitas e LARÔ.IA) ou no campo `sistemas` do manifesto `clientes/<slug>.json` via `tools/semear-cliente.mjs`.
+- **Docs e docs internos** (a rota `#/a/` e a tabela `cuida.apps` seguem com o nome antigo no banco; o tipo vem da extensão): na conta, *Subir doc* (md, html ou pdf, até 20 MB). `.html` vira **doc** e coexiste com os questionários na visão do cliente. `.md` e `.pdf` viram **doc interno**: só o admin vê na tela e no banco (`apps_ler` + `pode_ler_objeto`). **Quem já tem o `clientes.sql` rodado precisa rodá-lo de novo** (é idempotente) pra criar `cuida.sistemas` e aplicar as políticas. Quem abre vê o arquivo por link assinado de 60 segundos; o HTML roda em `iframe sandbox="allow-scripts"` **sem** `allow-same-origin`.
 - **Novo questionário (tipo):** copiar um bloco de `js/clientes-questionarios.js` com outro `codigo` e deploy. O banco guarda só o código; as perguntas moram no site. Não renomear o `id` de um campo já usado.
 - **Apagar um cliente (LGPD):** SQL Editor: `delete from cuida.clientes where slug = 'kira';` (leva junto membros, questionários, respostas e linhas de app). Depois, Storage → bucket `cuida-clientes` → apagar a pasta com o id do cliente (as linhas somem, os arquivos precisam ser apagados à mão). A pedido do cliente, ver ou corrigir respostas: o admin vê tudo pelo painel.
 - **Tirar alguém da conta:** painel da conta → *Remover*.
@@ -125,11 +126,13 @@ js/clientes-config.js                URL e chave pública do projeto, schema e b
 js/clientes-api.js                   interface única + adaptadores Supabase e localStorage
 js/clientes-questionarios.js         perguntas de cada questionário (dados)
 js/clientes-md.js                    leitor de markdown seguro (DOM, sem innerHTML)
-js/clientes-app.js                   telas: login, clientes, painel, questionário, app
+js/clientes-icones.js                ícones SVG inline 2px para cards de apps (DOM, sem innerHTML)
+js/clientes-app.js                   telas: login, clientes, painel (apps, questionários, docs), questionário, app embutido, doc
 js/vendor/supabase.js                supabase-js 2.120.1 (UMD, MIT), sem CDN
-supabase/clientes.sql                schema cuida: tabelas, RLS, gatilhos, bucket cuida-clientes
+supabase/clientes.sql                schema cuida: tabelas (incluindo cuida.sistemas), RLS, gatilhos, bucket cuida-clientes
 supabase/demandas.sql                cuida.demandas (admin-only), roda depois do clientes.sql
 tools/importar-demandas.mjs          vault (demandas/) para cuida.demandas
 supabase/testes/                     rls.sql, stub-supabase.sql, rodar-local.sh
+tools/semear-cliente.mjs             semente genérica por manifesto JSON (clientes/<slug>.json, com sistemas)
 tools/semear-kira.mjs                semente da KIRA (Supabase ou --local)
 ```

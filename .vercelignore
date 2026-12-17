@@ -4,4 +4,4 @@ tools
 .env*
 /supabase/
 clientes/LEIA-ME.md
-clientes/semente-local.json
+clientes/*.json

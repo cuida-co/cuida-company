@@ -1,9 +1,9 @@
-// cuida: área de clientes. Telas: login, início (lista, só admin ou várias contas), painel do cliente, questionário, app.
+// cuida: área de clientes. Telas: login, início (lista, só admin ou várias contas), painel do cliente (apps/sistemas, questionários, docs), questionário, app embutido, doc.
 // Fala só com window.CUIDA_API (Supabase ou local). Não decide permissão: quem decide é a RLS do banco; aqui a tela só esconde o que não serve.
 // Sem analytics e sem console.log de resposta.
 (function () {
   "use strict";
-  var U = window.CUIDA_UTIL, el = U.el, API = window.CUIDA_API, QDEFS = window.CUIDA_QUESTIONARIOS || {}, MD = window.CUIDA_MD;
+  var U = window.CUIDA_UTIL, el = U.el, API = window.CUIDA_API, QDEFS = window.CUIDA_QUESTIONARIOS || {}, MD = window.CUIDA_MD, ICONES = window.CUIDA_ICONES;
   var raiz = document.getElementById("clientes-app");
   if (!raiz) return;
 
@@ -12,10 +12,17 @@
   var DATA = new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" });
   var DATAHORA = new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
   var STATUS = { nao_iniciado: "não começou", em_andamento: "em andamento", enviado: "enviado" };
-  // Dois tipos de arquivo na conta: app (HTML, o que a pessoa vê e abre) e doc (md e pdf, material interno da Cuida).
-  // Hoje o tipo vem da extensão: não existe campo "interno" no banco, e o filtro é só desta tela (ver LEIA-ME).
-  var TIPOS = { md: "doc", html: "app", pdf: "doc (PDF)" };
-  function ehApp(a) { return a.tipo === "html"; }
+  var STATUS_SISTEMA = { ativo: "ativo", em_implantacao: "em implantação", manutencao: "em manutenção", pausado: "pausado" };
+  var MODOS_SISTEMA = { nova_aba: "Nova aba", mesma_aba: "Mesma aba", embutido: "Embutido aqui" };
+  var PRESETS_SISTEMA = {
+    ether: { nome: "Ether", descricao: "Painel de organização diária e tarefas.", url: "https://akasa-v1-app.vercel.app/", icone: "painel", modo_abertura: "nova_aba", status: "ativo" },
+    orbitas: { nome: "Órbitas", descricao: "Leitura e acompanhamento de mapa astral.", url: "https://orbitas.app.br", icone: "estrela", modo_abertura: "nova_aba", status: "ativo" },
+    laroia: { nome: "LARÔ.IA", descricao: "Agentes de IA para arquitetura, engenharia e interiores.", url: "https://cuidacompany.com.br/plataformas/#laroia", icone: "agentes", modo_abertura: "nova_aba", status: "ativo" }
+  };
+  // Dois tipos de arquivo no Storage: doc do cliente (HTML) e doc interno (md e pdf, só a Cuida vê).
+  var TIPOS = { html: "doc", md: "doc interno", pdf: "doc interno (PDF)" };
+  function ehDocCliente(a) { return a.tipo === "html"; }
+  function urlCurta(u) { return String(u || "").replace(/^https?:\/\//i, "").replace(/\/$/, ""); }
 
   /* ---------- peças pequenas ---------- */
   // contexto: texto só para leitor de tela, para botões repetidos em lista ("Excluir" vira "Excluir: Diagnóstico da KIRA")
@@ -26,6 +33,7 @@
     return b;
   }
   function chip(s) { return el("span", { class: "status", "data-status": s, text: STATUS[s] || s }); }
+  function chipSistema(s) { return el("span", { class: "status", "data-status": s, text: STATUS_SISTEMA[s] || s }); }
   // Mensagem viva: dois parágrafos sempre no DOM (status e alerta). Trocar o role de um parágrafo já pronto não é anunciado por leitor de tela; escrever texto num que já existe é.
   var contaMsg = 0;
   function msg(classe) {
@@ -136,7 +144,7 @@
     ]);
     if (perfil && perfil.admin) {
       var acoes = el("div", { class: "cl__aviso-acoes" }, [
-        botao("Importar semente da KIRA", "cta--sem-seta cta--pequeno", async function () {
+        botao("Importar semente local", "cta--sem-seta cta--pequeno", async function () {
           try { var n = await API.importarSemente(); avisa(n ? "Importei " + n + " registros." : "Nada novo pra importar."); rota(); } catch (e) { fala(m, e.message, true); }
         }),
         botao("Apagar dados locais", "cta--sem-seta cta--pequeno", async function () {
@@ -161,7 +169,7 @@
     var form = el("form", { class: "cl__form", novalidate: true }, [e.caixa, envia, m]);
     var apoio = el("div", { class: "cl__apoio" });
     var titulo = el("h1", { class: "titulo-grande cl__titulo", text: "entra na sua conta." });
-    var lead = el("p", { class: "sec__apoio", text: local ? "Modo de teste: escolhe um e-mail e entra. Nenhum link é enviado." : "Seus questionários e os apps da Cuida ficam aqui. Pra entrar não precisa de senha: a gente manda um link e um código pro seu e-mail." });
+    var lead = el("p", { class: "sec__apoio", text: local ? "Modo de teste: escolhe um e-mail e entra. Nenhum link é enviado." : "Seus apps, questionários e docs da Cuida ficam aqui. Pra entrar não precisa de senha: a gente manda um link e um código pro seu e-mail." });
     var leadInicial = lead.textContent;
 
     form.addEventListener("submit", async function (ev) {
@@ -325,7 +333,7 @@
       if (!n.entrada.value.trim()) { fala(m, "Falta o nome do cliente.", true, n.entrada); n.entrada.focus(); return; }
       if (!e.entrada.value.trim()) { fala(m, "Falta o e-mail de quem vai entrar.", true, e.entrada); e.entrada.focus(); return; }
       ok.disabled = true; fala(m, "Criando…");
-      try { var novo = await API.criarCliente({ nome: n.entrada.value, contato: c.entrada.value, instagram: i.entrada.value, email: e.entrada.value }); avisa("Cliente criado. Agora dá pra adicionar um questionário ou subir um app ou doc."); location.hash = "#/c/" + novo.id; }
+      try { var novo = await API.criarCliente({ nome: n.entrada.value, contato: c.entrada.value, instagram: i.entrada.value, email: e.entrada.value }); avisa("Cliente criado. Agora dá pra vincular um app, adicionar questionário ou subir um doc."); location.hash = "#/c/" + novo.id; }
       catch (x) { fala(m, x.message, true); ok.disabled = false; }
     });
     return { abre: abre, form: form };
@@ -341,21 +349,177 @@
     b.disabled = false; b.firstChild.textContent = rot;
   }
 
-  // Cada área da conta é uma "seção": rótulo + conteúdo. Hoje são questionários, apps e (só pra Cuida) docs, mais "pedidos" com o e-mail.
-  // Quando entrar o pedido de software e o andamento, é mais uma seção nesta lista, sem mexer no resto da tela.
+  // Cada área da conta é uma "seção": rótulo + conteúdo. Apps (sistemas) no topo; questionários e docs coexistem abaixo.
   function secao(id, rotulo, filhos) {
     return el("section", { class: "cl__sec", "aria-labelledby": "h-" + id }, [el("h2", { class: "mono sec__rotulo", id: "h-" + id, text: rotulo })].concat(filhos));
   }
 
+  function linkSistema(s, texto, classe) {
+    if (s.modo_abertura === "embutido") {
+      return el("a", { class: "cta " + classe, href: "#/s/" + s.id }, [texto, el("span", { class: "sr", text: ": " + s.nome })]);
+    }
+    var attrs = { class: "cta " + classe, href: s.url };
+    if (s.modo_abertura === "nova_aba") { attrs.target = "_blank"; attrs.rel = "noopener noreferrer"; }
+    var extraSr = s.modo_abertura === "nova_aba" ? ": " + s.nome + " (abre em nova aba)" : ": " + s.nome;
+    return el("a", attrs, [texto, el("span", { class: "sr", text: extraSr })]);
+  }
+
+  function formSistema(cliId, inicial, aoCancelar) {
+    var ed = !!inicial;
+    var pfx = ed ? "ed-sis-" + inicial.id.slice(0, 8) + "-" : "add-sis-";
+    var m = msg();
+
+    var n = campo(pfx + "nome", "Nome do app", { required: true, autocomplete: "off", dica: "Painel de conteúdo, Ether, Órbitas…" });
+    var u = campo(pfx + "url", "Endereço (URL ou rota)", { tipo: "url", required: true, autocomplete: "off", dica: "https://… ou /plataformas/", ajuda: "Começa com https:// ou uma rota interna (/caminho)." });
+    var d = campo(pfx + "desc", "Descrição (opcional)", { autocomplete: "off", ajuda: "Uma linha: o que esse app resolve." });
+
+    var selStatus = el("select", { id: pfx + "status" }, Object.keys(STATUS_SISTEMA).map(function (k) {
+      return el("option", { value: k, text: STATUS_SISTEMA[k] });
+    }));
+    var caixaStatus = el("div", { class: "campo" }, [el("label", { class: "campo__rotulo", for: pfx + "status", text: "Status" }), selStatus]);
+
+    var selModo = el("select", { id: pfx + "modo" }, Object.keys(MODOS_SISTEMA).map(function (k) {
+      return el("option", { value: k, text: MODOS_SISTEMA[k] });
+    }));
+    var caixaModo = el("div", { class: "campo" }, [el("label", { class: "campo__rotulo", for: pfx + "modo", text: "Como abre" }), selModo]);
+
+    var ord = campo(pfx + "ordem", "Ordem", { tipo: "number", autocomplete: "off", ajuda: "Menor número aparece primeiro." });
+    ord.entrada.value = inicial ? String(inicial.ordem || 0) : "0";
+
+    var iconeAtual = (inicial && inicial.icone) || "painel";
+    var chavesIc = ICONES ? ICONES.chaves : ["painel"];
+    var botoesIc = [];
+    function marcaIcone(k) {
+      iconeAtual = k;
+      botoesIc.forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-icone") === k)); });
+    }
+    var gradeIc = el("div", { class: "cl__icones", role: "group", "aria-label": "Ícone do app" }, chavesIc.map(function (k) {
+      var bt = el("button", { type: "button", class: "cl__icone-bt", "data-icone": k, "aria-pressed": String(k === iconeAtual) }, [
+        ICONES ? ICONES.cria(k, 16) : null,
+        el("span", { text: ICONES ? ICONES.rotulo(k) : k })
+      ]);
+      bt.addEventListener("click", function () { marcaIcone(k); });
+      botoesIc.push(bt);
+      return bt;
+    }));
+    var caixaIc = el("div", { class: "campo" }, [el("span", { class: "campo__rotulo", text: "Ícone" }), gradeIc]);
+
+    if (inicial) {
+      n.entrada.value = inicial.nome || "";
+      u.entrada.value = inicial.url || "";
+      d.entrada.value = inicial.descricao || "";
+      selStatus.value = inicial.status || "ativo";
+      selModo.value = inicial.modo_abertura || "nova_aba";
+    }
+
+    var caixaPreset = null;
+    if (!ed) {
+      var selPre = el("select", { id: pfx + "preset" }, [el("option", { value: "", text: "Sob medida (preencher à mão)" })].concat(
+        Object.keys(PRESETS_SISTEMA).map(function (k) { return el("option", { value: k, text: PRESETS_SISTEMA[k].nome }); })
+      ));
+      selPre.addEventListener("change", function () {
+        var p = PRESETS_SISTEMA[selPre.value];
+        if (!p) return;
+        n.entrada.value = p.nome;
+        u.entrada.value = p.url;
+        d.entrada.value = p.descricao;
+        selStatus.value = p.status;
+        selModo.value = p.modo_abertura;
+        marcaIcone(p.icone);
+      });
+      caixaPreset = el("div", { class: "campo" }, [el("label", { class: "campo__rotulo", for: pfx + "preset", text: "Modelo pronto (opcional)" }), selPre]);
+    }
+
+    var ok = el("button", { type: "submit", class: "cta cta--cheio", text: ed ? "Salvar alterações" : "Adicionar app" });
+    var acoesForm = [ok];
+    if (aoCancelar) acoesForm.push(botao("Cancelar", "cta--sem-seta cta--pequeno", aoCancelar));
+
+    var campos = [];
+    if (!ed) campos.push(el("h3", { class: "campo__rotulo", text: "Vincular app (sistema)" }));
+    if (caixaPreset) campos.push(caixaPreset);
+    campos.push(n.caixa, u.caixa, d.caixa, el("div", { class: "cl__linha-dupla" }, [caixaStatus, caixaModo]), caixaIc, ord.caixa, el("div", { class: "cl__form-acoes" }, acoesForm), m);
+
+    var form = el("form", { class: "cl__form" + (ed ? " sistema__editor" : ""), novalidate: true }, campos);
+    form.addEventListener("submit", async function (ev) {
+      ev.preventDefault();
+      if (!n.entrada.value.trim()) { fala(m, "Falta o nome do app.", true, n.entrada); n.entrada.focus(); return; }
+      if (!u.entrada.value.trim()) { fala(m, "Falta o endereço do app.", true, u.entrada); u.entrada.focus(); return; }
+      ok.disabled = true; fala(m, ed ? "Salvando…" : "Adicionando…");
+      var payload = {
+        nome: n.entrada.value,
+        url: u.entrada.value,
+        descricao: d.entrada.value,
+        status: selStatus.value,
+        modo_abertura: selModo.value,
+        icone: iconeAtual,
+        ordem: ord.entrada.value
+      };
+      try {
+        if (ed) { await API.atualizarSistema(inicial.id, payload); avisa("App atualizado: " + n.entrada.value.trim() + "."); }
+        else { await API.criarSistema(cliId, payload); avisa("App vinculado: " + n.entrada.value.trim() + "."); }
+        rota();
+      } catch (x) {
+        fala(m, x.message, true, /endereço|https/i.test(x.message) ? u.entrada : n.entrada);
+        ok.disabled = false;
+      }
+    });
+    return form;
+  }
+
   async function viewPainel(r, id, semLista) {
-    var dados = await Promise.all([API.obterCliente(id), API.listarQuestionarios(id), API.listarApps(id)]);
+    var dados = await Promise.all([API.obterCliente(id), API.listarSistemas(id), API.listarQuestionarios(id), API.listarApps(id)]);
     if (r !== rodada) return;
-    var cli = dados[0], qs = dados[1], todos = dados[2];
+    var cli = dados[0], sistemas = dados[1], qs = dados[2], todosArqs = dados[3];
     if (!cli) throw new Error("Essa conta não existe ou você não tem acesso a ela.");
     var admin = perfil.admin, m = msg();
-    // docs são internos: só a Cuida vê. A cliente vê os apps.
-    var apps = todos.filter(ehApp), docs = admin ? todos.filter(function (a) { return !ehApp(a); }) : [];
+    // docs do cliente (HTML) coexistem com questionários; docs internos (md, pdf) só a Cuida vê.
+    var docsCliente = todosArqs.filter(ehDocCliente), docsInternos = admin ? todosArqs.filter(function (a) { return !ehDocCliente(a); }) : [];
     var pendentes = qs.filter(function (q) { return q.status !== "enviado"; }).length;
+
+    var listaS = sistemas.length ? el("ul", { class: "sistemas" }, sistemas.map(function (s) {
+      var ativo = s.status === "ativo";
+      var acoes = [];
+      if (ativo) {
+        acoes.push(linkSistema(s, "Abrir app", "cta--cheio"));
+      } else if (admin) {
+        acoes.push(linkSistema(s, "Abrir (preview)", "cta--sem-seta"));
+      } else {
+        var bBloq = el("button", { type: "button", class: "cta cta--sem-seta", disabled: true, "aria-disabled": "true", text: STATUS_SISTEMA[s.status] || s.status });
+        acoes.push(bBloq);
+      }
+
+      var editorSlot = el("div", {});
+      if (admin) {
+        var bEd = botao("Editar", "cta--sem-seta cta--pequeno", function () {
+          if (editorSlot.firstChild) { editorSlot.replaceChildren(); bEd.setAttribute("aria-expanded", "false"); return; }
+          var fEd = formSistema(cli.id, s, function () { editorSlot.replaceChildren(); bEd.setAttribute("aria-expanded", "false"); bEd.focus(); });
+          editorSlot.replaceChildren(fEd);
+          bEd.setAttribute("aria-expanded", "true");
+          var primeiro = fEd.querySelector("input"); if (primeiro) primeiro.focus();
+        }, s.nome);
+        bEd.setAttribute("aria-expanded", "false");
+        acoes.push(bEd);
+        acoes.push(botao("Excluir", "cta--sem-seta cta--pequeno", async function () {
+          if (!window.confirm("Remover o app “" + s.nome + "” desta conta? O sistema em si não é apagado, só o acesso aqui.")) return;
+          try { await API.excluirSistema(s.id); avisa("App removido da conta."); rota(); } catch (x) { fala(m, x.message, true); }
+        }, s.nome));
+      }
+
+      var metaUrl = urlCurta(s.url) + (admin && s.modo_abertura === "embutido" ? " · embutido" : "");
+      return el("li", { class: "cartao cartao--sistema", "data-bloqueado": String(!ativo) }, [
+        el("div", { class: "cartao__corpo" }, [
+          el("div", { class: "sistema__topo" }, [
+            el("span", { class: "sistema__icone" }, [ICONES ? ICONES.cria(s.icone, 22) : null]),
+            chipSistema(s.status)
+          ]),
+          el("h3", { class: "cartao__titulo", "data-grafia": "fixa", text: s.nome }),
+          s.descricao ? el("p", { class: "cartao__desc", text: s.descricao }) : null,
+          el("p", { class: "mono sistema__url", text: metaUrl })
+        ]),
+        el("div", { class: "cartao__acoes" }, acoes),
+        admin ? editorSlot : null
+      ]);
+    })) : el("p", { class: "cl__vazio", text: admin ? "Nenhum app nesta conta. Vincula um lá embaixo." : "Ainda não tem nenhum app liberado aqui. Quando a Cuida ativar o seu, ele aparece nesta tela." });
 
     var listaQ = qs.length ? el("ul", { class: "cartoes" }, qs.map(function (q) {
       var rot = admin ? "Abrir" : q.status === "enviado" ? "Ver respostas" : q.status === "em_andamento" ? "Continuar" : "Responder";
@@ -371,7 +535,7 @@
       ]);
     })) : el("p", { class: "cl__vazio", text: admin ? "Nenhum questionário nesta conta. Adiciona um lá embaixo." : "Nada pra responder por enquanto." });
 
-    function lista(itens, vazio, excluido) {
+    function listaDocs(itens, vazio, excluido) {
       return itens.length ? el("ul", { class: "cartoes" }, itens.map(function (a) {
         var bx = botao("Baixar", "cta--sem-seta", null, a.titulo);
         bx.addEventListener("click", function () { baixa(a, bx, m); });
@@ -390,14 +554,13 @@
         ]);
       })) : el("p", { class: "cl__vazio", text: vazio });
     }
-    var listaA = lista(apps, admin ? "Nenhum app nesta conta. Sobe um lá embaixo (arquivo .html)." : "Ainda não tem nada aqui. Quando a Cuida entregar um app, ele aparece nesta lista.", "App excluído.");
-    var listaD = admin ? lista(docs, "Nenhum doc nesta conta. Sobe um lá embaixo (arquivo .md ou .pdf).", "Doc excluído.") : null;
+    var listaD = listaDocs(docsCliente, admin ? "Nenhum doc nesta conta. Sobe um lá embaixo (arquivo .html)." : "Ainda não tem nenhum doc por aqui.", "Doc excluído.");
+    var listaDI = admin ? listaDocs(docsInternos, "Nenhum doc interno nesta conta. Sobe um lá embaixo (arquivo .md ou .pdf).", "Doc interno excluído.") : null;
 
-    var secQ = secao("q", "questionários", [listaQ]);
-    var secE = secao("e", "apps", [listaA]);
-    // quem ainda tem o que responder vê o questionário primeiro; depois que tudo foi enviado, o app sobe
-    var secoes = (pendentes || !apps.length) ? [secQ, secE] : [secE, secQ];
-    if (admin) secoes.push(secao("d", "docs · só a Cuida vê", [listaD]));
+    var secoes = [secao("s", "apps", [listaS])];
+    if (admin || qs.length) secoes.push(secao("q", "questionários", [listaQ]));
+    if (admin || docsCliente.length) secoes.push(secao("d", "docs", [listaD]));
+    if (admin) secoes.push(secao("di", "docs internos · só a Cuida vê", [listaDI]));
     if (!admin) secoes.push(secao("p", "pedidos", [el("p", { class: "cl__vazio" }, ["Quer um ajuste num app, ou uma coisa nova? Escreve pra ", email(), "."])]));
 
     var filhos = [
@@ -411,6 +574,9 @@
   }
 
   async function painelAdmin(cli, qs, m) {
+    // vincular app (sistema)
+    var fs = formSistema(cli.id, null, null);
+
     // adicionar questionário do catálogo
     var usados = qs.map(function (q) { return q.codigo; });
     var livres = Object.keys(QDEFS).filter(function (k) { return usados.indexOf(k) < 0; });
@@ -420,15 +586,15 @@
       try { await API.criarQuestionario(cli.id, QDEFS[sel.value]); avisa("Questionário adicionado."); rota(); } catch (x) { fala(m, x.message, true); }
     }) : null;
 
-    // subir arquivo: .html vira app (a cliente vê), .md e .pdf viram doc (só a Cuida)
+    // subir arquivo: .html vira doc do cliente, .md e .pdf viram doc interno (só a Cuida)
     var t = campo("up-titulo", "Título", { required: true, autocomplete: "off" });
     var d = campo("up-desc", "Descrição (opcional)", { autocomplete: "off", ajuda: "Uma linha: o que é e pra que serve." });
-    var f = campo("up-arq", "Arquivo", { tipo: "file", required: true, accept: ".md,.markdown,.html,.htm,.pdf", ajuda: "Até 20 MB. .html vira app e a cliente vê. .md e .pdf viram doc e ficam só com a Cuida. O app roda isolado e não enxerga a conta." });
+    var f = campo("up-arq", "Arquivo", { tipo: "file", required: true, accept: ".md,.markdown,.html,.htm,.pdf", ajuda: "Até 20 MB. .html vira doc e o cliente vê. .md e .pdf viram doc interno e ficam só com a Cuida." });
     f.entrada.addEventListener("change", function () {
       var a = f.entrada.files[0]; if (a && !t.entrada.value) t.entrada.value = a.name.replace(/\.[a-z0-9]+$/i, "").replace(/[-_]+/g, " ");
     });
     var mu = msg(), ok = el("button", { type: "submit", class: "cta cta--cheio", text: "Subir pra conta" });
-    var fu = el("form", { class: "cl__form", novalidate: true }, [el("h3", { class: "campo__rotulo", text: "Subir app ou doc" }), t.caixa, d.caixa, f.caixa, ok, mu]);
+    var fu = el("form", { class: "cl__form", novalidate: true }, [el("h3", { class: "campo__rotulo", text: "Subir doc" }), t.caixa, d.caixa, f.caixa, ok, mu]);
     fu.addEventListener("submit", async function (ev) {
       ev.preventDefault();
       var arq = f.entrada.files[0];
@@ -436,7 +602,7 @@
       if (!t.entrada.value.trim()) { fala(mu, "Falta o título.", true, t.entrada); t.entrada.focus(); return; }
       try { API.checaArquivo(arq); } catch (x) { fala(mu, x.message, true, f.entrada); return; }
       ok.disabled = true; fala(mu, "Subindo…");
-      try { var titulo = t.entrada.value.trim(); await API.subirApp(cli.id, { titulo: titulo, descricao: d.entrada.value, arquivo: arq }); avisa((/\.html?$/i.test(arq.name) ? "App subido: " : "Doc subido: ") + titulo + "."); rota(); }
+      try { var titulo = t.entrada.value.trim(); await API.subirApp(cli.id, { titulo: titulo, descricao: d.entrada.value, arquivo: arq }); avisa((/\.html?$/i.test(arq.name) ? "Doc subido: " : "Doc interno subido: ") + titulo + "."); rota(); }
       catch (x) { fala(mu, x.message, true); ok.disabled = false; }
     });
 
@@ -458,6 +624,7 @@
     return el("section", { class: "cl__sec cl__admin", "aria-labelledby": "h-adm" }, [
       el("h2", { class: "mono sec__rotulo", id: "h-adm", text: "só a Cuida vê esta parte" }),
       el("div", { class: "cl__admin-grade" }, [
+        fs,
         el("div", { class: "cl__form" }, [el("h3", { class: "campo__rotulo", text: "Adicionar questionário" }), addQ, bq]),
         fu,
         el("div", { class: "cl__form" }, [el("h3", { class: "campo__rotulo", text: "Quem entra nesta conta" }), lm, fm])
@@ -571,14 +738,50 @@
     raiz.querySelector(".cl__questionario").addEventListener("submit", function (ev) { ev.preventDefault(); });
   }
 
-  /* ---------- app ---------- */
+  /* ---------- app (sistema embutido) ---------- */
+  async function viewSistema(r, id) {
+    var s = await API.obterSistema(id);
+    if (r !== rodada) return;
+    if (!s) throw new Error("Não achei esse app, ou ele não é da sua conta.");
+    var cli = await API.obterCliente(s.cliente_id);
+    if (r !== rodada) return;
+    var m = msg(), bloqueado = !perfil.admin && s.status !== "ativo";
+
+    if (bloqueado) {
+      return mostra(s.nome, [
+        el("h1", { class: "titulo-grande cl__titulo", "data-grafia": "fixa", text: s.nome }),
+        el("p", { class: "mono cl__meta" }, [chipSistema(s.status), " · ", urlCurta(s.url)]),
+        s.descricao ? el("p", { class: "sec__apoio", text: s.descricao }) : null,
+        el("p", { class: "cl__nota", role: "note" }, ["Esse app está ", el("strong", { text: STATUS_SISTEMA[s.status] || s.status }), " no momento. Se precisar de ajuda, fala com ", email(), "."])
+      ], { voltar: { href: "#/c/" + s.cliente_id, texto: cli ? cli.nome : "conta" } });
+    }
+
+    var q = el("iframe", { class: "visor__quadro", src: s.url, title: s.nome, referrerpolicy: "no-referrer", allowfullscreen: true });
+    var acoes = [el("a", { class: "cta", href: s.url, target: "_blank", rel: "noopener noreferrer", text: "Abrir em nova aba" })];
+    if (document.fullscreenEnabled) {
+      acoes.push(botao("Tela cheia", "cta--sem-seta", function () {
+        q.requestFullscreen().catch(function () { fala(m, "Esse navegador não abriu em tela cheia.", true); });
+      }));
+    }
+    mostra(s.nome, [
+      el("h1", { class: "titulo-grande cl__titulo", "data-grafia": "fixa", text: s.nome }),
+      el("p", { class: "mono cl__meta" }, [chipSistema(s.status), " · ", urlCurta(s.url)]),
+      s.descricao ? el("p", { class: "sec__apoio", text: s.descricao }) : null,
+      el("div", { class: "cl__acoes-linha" }, acoes),
+      m,
+      el("p", { class: "cl__nota", role: "note", text: "Se o app não aparecer aqui dentro, usa o botão acima pra abrir em nova aba." }),
+      q
+    ], { voltar: { href: "#/c/" + s.cliente_id, texto: cli ? cli.nome : "conta" } });
+  }
+
+  /* ---------- doc (arquivo no Storage) ---------- */
   async function viewApp(r, id) {
     var a = await API.obterApp(id);
     if (r !== rodada) return;
-    if (!a || (!perfil.admin && !ehApp(a))) throw new Error("Não achei esse app, ou ele não é da sua conta.");
+    if (!a || (!perfil.admin && !ehDocCliente(a))) throw new Error("Não achei esse doc, ou ele não é da sua conta.");
     var res = await API.abrirApp(a);
     if (r !== rodada) return;
-    var cli = await API.obterCliente(a.cliente_id), url = URL.createObjectURL(res.blob), m = msg(), corpo, extra = [];
+    var cli = await API.obterCliente(a.cliente_id), url = URL.createObjectURL(res.blob), m = msg(), corpo;
     saida = async function () { URL.revokeObjectURL(url); };
 
     var bx = botao("Baixar", "cta--sem-seta", null);
@@ -615,6 +818,7 @@
     try {
       if (!perfil) return viewLogin();
       if (p[0] === "c" && p[1]) return await viewPainel(r, p[1], false);
+      if (p[0] === "s" && p[1]) return await viewSistema(r, p[1]);
       if (p[0] === "q" && p[1]) return await viewQuestionario(r, p[1]);
       if (p[0] === "a" && p[1]) return await viewApp(r, p[1]);
       return await viewInicio(r);

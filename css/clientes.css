@@ -91,9 +91,34 @@ button.cta.cta--cheio:disabled:hover { background: var(--cor-destaque); color: v
 
 /* status: texto sempre presente, nunca só cor */
 .status { display: inline-block; padding: .05rem .6rem; border: var(--traco) solid var(--cor-texto); border-radius: var(--raio-pilula); font-family: var(--mono); font-size: .78rem; line-height: 1.6; }
-.status[data-status="em_andamento"] { border-style: dashed; border-color: var(--cor-destaque); color: var(--cor-destaque); }
-.status[data-status="enviado"] { background: var(--cor-destaque); border-color: var(--cor-destaque); color: var(--cor-sobre-destaque); }
+.status[data-status="em_andamento"],
+.status[data-status="em_implantacao"] { border-style: dashed; border-color: var(--cor-destaque); color: var(--cor-destaque); }
+.status[data-status="enviado"],
+.status[data-status="ativo"] { background: var(--cor-destaque); border-color: var(--cor-destaque); color: var(--cor-sobre-destaque); }
+.status[data-status="manutencao"] { border-style: dashed; border-color: var(--cor-texto); color: var(--cor-texto); }
+.status[data-status="pausado"] { border-color: var(--cor-texto); color: var(--cor-texto); }
 .cl__chip { display: inline-block; }
+
+/* cartões de apps (sistemas contratados/disponíveis) */
+.sistemas { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); }
+.cartao--sistema { grid-template-columns: minmax(0, 1fr); align-content: space-between; gap: 1rem; padding: 1.25rem; }
+.cartao--sistema[data-bloqueado="true"] { border-style: dashed; }
+.sistema__topo { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+.sistema__icone { width: 2.5rem; height: 2.5rem; flex: none; display: inline-grid; place-items: center; border: var(--traco) solid var(--cor-texto); border-radius: var(--raio-campo); color: var(--cor-texto); background: var(--cor-campo); }
+.cartao--sistema .cartao__corpo { gap: .45rem; }
+.sistema__url { overflow-wrap: anywhere; }
+.cartao--sistema .cartao__acoes { justify-content: flex-start; align-items: center; border-top: var(--traco-fino) solid var(--cor-texto); padding-top: .85rem; }
+.cartao--sistema .cta:disabled { cursor: not-allowed; }
+.sistema__editor { border-top: var(--traco) dashed var(--cor-destaque); padding-top: 1rem; margin-top: .25rem; }
+
+/* seletor visual de ícones no painel admin */
+.cl__icones { display: flex; flex-wrap: wrap; gap: .4rem; }
+.cl__icone-bt { display: inline-flex; align-items: center; gap: .4rem; padding: .4rem .7rem; min-height: 2.5rem; font-family: var(--mono); font-size: .8rem; color: var(--cor-texto); background: var(--cor-campo); border: var(--traco) solid var(--cor-texto); border-radius: var(--raio-campo); cursor: pointer; }
+.cl__icone-bt[aria-pressed="true"] { background: var(--cor-destaque); border-color: var(--cor-destaque); color: var(--cor-sobre-destaque); }
+.cl__icone-bt:focus-visible { outline: var(--traco-foco) solid var(--cor-destaque); outline-offset: 2px; }
+.cl__linha-dupla { display: grid; gap: 1rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 520px) { .cl__linha-dupla { grid-template-columns: minmax(0, 1fr); } }
+.cl__form-acoes { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
 
 /* barra de salvar, colada no fim da tela durante o preenchimento */
 .cl__acoes { position: sticky; bottom: 0; z-index: 10; background: var(--cor-campo); border-top: var(--traco) solid var(--cor-texto); padding: .75rem 0; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.25rem; }
@@ -105,7 +130,7 @@ button.cta.cta--cheio:disabled:hover { background: var(--cor-destaque); color: v
 .cl__admin > .sec__rotulo { border-top-color: var(--cor-destaque); }   /* uma linha só: a divisória da seção, em vermelho */
 .cl__admin-grade { display: grid; gap: 2.5rem; }
 @media (min-width: 900px) { .cl__admin-grade { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 1280px) { .cl__admin-grade { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1280px) { .cl__admin-grade { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .cl__membros { display: grid; gap: .5rem; }
 .cl__membros li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; border-bottom: var(--traco) solid var(--cor-texto); padding: .4rem 0; overflow-wrap: anywhere; }
 

@@ -24,6 +24,10 @@ insert into cuida.apps (id, cliente_id, titulo, tipo, caminho) values
   ('a2000000-0000-4000-8000-000000000003', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'Doc PDF A', 'pdf', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/doc.pdf'),
   ('b2000000-0000-4000-8000-000000000001', 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'App B', 'html', 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb/app.html'),
   ('b2000000-0000-4000-8000-000000000002', 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'Doc interno B', 'md', 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb/doc.md');
+insert into cuida.sistemas (id, cliente_id, slug, nome, descricao, url, modo_abertura, status, icone, ordem) values
+  ('a3000000-0000-4000-8000-000000000001', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'ether', 'Ether', 'Painel de organização diária.', 'https://akasa-v1-app.vercel.app/', 'nova_aba', 'ativo', 'painel', 1),
+  ('a3000000-0000-4000-8000-000000000002', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'painel-pausado', 'Agente WhatsApp', 'Atendimento automático.', 'https://exemplo.cuidacompany.com.br/wa', 'nova_aba', 'pausado', 'mensagens', 2),
+  ('b3000000-0000-4000-8000-000000000001', 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'orbitas', 'Órbitas', 'Leitura de mapa astral.', 'https://orbitas.app.br', 'nova_aba', 'ativo', 'estrela', 1);
 insert into cuida.demandas (id, slug, titulo, projeto, corpo_md) values
   ('d0000000-0000-4000-8000-000000000001', 'demanda-interna', 'Demanda interna da Mozi', 'Cuida', 'texto interno');
 insert into storage.objects (bucket_id, name, owner) values
@@ -42,6 +46,8 @@ begin
   begin perform 1 from cuida.respostas; raise exception 'FALHA: anon leu respostas';
   exception when insufficient_privilege then null; end;
   begin perform 1 from cuida.apps; raise exception 'FALHA: anon leu apps';
+  exception when insufficient_privilege then null; end;
+  begin perform 1 from cuida.sistemas; raise exception 'FALHA: anon leu sistemas';
   exception when insufficient_privilege then null; end;
   begin perform 1 from cuida.demandas; raise exception 'FALHA: anon leu demandas';
   exception when insufficient_privilege then null; end;
@@ -70,6 +76,10 @@ begin
   if n <> 1 then raise exception 'FALHA: A vê % apps (esperado 1: só o html, docs são internos)', n; end if;
   select count(*) into n from cuida.apps where tipo <> 'html';
   if n <> 0 then raise exception 'FALHA: A vê % docs internos', n; end if;
+  select count(*) into n from cuida.sistemas;
+  if n <> 2 then raise exception 'FALHA: A vê % sistemas (esperado 2)', n; end if;
+  select count(*) into n from cuida.sistemas where cliente_id = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+  if n <> 0 then raise exception 'FALHA: A vê sistema do B'; end if;
   select count(*) into n from cuida.membros_cliente;
   if n <> 1 then raise exception 'FALHA: A vê % membros (esperado 1, ele mesmo)', n; end if;
   select count(*) into n from cuida.admins;
@@ -96,6 +106,12 @@ begin
   exception when insufficient_privilege then null; end;
   begin insert into cuida.apps (cliente_id, titulo, tipo, caminho) values ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'x', 'md', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/x.md'); raise exception 'FALHA: cliente criou app';
   exception when insufficient_privilege then null; end;
+  begin insert into cuida.sistemas (cliente_id, slug, nome, url) values ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'hack', 'Hack', 'https://exemplo.com'); raise exception 'FALHA: cliente criou sistema';
+  exception when insufficient_privilege then null; end;
+  update cuida.sistemas set status = 'ativo' where id = 'a3000000-0000-4000-8000-000000000002';
+  if found then raise exception 'FALHA: cliente alterou próprio sistema'; end if;
+  delete from cuida.sistemas where id = 'a3000000-0000-4000-8000-000000000001';
+  if found then raise exception 'FALHA: cliente apagou próprio sistema'; end if;
   begin insert into storage.objects (bucket_id, name) values ('cuida-clientes', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/x.md'); raise exception 'FALHA: cliente subiu arquivo';
   exception when insufficient_privilege then null; end;
   begin update cuida.questionarios set titulo = 'trocado' where id = 'a1000000-0000-4000-8000-000000000001'; raise exception 'FALHA: cliente mudou o título do questionário';
@@ -152,6 +168,7 @@ begin
   select count(*) into n from cuida.clientes; if n <> 0 then raise exception 'FALHA: estranho vê clientes'; end if;
   select count(*) into n from cuida.questionarios; if n <> 0 then raise exception 'FALHA: estranho vê questionários'; end if;
   select count(*) into n from cuida.apps; if n <> 0 then raise exception 'FALHA: estranho vê apps'; end if;
+  select count(*) into n from cuida.sistemas; if n <> 0 then raise exception 'FALHA: estranho vê sistemas'; end if;
   select count(*) into n from storage.objects where bucket_id = 'cuida-clientes'; if n <> 0 then raise exception 'FALHA: estranho vê arquivos'; end if;
   select count(*) into n from cuida.demandas; if n <> 0 then raise exception 'FALHA: estranho vê demandas'; end if;
   begin insert into cuida.demandas (slug, titulo) values ('x', 'x'); raise exception 'FALHA: estranho criou demanda';
@@ -180,6 +197,14 @@ declare n int;
 begin
   select count(*) into n from cuida.clientes where slug in ('cliente-a', 'cliente-b'); if n <> 2 then raise exception 'FALHA: admin vê % clientes de teste (esperado 2)', n; end if;
   select count(*) into n from cuida.apps where cliente_id in ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'); if n <> 5 then raise exception 'FALHA: admin vê % apps (esperado 5, docs inclusos)', n; end if;
+  select count(*) into n from cuida.sistemas where cliente_id in ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'); if n <> 3 then raise exception 'FALHA: admin vê % sistemas (esperado 3)', n; end if;
+  insert into cuida.sistemas (cliente_id, slug, nome, url, status, icone) values ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'teste-adm', 'Sistema Admin', 'https://cuidacompany.com.br/plataformas/', 'em_implantacao', 'agentes');
+  update cuida.sistemas set status = 'ativo' where cliente_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' and slug = 'teste-adm';
+  get diagnostics n = row_count; if n <> 1 then raise exception 'FALHA: admin não atualizou sistema'; end if;
+  begin insert into cuida.sistemas (cliente_id, slug, nome, url) values ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'xss', 'XSS', 'javascript:alert(1)'); raise exception 'FALHA: aceitou URL javascript:';
+  exception when check_violation then null; end;
+  delete from cuida.sistemas where cliente_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' and slug = 'teste-adm';
+  get diagnostics n = row_count; if n <> 1 then raise exception 'FALHA: admin não apagou sistema'; end if;
   select count(*) into n from storage.objects where bucket_id = 'cuida-clientes' and (name like 'aaaaaaaa-%' or name like 'bbbbbbbb-%'); if n <> 5 then raise exception 'FALHA: admin vê % arquivos (esperado 5, docs inclusos)', n; end if;
   insert into cuida.clientes (slug, nome) values ('cliente-c', 'Cliente C');
   insert into cuida.membros_cliente (cliente_id, email) select id, 'c@teste.dev' from cuida.clientes where slug = 'cliente-c';

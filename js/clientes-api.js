@@ -7,10 +7,14 @@
   var C = window.CUIDA_CLIENTES || {};
   var MIME = { md: "text/markdown", html: "text/html", pdf: "application/pdf" };
   var LIMITE = 20 * 1024 * 1024;
+  var STATUS_SISTEMA = ["ativo", "em_implantacao", "manutencao", "pausado"];
+  var MODOS_SISTEMA = ["nova_aba", "mesma_aba", "embutido"];
+  var ICONES_SISTEMA = ["painel", "calendario", "mensagens", "agentes", "planilha", "estrela", "pasta", "link"];
 
   var MSG_PERMISSAO = "Você não tem permissão pra isso.";
   var MSG_JA_EXISTE = "Isso já está cadastrado.";
   var MSG_EMAIL = "Esse e-mail não parece completo. Confere o @ e o final (.com).";
+  var MSG_URL = "Usa um endereço que comece com https:// ou uma rota interna (/caminho).";
   function erro(msg) { return new Error(msg); }
   function agora() { return new Date().toISOString(); }
   function uuid() {
@@ -34,6 +38,30 @@
     return base + "." + tipo;
   }
   function emailOk(e) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e); }
+  function urlSistemaOk(u) { return /^(https:\/\/[^\s]+|\/[^/\s][^\s]*)$/.test(u) && u.length <= 500; }
+  function normalizaSistema(d, parcial) {
+    var nome = String(d.nome || "").trim();
+    if (!nome) throw erro("Falta o nome do app.");
+    if (nome.length > 120) throw erro("Nome grande demais (máximo 120 letras).");
+    var url = String(d.url || "").trim();
+    if (!urlSistemaOk(url)) throw erro(MSG_URL);
+    var desc = String(d.descricao || "").trim();
+    if (desc.length > 280) throw erro("Descrição grande demais (máximo 280 letras).");
+    var status = d.status || "ativo";
+    if (STATUS_SISTEMA.indexOf(status) < 0) throw erro("Status inválido.");
+    var modo = d.modo_abertura || "nova_aba";
+    if (MODOS_SISTEMA.indexOf(modo) < 0) throw erro("Modo de abertura inválido.");
+    var icone = d.icone || "painel";
+    if (ICONES_SISTEMA.indexOf(icone) < 0) throw erro("Ícone inválido.");
+    var ordem = Number.isFinite(Number(d.ordem)) ? Math.trunc(Number(d.ordem)) : 0;
+    var out = { nome: nome, descricao: desc || null, url: url, modo_abertura: modo, status: status, icone: icone, ordem: ordem };
+    if (!parcial || d.slug) {
+      var sl = slug(d.slug || nome);
+      if (!sl) throw erro("Não consegui gerar o identificador do app.");
+      out.slug = sl;
+    }
+    return out;
+  }
   function checaArquivo(arquivo) {
     var tipo = tipoDoArquivo(arquivo && arquivo.name);
     if (!tipo) throw erro("Só entram arquivos .md, .html e .pdf.");
@@ -182,6 +210,27 @@
         apagou(ok(await cliente().from("apps").delete().eq("id", a.id).select()));
         var r = await cliente().storage.from(C.BUCKET).remove([a.caminho]);
         if (r.error) throw erro(traduz(r.error));
+      },
+
+      async listarSistemas(clienteId) {
+        return ok(await cliente().from("sistemas").select("*").eq("cliente_id", clienteId).order("ordem").order("nome"));
+      },
+      async obterSistema(id) {
+        return ok(await cliente().from("sistemas").select("*").eq("id", id).maybeSingle());
+      },
+      async criarSistema(clienteId, d) {
+        var payload = normalizaSistema(d, false);
+        payload.cliente_id = clienteId;
+        return ok(await cliente().from("sistemas").insert(payload).select().single());
+      },
+      async atualizarSistema(id, d) {
+        var payload = normalizaSistema(d, true);
+        var r = ok(await cliente().from("sistemas").update(payload).eq("id", id).select().maybeSingle());
+        if (!r) throw erro(MSG_PERMISSAO);
+        return r;
+      },
+      async excluirSistema(id) {
+        apagou(ok(await cliente().from("sistemas").delete().eq("id", id).select()));
       }
     };
     return api;
@@ -190,9 +239,12 @@
   /* ============================================================ Local (localStorage) */
   function criaLocal() {
     var LK = "cuida-clientes-local-v1";
-    function vazio() { return { v: 1, sessao: null, clientes: [], membros: [], questionarios: [], respostas: [], apps: [] }; }
+    function vazio() { return { v: 1, sessao: null, clientes: [], membros: [], questionarios: [], respostas: [], apps: [], sistemas: [] }; }
     function carrega() {
-      try { var d = JSON.parse(localStorage.getItem(LK)); if (d && d.v === 1) return d; } catch (e) { /* começa vazio */ }
+      try {
+        var d = JSON.parse(localStorage.getItem(LK));
+        if (d && d.v === 1) { if (!Array.isArray(d.sistemas)) d.sistemas = []; return d; }
+      } catch (e) { /* começa vazio */ }
       return vazio();
     }
     function grava(d) {
@@ -317,17 +369,52 @@
         d.apps = d.apps.filter(function (x) { return x.id !== a.id; }); localStorage.removeItem(LK + ":arq:" + a.id); grava(d);
       },
 
-      // importa clientes/semente-local.json (gerado por: node tools/semear-kira.mjs --local). Não sobrescreve o que já existe.
+      async listarSistemas(cid) {
+        var d = carrega(); exigeVer(d, cid);
+        return d.sistemas.filter(function (s) { return s.cliente_id === cid; }).sort(function (a, b) {
+          var o = (a.ordem || 0) - (b.ordem || 0);
+          return o !== 0 ? o : a.nome.localeCompare(b.nome, "pt-BR");
+        });
+      },
+      async obterSistema(id) {
+        var d = carrega(); var s = d.sistemas.filter(function (x) { return x.id === id; })[0];
+        return s && veCliente(d, s.cliente_id) ? s : null;
+      },
+      async criarSistema(cid, x) {
+        var d = carrega(); exigeAdmin(d);
+        var p = normalizaSistema(x, false);
+        if (d.sistemas.some(function (s) { return s.cliente_id === cid && s.slug === p.slug; })) throw erro(MSG_JA_EXISTE);
+        var t = agora();
+        var s = { id: uuid(), cliente_id: cid, slug: p.slug, nome: p.nome, descricao: p.descricao, url: p.url, modo_abertura: p.modo_abertura, status: p.status, icone: p.icone, ordem: p.ordem, criado_em: t, atualizado_em: t };
+        d.sistemas.push(s); grava(d); return s;
+      },
+      async atualizarSistema(id, x) {
+        var d = carrega(); exigeAdmin(d);
+        var s = d.sistemas.filter(function (z) { return z.id === id; })[0];
+        if (!s) throw erro(MSG_PERMISSAO);
+        var p = normalizaSistema(x, true);
+        if (p.slug && p.slug !== s.slug && d.sistemas.some(function (z) { return z.cliente_id === s.cliente_id && z.slug === p.slug && z.id !== id; })) throw erro(MSG_JA_EXISTE);
+        s.nome = p.nome; s.descricao = p.descricao; s.url = p.url; s.modo_abertura = p.modo_abertura; s.status = p.status; s.icone = p.icone; s.ordem = p.ordem;
+        if (p.slug) s.slug = p.slug;
+        s.atualizado_em = agora(); grava(d); return s;
+      },
+      async excluirSistema(id) {
+        var d = carrega(); exigeAdmin(d);
+        d.sistemas = d.sistemas.filter(function (x) { return x.id !== id; }); grava(d);
+      },
+
+      // importa clientes/semente-local.json (gerado por: node tools/semear-cliente.mjs --todos --local). Não sobrescreve o que já existe.
       async importarSemente() {
         var d = carrega(); exigeAdmin(d);
         var r = await fetch("semente-local.json", { cache: "no-store" });
-        if (!r.ok) throw erro("clientes/semente-local.json não encontrado. Rode: node tools/semear-kira.mjs --local");
+        if (!r.ok) throw erro("clientes/semente-local.json não encontrado. Rode: node tools/semear-cliente.mjs <slug> --local");
         var s = await r.json(), novos = 0;
         function junta(lista, chave) { (s[lista] || []).forEach(function (x) { if (!d[lista].some(function (y) { return chave(y) === chave(x); })) { d[lista].push(x); novos++; } }); }
         junta("clientes", function (x) { return x.id; });
         junta("membros", function (x) { return x.cliente_id + "|" + x.email; });
         junta("questionarios", function (x) { return x.id; });
         junta("apps", function (x) { return x.id; });
+        junta("sistemas", function (x) { return x.id; });
         Object.keys(s.arquivos || {}).forEach(function (id) { if (!leArq(id)) gravaArq(id, s.arquivos[id]); });
         grava(d); return novos;
       },

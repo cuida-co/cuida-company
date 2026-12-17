@@ -75,6 +75,27 @@ create table if not exists cuida.apps (
 );
 create index if not exists apps_cliente_idx on cuida.apps (cliente_id);
 
+-- sistemas contratados/disponíveis para o cliente (exibidos na tela como "apps")
+create table if not exists cuida.sistemas (
+  id uuid primary key default gen_random_uuid(),
+  cliente_id uuid not null references cuida.clientes(id) on delete cascade,
+  slug text not null check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
+  nome text not null check (length(btrim(nome)) between 1 and 120),
+  descricao text check (length(descricao) <= 280),
+  url text not null check (url ~ '^(https://|/[^/])' and length(url) <= 500),
+  modo_abertura text not null default 'nova_aba'
+    check (modo_abertura in ('nova_aba', 'mesma_aba', 'embutido')),
+  status text not null default 'ativo'
+    check (status in ('ativo', 'em_implantacao', 'manutencao', 'pausado')),
+  icone text not null default 'painel'
+    check (icone in ('painel', 'calendario', 'mensagens', 'agentes', 'planilha', 'estrela', 'pasta', 'link')),
+  ordem integer not null default 0,
+  criado_em timestamptz not null default now(),
+  atualizado_em timestamptz not null default now(),
+  unique (cliente_id, slug)
+);
+create index if not exists sistemas_cliente_ordem_idx on cuida.sistemas (cliente_id, ordem, nome);
+
 -- ============================================================
 -- 2. funções de apoio (security definer: leem as tabelas sem passar pela RLS delas)
 -- ============================================================
@@ -167,6 +188,18 @@ drop trigger if exists questionarios_status on cuida.questionarios;
 create trigger questionarios_status before update on cuida.questionarios
   for each row execute function cuida.carimba_status();
 
+create or replace function cuida.carimba_sistema()
+returns trigger language plpgsql
+as $$
+begin
+  new.atualizado_em := now();
+  return new;
+end $$;
+
+drop trigger if exists sistemas_atualizado on cuida.sistemas;
+create trigger sistemas_atualizado before update on cuida.sistemas
+  for each row execute function cuida.carimba_sistema();
+
 -- ============================================================
 -- 4. Row Level Security
 -- ============================================================
@@ -177,11 +210,12 @@ alter table cuida.membros_cliente enable row level security;
 alter table cuida.questionarios   enable row level security;
 alter table cuida.respostas       enable row level security;
 alter table cuida.apps       enable row level security;
+alter table cuida.sistemas   enable row level security;
 
 -- privilégios de tabela: anon não toca em nada; authenticated só o que as políticas abrem
-revoke all on cuida.admins, cuida.clientes, cuida.membros_cliente, cuida.questionarios, cuida.respostas, cuida.apps from anon, authenticated;
+revoke all on cuida.admins, cuida.clientes, cuida.membros_cliente, cuida.questionarios, cuida.respostas, cuida.apps, cuida.sistemas from anon, authenticated;
 grant select on cuida.admins to authenticated;
-grant select, insert, update, delete on cuida.clientes, cuida.membros_cliente, cuida.apps to authenticated;
+grant select, insert, update, delete on cuida.clientes, cuida.membros_cliente, cuida.apps, cuida.sistemas to authenticated;
 grant select, insert, delete on cuida.questionarios to authenticated;
 grant update (status) on cuida.questionarios to authenticated;     -- cliente só muda o status (enviar/reabrir)
 grant select, insert, update on cuida.respostas to authenticated;
@@ -251,6 +285,18 @@ drop policy if exists apps_admin_atualiza on cuida.apps;
 create policy apps_admin_atualiza on cuida.apps for update to authenticated using (cuida.eh_admin()) with check (cuida.eh_admin());
 drop policy if exists apps_admin_apaga on cuida.apps;
 create policy apps_admin_apaga on cuida.apps for delete to authenticated using (cuida.eh_admin());
+
+-- sistemas (exibidos como "apps" na tela): membro lê os da própria conta; só admin escreve
+drop policy if exists sistemas_ler on cuida.sistemas;
+create policy sistemas_ler on cuida.sistemas for select to authenticated
+  using (cuida.eh_admin() or cuida.eh_membro(cliente_id));
+drop policy if exists sistemas_admin_insere on cuida.sistemas;
+create policy sistemas_admin_insere on cuida.sistemas for insert to authenticated with check (cuida.eh_admin());
+drop policy if exists sistemas_admin_atualiza on cuida.sistemas;
+create policy sistemas_admin_atualiza on cuida.sistemas for update to authenticated
+  using (cuida.eh_admin()) with check (cuida.eh_admin());
+drop policy if exists sistemas_admin_apaga on cuida.sistemas;
+create policy sistemas_admin_apaga on cuida.sistemas for delete to authenticated using (cuida.eh_admin());
 
 -- ============================================================
 -- 5. arquivos (Storage): bucket PRIVADO, 20 MB por arquivo, só md, html e pdf
