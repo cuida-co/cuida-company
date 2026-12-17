@@ -20,8 +20,8 @@
   <link rel="canonical" href="https://cuidacompany.com.br/">
   <meta property="og:url" content="https://cuidacompany.com.br/">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="icon" href="assets/favicon.svg?v=2" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=2">
 
   <link rel="stylesheet" href="css/fontes.css">
   <link rel="stylesheet" href="css/tokens.css">
@@ -32,14 +32,16 @@
   <script>document.documentElement.classList.add('js')</script>
   <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
   <script defer src="/_vercel/insights/script.js"></script>
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-NTD95594');</script>
 </head>
 <body id="inicio">
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NTD95594" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <a class="skip" href="#comece">pular para o que levar</a>
 
   <header class="top" id="topo">
     <a class="top__brand" href="#inicio" aria-label="Cuida Company, voltar ao topo">cuida</a>
     <nav aria-label="principal">
-      <ul class="top__menu"><li><a href="#comece">produtos</a></li><li><a href="kits/">kits</a></li><li><a href="#sistemas">sistemas</a></li><li><a href="#contato">contato</a></li></ul>
+      <ul class="top__menu"><li><a href="#comece">produtos</a></li><li><a href="kits/">kits</a></li><li><a href="plataformas/">sistemas</a></li><li><a href="sobre/">sobre</a></li><li><a href="#contato">contato</a></li></ul>
     </nav>
   </header>
 
@@ -77,16 +79,16 @@
       <ol class="escada">
         <li class="escada__item escada__item--destaque"><a href="kits/#insta"><span class="mono">01 · comece aqui</span><strong data-grafia="fixa">Ajeita Meu Insta</strong><span>Diagnóstico, bio nova e 30 dias de posts. O Claude arruma o seu perfil com você.</span><span class="escada__preco">R$ 19,90</span></a></li>
         <li class="escada__item"><a href="kits/#core"><span class="mono">02</span><strong data-grafia="fixa">Kit Core</strong><span>Seu Claude escreve, desenha e planeja com a sua marca.</span><span class="escada__preco">R$ 37,90</span></a></li>
-        <li class="escada__item"><a href="edita-core-basic/"><span class="mono">03</span><strong data-grafia="fixa">Edita Core Basic</strong><span>Você grava. O Claude corta, legenda e enquadra o vídeo falado.</span><span class="escada__preco">R$ 197</span></a></li>
-        <li class="escada__item"><a href="edita-core-pro/"><span class="mono">04</span><strong data-grafia="fixa">Edita Core Pro</strong><span>Tudo do Basic, com motion, 76 efeitos e estúdio no navegador.</span><span class="escada__preco">R$ 497</span></a></li>
+        <li class="escada__item"><a href="edita-core-basic/"><span class="mono">03</span><strong data-grafia="fixa">Edita Core Basic</strong><span>Você grava. O Claude corta, legenda e enquadra o vídeo.</span><span class="escada__preco">R$ 197</span></a></li>
+        <li class="escada__item"><a href="edita-core-pro/"><span class="mono">04</span><strong data-grafia="fixa">Edita Core Pro</strong><span>Tudo do Basic, com motion, 82 efeitos e estúdio no navegador.</span><span class="escada__preco">R$ 497</span></a></li>
       </ol>
     </section>
 
     <!-- vitrine:inicio · editar em tools/vitrine.html -->
     <section class="sec vit" id="sistemas" aria-labelledby="h-sistemas">
       <p class="mono sec__rotulo">sistemas e plataformas</p>
-      <h2 class="titulo-grande" id="h-sistemas">Seu trabalho inteiro numa tela.</h2>
-      <p class="sec__apoio">Escolhe o que você faz e vê como seria o seu painel. A gente monta com as ferramentas que você já usa.</p>
+      <h2 class="titulo-grande" id="h-sistemas">Um painel feito pro seu tipo de trabalho.</h2>
+      <p class="sec__apoio">Hoje você corre entre planilha, WhatsApp e caderno pra saber o que fazer. Escolhe o seu ramo, vê o painel que a gente monta no lugar e usa com as ferramentas que você já tem.</p>
       <div class="vit__corpo">
         <div class="vit__abas" role="tablist" aria-label="para quem é">
           <button class="vit__aba" type="button" role="tab" id="aba-criador" aria-controls="vit-criador" aria-selected="true">Criador de conteúdo</button>
@@ -98,171 +100,80 @@
 
         <div class="vit__painel" role="tabpanel" id="vit-criador" aria-labelledby="aba-criador">
           <h3 class="vit__frase">A semana de conteúdo, as publis e o que falta receber.</h3>
-          <figure class="dash">
-            <figcaption class="dash__topo mono"><span>minha semana</span><span class="dash__selo">exemplo ilustrativo</span></figcaption>
-            <dl class="dash__nums">
-              <div class="is-alerta"><dt>posts esperando aprovação</dt><dd>3</dd></div>
-              <div><dt>publis com entrega na semana</dt><dd>2</dd></div>
-              <div><dt>a receber</dt><dd>R$ 4.200</dd></div>
-            </dl>
-            <div class="dash__cols">
-              <div class="dash__bloco">
-                <h4 class="mono">calendário</h4>
-                <ul class="dash__semana">
-                  <li><b>seg</b><span class="is-cheio">Reel</span></li><li><b>ter</b><span>stories</span></li><li><b>qua</b><span class="is-cheio">carrossel</span></li><li><b>qui</b><span class="is-cheio">publi</span></li><li><b>sex</b><span>stories</span></li><li><b>sáb</b><span class="is-vazio">folga</span></li><li><b>dom</b><span class="is-vazio">folga</span></li>
-                </ul>
-              </div>
-              <div class="dash__bloco">
-                <h4 class="mono">publis</h4>
-                <ul class="dash__linhas">
-                  <li><span>Marca de café</span><em>roteiro na marca</em></li>
-                  <li><span>Marca de tênis</span><em class="is-alerta">gravar até quinta</em></li>
-                  <li><span>Curso online</span><em>nota enviada</em></li>
-                </ul>
-              </div>
-            </div>
-          </figure>
+          <figure class="vit__print"><picture><source srcset="/assets/img/sistemas/criador.webp" type="image/webp"><img src="/assets/img/sistemas/criador.png" alt="Painel da semana de um criador de conteúdo: calendário de segunda a domingo, 3 posts esperando aprovação, 2 publis com entrega e R$ 4.200 a receber." width="2880" height="1800" loading="lazy" decoding="async"></picture></figure>
           <dl class="vit__ficha">
             <div><dt class="mono">pra quem é</dt><dd>Quem grava, edita, negocia e cobra sem equipe.</dd></div>
             <div><dt class="mono">o que o painel mostra</dt><dd>Calendário, etapa de cada publi e pagamento em aberto.</dd></div>
             <div><dt class="mono">o que você decide</dt><dd>O que gravar hoje, qual marca cobrar e se cabe mais uma publi no mês.</dd></div>
           </dl>
-          <p><a class="cta cta--cheio" data-mail data-assunto="Sistema para criador de conteúdo" href="mailto:cuidacompany@gmail.com?subject=Sistema%20para%20criador%20de%20conte%C3%BAdo">Quero um painel assim</a></p>
+          <p><a class="cta cta--cheio" data-mail data-assunto="Sistema para criador de conteúdo" href="mailto:oi@cuidacompany.com.br?subject=Sistema%20para%20criador%20de%20conte%C3%BAdo">Quero um painel assim</a></p>
         </div>
 
         <div class="vit__painel" role="tabpanel" id="vit-influencia" aria-labelledby="aba-influencia" hidden>
           <h3 class="vit__frase">Todo o casting, cada campanha e cada repasse.</h3>
-          <figure class="dash">
-            <figcaption class="dash__topo mono"><span>casting e campanhas</span><span class="dash__selo">exemplo ilustrativo</span></figcaption>
-            <div class="dash__rola" tabindex="0" role="group" aria-label="tabela de exemplo do casting">
-              <table class="dash__tab">
-                <thead><tr><th scope="col">creator</th><th scope="col">campanha</th><th scope="col">etapa</th><th scope="col">entrega</th><th scope="col">repasse</th></tr></thead>
-                <tbody>
-                  <tr><th scope="row">Creator A</th><td>Marca de cabelo</td><td>roteiro em revisão</td><td>18/01</td><td>R$ 3.000</td></tr>
-                  <tr class="is-alerta"><th scope="row">Creator B</th><td>App de receitas</td><td>conteúdo atrasado</td><td>12/01</td><td>R$ 1.800</td></tr>
-                  <tr><th scope="row">Creator C</th><td>Festival de verão</td><td>publicado</td><td>10/01</td><td>R$ 2.500</td></tr>
-                  <tr><th scope="row">Creator D</th><td>sem campanha</td><td>agenda livre</td><td>–</td><td>–</td></tr>
-                </tbody>
-              </table>
-            </div>
-            <div class="dash__bloco">
-              <h4 class="mono">agenda ocupada em janeiro</h4>
-              <ul class="dash__barras">
-                <li><span>Creator A</span><i class="b80"></i><b>80%</b></li>
-                <li><span>Creator B</span><i class="b60"></i><b>60%</b></li>
-                <li><span>Creator C</span><i class="b40"></i><b>40%</b></li>
-                <li><span>Creator D</span><i class="b0"></i><b>0%</b></li>
-              </ul>
-            </div>
-          </figure>
+          <figure class="vit__print"><picture><source srcset="/assets/img/sistemas/influencia.webp" type="image/webp"><img src="/assets/img/sistemas/influencia.png" alt="Painel de assessoria de influência: tabela de creators com campanha, etapa, entrega e repasse, e barras de agenda ocupada em janeiro." width="2880" height="1800" loading="lazy" decoding="async"></picture></figure>
           <dl class="vit__ficha">
             <div><dt class="mono">pra quem é</dt><dd>Assessoria que cuida de vários creators e controla tudo em planilha e conversa.</dd></div>
             <div><dt class="mono">o que o painel mostra</dt><dd>Etapa de cada campanha, entrega atrasada, agenda e repasse por creator.</dd></div>
             <div><dt class="mono">o que você decide</dt><dd>Quem indicar pra próxima campanha, qual entrega cobrar e quanto repassar.</dd></div>
           </dl>
-          <p><a class="cta cta--cheio" data-mail data-assunto="Sistema para assessoria de influência" href="mailto:cuidacompany@gmail.com?subject=Sistema%20para%20assessoria%20de%20influ%C3%AAncia">Quero um painel assim</a></p>
+          <p><a class="cta cta--cheio" data-mail data-assunto="Sistema para assessoria de influência" href="mailto:oi@cuidacompany.com.br?subject=Sistema%20para%20assessoria%20de%20influ%C3%AAncia">Quero um painel assim</a></p>
         </div>
 
         <div class="vit__painel" role="tabpanel" id="vit-advocacia" aria-labelledby="aba-advocacia" hidden>
           <h3 class="vit__frase">Os prazos do escritório em ordem de urgência.</h3>
-          <figure class="dash">
-            <figcaption class="dash__topo mono"><span>prazos e clientes</span><span class="dash__selo">exemplo ilustrativo</span></figcaption>
-            <ol class="dash__prazos">
-              <li class="is-alerta"><b>2 dias</b><span>Contestação<small>Caso 01 · trabalhista</small></span><em>rascunho pronto</em></li>
-              <li><b>5 dias</b><span>Recurso<small>Caso 02 · consumidor</small></span><em>falta documento</em></li>
-              <li><b>9 dias</b><span>Audiência<small>Caso 03 · família</small></span><em>cliente avisado</em></li>
-            </ol>
-            <div class="dash__cols">
-              <div class="dash__bloco">
-                <h4 class="mono">clientes sem retorno</h4>
-                <ul class="dash__linhas">
-                  <li><span>Cliente do caso 02</span><em class="is-alerta">há 6 dias</em></li>
-                  <li><span>Cliente do caso 04</span><em>há 3 dias</em></li>
-                </ul>
-              </div>
-              <div class="dash__bloco">
-                <h4 class="mono">horas a cobrar</h4>
-                <ul class="dash__barras">
-                  <li><span>Caso 01</span><i class="b80"></i><b>12 h</b></li>
-                  <li><span>Caso 02</span><i class="b40"></i><b>6 h</b></li>
-                  <li><span>Caso 03</span><i class="b20"></i><b>3 h</b></li>
-                </ul>
-              </div>
-            </div>
-          </figure>
+          <figure class="vit__print"><picture><source srcset="/assets/img/sistemas/advocacia.webp" type="image/webp"><img src="/assets/img/sistemas/advocacia.png" alt="Painel de escritório de advocacia: prazos em ordem de urgência, clientes sem retorno e horas a cobrar por caso." width="2880" height="1800" loading="lazy" decoding="async"></picture></figure>
           <dl class="vit__ficha">
             <div><dt class="mono">pra quem é</dt><dd>Advogada autônoma ou escritório pequeno, sem setor administrativo.</dd></div>
             <div><dt class="mono">o que o painel mostra</dt><dd>Prazo, documento que falta, cliente sem resposta e hora trabalhada.</dd></div>
             <div><dt class="mono">o que você decide</dt><dd>Qual peça sai primeiro, quem recebe retorno hoje e o que entra na cobrança.</dd></div>
           </dl>
-          <p><a class="cta cta--cheio" data-mail data-assunto="Sistema para advocacia" href="mailto:cuidacompany@gmail.com?subject=Sistema%20para%20advocacia">Quero um painel assim</a></p>
+          <p><a class="cta cta--cheio" data-mail data-assunto="Sistema para advocacia" href="mailto:oi@cuidacompany.com.br?subject=Sistema%20para%20advocacia">Quero um painel assim</a></p>
         </div>
 
         <div class="vit__painel" role="tabpanel" id="vit-agentes" aria-labelledby="aba-agentes" hidden>
           <h3 class="vit__frase">Agentes fazem a parte repetida. Você aprova.</h3>
-          <figure class="dash">
-            <figcaption class="dash__topo mono"><span>meus agentes</span><span class="dash__selo">exemplo ilustrativo</span></figcaption>
-            <ul class="dash__agentes">
-              <li><b>Pauta</b><span>Lê as suas referências e separa ideias.</span><em>3 ideias pra escolher</em></li>
-              <li class="is-alerta"><b>Legenda</b><span>Escreve a primeira versão com a sua voz.</span><em>esperando o seu ok</em></li>
-              <li><b>Proposta</b><span>Monta o orçamento a partir do pedido.</span><em>1 rascunho pronto</em></li>
-              <li><b>Relatório</b><span>Resume a semana toda sexta.</span><em>próximo: sexta, 17h</em></li>
-            </ul>
-            <div class="dash__bloco dash__ok">
-              <h4 class="mono">legenda esperando o seu ok</h4>
-              <p>“Passei três meses fugindo dessa planilha. Ontem sentei e resolvi em uma tarde.”</p>
-              <p class="dash__acoes" aria-hidden="true"><span class="is-cheio">aprovar</span><span>pedir ajuste</span><span>descartar</span></p>
-            </div>
-          </figure>
+          <figure class="vit__print"><picture><source srcset="/assets/img/sistemas/agentes.webp" type="image/webp"><img src="/assets/img/sistemas/agentes.png" alt="Painel de agentes: Pauta, Legenda, Proposta e Relatório com o status de cada um, e uma legenda esperando aprovação." width="2880" height="1800" loading="lazy" decoding="async"></picture></figure>
           <dl class="vit__ficha">
             <div><dt class="mono">pra quem é</dt><dd>Quem repete a mesma tarefa toda semana e já sabe explicar como faz.</dd></div>
             <div><dt class="mono">o que o painel mostra</dt><dd>O que cada agente fez, o que está parado e o que espera aprovação.</dd></div>
             <div><dt class="mono">o que você decide</dt><dd>O que sai, o que volta pra ajuste e qual agente desligar.</dd></div>
           </dl>
-          <p><a class="cta cta--cheio" data-mail data-assunto="Criação de agentes" href="mailto:cuidacompany@gmail.com?subject=Cria%C3%A7%C3%A3o%20de%20agentes">Quero um agente assim</a></p>
+          <p><a class="cta cta--cheio" data-mail data-assunto="Criação de agentes" href="mailto:oi@cuidacompany.com.br?subject=Cria%C3%A7%C3%A3o%20de%20agentes">Quero um agente assim</a></p>
         </div>
 
         <div class="vit__painel" role="tabpanel" id="vit-whatsapp" aria-labelledby="aba-whatsapp" hidden>
           <h3 class="vit__frase">O repetido se resolve. O delicado chega em você.</h3>
-          <figure class="dash">
-            <figcaption class="dash__topo mono"><span>conversas de hoje</span><span class="dash__selo">exemplo ilustrativo</span></figcaption>
-            <div class="dash__cols dash__cols--zap">
-              <ul class="dash__linhas">
-                <li class="is-ativa"><span>Contato 1<small>quer remarcar</small></span><em>agente</em></li>
-                <li><span>Contato 2<small>pediu desconto</small></span><em class="is-alerta">é com você</em></li>
-                <li><span>Contato 3<small>perguntou o preço</small></span><em>resolvida</em></li>
-                <li><span>Contato 4<small>fez uma reclamação</small></span><em class="is-alerta">é com você</em></li>
-              </ul>
-              <div class="dash__chat">
-                <p><span class="sr">contato: </span>Oi! Consigo passar meu horário de quinta pra sexta?</p>
-                <p class="is-nosso"><span class="sr">agente: </span>Consegue. Sexta tem 10h e 15h. Qual fica melhor?</p>
-                <p><span class="sr">contato: </span>15h!</p>
-                <p class="is-nosso"><span class="sr">agente: </span>Marcado: sexta, 15h. Se quiser falar com uma pessoa, é só pedir.</p>
-              </div>
-            </div>
-          </figure>
+          <figure class="vit__print"><picture><source srcset="/assets/img/sistemas/whatsapp.webp" type="image/webp"><img src="/assets/img/sistemas/whatsapp.png" alt="Painel de atendimento no WhatsApp: lista de conversas separando o que o agente resolveu do que é com você, e o chat de remarcação de horário." width="2880" height="1800" loading="lazy" decoding="async"></picture></figure>
           <dl class="vit__ficha">
             <div><dt class="mono">pra quem é</dt><dd>Quem vende ou agenda pelo WhatsApp e responde a mesma pergunta o dia inteiro.</dd></div>
             <div><dt class="mono">o que o painel mostra</dt><dd>Quem chamou, o que o agente respondeu e o que espera por você.</dd></div>
             <div><dt class="mono">o que você decide</dt><dd>Qual conversa assumir, qual resposta corrigir e quando dar desconto.</dd></div>
           </dl>
-          <p><a class="cta cta--cheio" data-mail data-assunto="Atendimento no WhatsApp" href="mailto:cuidacompany@gmail.com?subject=Atendimento%20no%20WhatsApp">Quero um atendimento assim</a></p>
+          <p><a class="cta cta--cheio" data-mail data-assunto="Atendimento no WhatsApp" href="mailto:oi@cuidacompany.com.br?subject=Atendimento%20no%20WhatsApp">Quero um atendimento assim</a></p>
         </div>
       </div>
       <p class="vit__nota mono">Telas de exemplo, com nomes, valores e conversas inventados.</p>
     </section>
     <!-- vitrine:fim -->
 
-    <section class="sec" aria-labelledby="h-plat">
+    <section class="sec plat-home" aria-labelledby="h-plat">
       <p class="mono sec__rotulo">plataformas da casa</p>
-      <p class="sec__apoio sec__apoio--solto">Três já estão no ar: <a href="plataformas/#ether">Ether</a> pra tarefa e rotina, <a href="plataformas/#orbitas">Órbitas</a> pra astróloga e <a href="plataformas/#laroia">LARÔ.IA</a> pra escritório de projeto.</p>
+      <div class="plat-home__grid">
+        <h2 class="titulo-grande" id="h-plat">três já estão no ar.</h2>
+        <ul class="previas">
+          <li class="reveal"><a href="plataformas/#ether"><span class="previa__tela previa__tela--mobile"><span class="previa__celular"><picture><source srcset="assets/img/plataformas/ether-mobile.webp" type="image/webp"><img src="assets/img/plataformas/ether-mobile.png" alt="Tela do Ether no celular" width="1170" height="2532" loading="lazy" decoding="async"></picture></span></span><strong class="previa__nome" data-grafia="fixa">Ether</strong><span class="previa__desc">Tarefa e rotina pra quem cria sem equipe.</span></a></li>
+          <li class="reveal"><a href="plataformas/#orbitas"><span class="previa__tela previa__tela--icone"><svg class="previa__icone" viewBox="0 0 32 32" fill="none" aria-hidden="true" focusable="false"><circle cx="16" cy="16" r="6" fill="currentColor"/><circle cx="16" cy="16" r="12" stroke="currentColor" stroke-width="1.5"/><circle cx="28" cy="16" r="2.5" fill="currentColor"/></svg></span><strong class="previa__nome" data-grafia="fixa">Órbitas</strong><span class="previa__desc">Menos operação, mais astrologia. Da consulta à leitura pronta.</span></a></li>
+          <li class="reveal"><a href="plataformas/#laroia"><span class="previa__tela previa__tela--icone"><svg class="previa__icone previa__icone--laroia" viewBox="410 158 250 412" fill="currentColor" aria-hidden="true" focusable="false"><path d="M613.3,330.6c-2.1,10.4-9,19.4-7.8,30.7,1.9,17.8,26,16.8,25.1-1.7v-91.6c.6-3.5,18.2-10.4,21.6-13.4.4,27.6,2,55.7.9,83.4,0,1.9-.8,3.5-.9,5.2-.3,4.1,1.8,5.8-1.3,10.7-72.2,68.4-135.4,145.9-212.1,209.5-4.6.8-7.5-.7-4.3-5.2,9.7-13.4,25.3-29.2,36.7-41.9,31.3-35.1,64.1-68.9,95.8-103.7,14.6-14.3,12.7-34.2,21.1-50.6,5.7-11.3,16.2-22.5,25.2-31.4Z"/><path d="M537.3,164.7c1,14.6,3.7,29.1,5.2,43.6,4.4,42.7,6.1,85.9,7.7,128.7.8,21.6,4.2,51.6,1.8,72.5-.2,1.7-.5,3-1.7,4.3-9.4,9.3-17.4,20.1-26.3,29.8-1,1.1-2.2,2.8-3.9,2.6v-68.7c0-2,.8-3.9.9-6,1.4-51.7,3.6-104.8,8.6-156.4,1.5-15.6,3.2-34,6.1-49.2s-.6-1.5,1.7-1.3Z"/><path d="M417.2,254.6l21,11.2,1.3,2.4.2,93.2c1.6,17.6,23,15.8,25,.8.9-6.6-1.4-13.5-3.6-19.6s-4.1-7.7-5-10.6.2-1.7,1.3-1.3,11.1,12.4,12.5,14.3c11.5,14.7,18.8,28.4,19.9,47.4.3,4.5,1.1,24.1-2.6,26s-2.3.7-3.5,0l-64.4-64.3c-.6-.9-2.1-4-2.1-4.8v-94.6Z"/></svg></span><strong class="previa__nome" data-grafia="fixa">LARÔ.IA</strong><span class="previa__desc">Gestão e sistemas de IA pra arquitetura.</span></a></li>
+        </ul>
+      </div>
     </section>
 
     <!-- convite:inicio · editar em tools/convite.html -->
     <section class="sec convite" id="sob-medida" data-tom="vermelho" aria-labelledby="h-medida">
       <h2 class="titulo-grande" id="h-medida">Seu trabalho não coube em nenhum desses?</h2>
       <p class="sec__apoio">Conta o que você faz e onde trava. A gente conversa e vê se faz sentido montar um sistema sob medida.</p>
-      <p><a class="cta cta--branco" data-mail data-assunto="Sistema sob medida" href="mailto:cuidacompany@gmail.com?subject=Sistema%20sob%20medida">Conversar sobre o meu caso</a></p>
+      <p><a class="cta cta--branco" data-mail data-assunto="Sistema sob medida" href="mailto:oi@cuidacompany.com.br?subject=Sistema%20sob%20medida">Conversar sobre o meu caso</a></p>
     </section>
     <!-- convite:fim -->
 
@@ -303,13 +214,13 @@
   <!-- rodape:inicio -->
   <footer class="foot" id="contato">
     <h2 class="foot__call">fala com a gente.</h2>
-    <p class="foot__mail-row"><a class="foot__mail" data-mail data-mostra href="mailto:cuidacompany@gmail.com">cuidacompany@gmail.com</a></p>
+    <p class="foot__mail-row"><a class="foot__mail" data-mail data-mostra href="mailto:oi@cuidacompany.com.br">oi@cuidacompany.com.br</a></p>
     <div class="foot__base mono">
-      <p>Cuida Company, antes Nebu · Salvador/BA · desde 2016</p>
+      <p>Cuida Company, 2026 · CNPJ 37.162.375/0001-68</p>
       <ul class="foot__redes">
-        <li><a href="/clientes/">área de clientes</a></li>
-        <li><a href="https://www.instagram.com/cuidacompany/" rel="noopener" aria-label="Instagram da Cuida, @cuidacompany"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".6" fill="currentColor"/></svg>@cuidacompany</a></li>
-        <li><a href="https://www.instagram.com/big.mozi/" rel="noopener" aria-label="Instagram da Mozi, @big.mozi"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".6" fill="currentColor"/></svg>@big.mozi</a></li>
+        <li hidden><a href="/clientes/">área de clientes</a></li>
+        <li><a href="https://www.instagram.com/cuida.company/" rel="noopener" aria-label="Instagram da Cuida, @cuida.company"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".6" fill="currentColor"/></svg>@cuida.company</a></li>
+        <li><a href="https://www.instagram.com/big.mozi/" rel="noopener" aria-label="Instagram da Mozi, @big.mozi"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".6" fill="currentColor"/></svg>@big.mozi</a></li>
       </ul>
     </div>
   </footer>

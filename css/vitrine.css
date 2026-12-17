@@ -98,3 +98,7 @@ html:not(.js) .vit__painel[hidden] { display: block; margin-top: 1rem; }
   .dash__prazos li { grid-template-columns: 4rem 1fr; }
   .dash__prazos em { grid-column: 2; }
 }
+
+/* prints dos sistemas */
+.vit__print { margin: 0; border: 1px solid var(--cor-texto); border-radius: var(--raio); overflow: hidden; }
+.vit__print img { display: block; width: 100%; height: auto; }

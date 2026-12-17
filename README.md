@@ -51,7 +51,7 @@ Para ver local: `python3 -m http.server` na pasta e abrir http://localhost:8000.
 
 **Foto da faixa.** Salve em `assets/img/` (JPG ou WebP, já comprimida, uns 800×1000, abaixo de 150 KB) e descomente o `<figure class="band__photo">` da faixa, preenchendo o `alt`. O duotone é aplicado por CSS; não precisa tratar a imagem. Fica tudo em `loading="lazy"`.
 
-**E-mail.** `cuidacompany@gmail.com` é o e-mail provisório da fase 1 e destino de todo botão de contato. Para trocar: o `href` e o texto do `<a class="foot__mail">` no rodapé (`index.html` e `alternativo/index.html`) e `contato.email` e `aplicacao.destino` em `js/dados.js`, `lista.destino` em `js/dados-v2.js`.
+**E-mail.** `oi@cuidacompany.com.br` é o e-mail provisório da fase 1 e destino de todo botão de contato. Para trocar: o `href` e o texto do `<a class="foot__mail">` no rodapé (`index.html` e `alternativo/index.html`) e `contato.email` e `aplicacao.destino` em `js/dados.js`, `lista.destino` em `js/dados-v2.js`.
 
 **CNPJ.** Não aparece no site nesta fase. A linha "Operou como Nebu, hoje assina Cuida. Mesmo CNPJ, mesma casa." continua no rodapé.
 
@@ -91,7 +91,7 @@ Fica entre as iniciativas e o rodapé (`#setores`, `#implantacao`, `#aplicacao`)
 
 - `setores[]`: um por setor. Troque `status`, `problema`, `construido`, `ctasPrincipais[]` (texto e `destino`; links ainda não confirmados têm `pendente`), `imagem` e `alt` (captura de tela real do produto, sem dado de cliente), `tom`.
 - `oferta`: preços (`diagnostico`, `implantacao`, `sustentacao`, `faixaAlta`), `condicoes`, `entregaveis`, `exclusoes`, `linhaDoTempo`, `compromisso`, `avisoBotao`. **Os valores são proposta, ainda sem aprovação** (`{{confirmar: preços e condições da Implantação Cuida antes de publicar}}`). Mudou o número aqui, mudou em todo o site, inclusive nas faixas do formulário.
-- `aplicacao`: campos do formulário, mensagens e **`destino`**. Hoje é `{ tipo: "mailto", valor: "cuidacompany@gmail.com" }`: abre o e-mail do visitante já preenchido, e a tela diz que falta enviar por lá (não finge "recebido"). Sem destino, o formulário valida mas **não envia nada** e avisa isso na tela. Alternativa: `{ tipo: "post", valor: "URL" }` (envia JSON por POST). Defina antes o que acontece com os dados (LGPD: o texto de privacidade do formulário já diz que são usados só para avaliar a aplicação).
+- `aplicacao`: campos do formulário, mensagens e **`destino`**. Hoje é `{ tipo: "mailto", valor: "oi@cuidacompany.com.br" }`: abre o e-mail do visitante já preenchido, e a tela diz que falta enviar por lá (não finge "recebido"). Sem destino, o formulário valida mas **não envia nada** e avisa isso na tela. Alternativa: `{ tipo: "post", valor: "URL" }` (envia JSON por POST). Defina antes o que acontece com os dados (LGPD: o texto de privacidade do formulário já diz que são usados só para avaliar a aplicação).
 
 Texto do HTML dessa seção (títulos, "o que a Cuida constrói") está no `index.html`; a montagem dos cartões, da oferta e do formulário está em `js/implantacao.js`. Sem JS, a seção avisa e manda para o contato do rodapé.
 

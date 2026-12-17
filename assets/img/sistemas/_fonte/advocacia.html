@@ -1,0 +1,32 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><link rel="stylesheet" href="base.css"><style>
+.pz{display:grid;grid-template-columns:96px 1fr 180px 150px;align-items:center;gap:16px;padding:15px 18px;border:1px solid var(--g2);border-radius:10px;margin-bottom:10px;font-size:15px}
+.pz.al{border:1px solid var(--r);box-shadow:inset 4px 0 0 var(--r)}
+.pz .d{font-size:24px;font-weight:800;letter-spacing:-.02em}
+.pz.al .d{color:var(--r)}
+.pz .d small{display:block;font-size:12px;font-weight:600;color:var(--g4);letter-spacing:0}
+.pz b{font-weight:700}.pz span small{display:block;color:var(--g5);font-size:13px;margin-top:3px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.ln{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-top:1px solid var(--g2);font-size:14px}.ln:first-of-type{border-top:0}.ln small{display:block;color:var(--g4);font-size:12px;margin-top:2px}
+.hr{display:grid;grid-template-columns:70px 1fr 50px;align-items:center;gap:12px;font-size:14px;margin-bottom:14px}.hr b{text-align:right}.hr .bar-t{height:10px}
+.tot{border-top:1px solid var(--g2);padding-top:12px;display:flex;justify-content:space-between;font-size:14px}
+</style></head><body><div class="win"><div class="bar"><i></i><i></i><i></i><div class="url">painel.cuidacompany.com.br<b>/prazos</b></div></div>
+<div class="app"><aside><div class="logo">Painel</div>
+<div class="nav on">Prazos <em>1</em></div><div class="nav">Casos</div><div class="nav">Clientes</div><div class="nav">Horas</div><div class="nav">Documentos</div><div class="nav">Cobrança</div>
+<div class="side-foot"><span class="av">ES</span>Escritório</div></aside>
+<main><div class="head"><div><h1>Prazos e clientes</h1><div class="sub">terça, 15 de dezembro · 4 casos em andamento</div></div><span class="btn red">Novo prazo</span></div>
+<div class="cards" style="grid-template-columns:repeat(3,1fr)">
+<div class="card al"><div class="lbl">Prazo mais próximo</div><div class="num">2 dias</div><div class="note">Contestação, Caso 01</div></div>
+<div class="card"><div class="lbl">Clientes sem retorno</div><div class="num">2</div><div class="note">o mais antigo há 6 dias</div></div>
+<div class="card"><div class="lbl">Horas a cobrar</div><div class="num">21 h</div><div class="note">em 3 casos</div></div></div>
+<div><div class="sec-t">Prazos por urgência<small>do mais próximo para o mais distante</small></div>
+<div class="pz al"><div class="d">2 dias<small>17/12</small></div><span><b>Contestação</b><small>Caso 01 · trabalhista</small></span><span class="tag r" style="justify-self:start">rascunho pronto</span><span style="text-align:right"><span class="btn sm">Abrir peça</span></span></div>
+<div class="pz"><div class="d">5 dias<small>20/12</small></div><span><b>Recurso</b><small>Caso 02 · consumidor</small></span><span class="tag o" style="justify-self:start">falta documento</span><span style="text-align:right"><span class="btn sm">Pedir ao cliente</span></span></div>
+<div class="pz"><div class="d">9 dias<small>24/12</small></div><span><b>Audiência</b><small>Caso 03 · família</small></span><span class="tag" style="justify-self:start">cliente avisado</span><span style="text-align:right"><span class="btn sm">Ver detalhes</span></span></div></div>
+<div class="two"><div class="card"><div class="sec-t">Clientes sem retorno</div>
+<div class="ln"><span>Cliente do caso 02<small>última mensagem enviada em 09/12</small></span><span class="tag r">há 6 dias</span></div>
+<div class="ln"><span>Cliente do caso 04<small>última mensagem enviada em 12/12</small></span><span class="tag">há 3 dias</span></div></div>
+<div class="card"><div class="sec-t">Horas a cobrar<small>21 h</small></div>
+<div class="hr"><span>Caso 01</span><div class="bar-t"><b style="width:80%"></b></div><b>12 h</b></div>
+<div class="hr"><span>Caso 02</span><div class="bar-t"><b style="width:40%"></b></div><b>6 h</b></div>
+<div class="hr"><span>Caso 03</span><div class="bar-t"><b style="width:20%"></b></div><b>3 h</b></div></div></div>
+</main></div></div></body></html>

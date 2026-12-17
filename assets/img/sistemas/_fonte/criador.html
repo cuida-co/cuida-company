@@ -1,0 +1,44 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><link rel="stylesheet" href="base.css"><style>
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:10px}
+.day{border:1px solid var(--g2);border-radius:10px;min-height:236px;padding:12px 11px;display:flex;flex-direction:column;gap:8px}
+.day.hoje{border:2px solid var(--k);padding:11px 10px}
+.day h4{font-size:12px;font-weight:700;color:var(--g4);text-transform:uppercase;letter-spacing:.06em;display:flex;justify-content:space-between}
+.day h4 b{font-size:20px;color:var(--k);letter-spacing:-.02em}
+.ev{font-size:13px;font-weight:700;border-radius:6px;padding:8px 9px;background:var(--g1);border:1px solid var(--g2);line-height:1.25}
+.ev small{display:block;font-weight:400;color:var(--g5);font-size:12px;margin-top:2px}
+.ev.blk{background:var(--k);color:#fff;border-color:var(--k)}.ev.blk small{color:#bbb}
+.ev.al{border-color:var(--r);background:#fff}.ev.al small{color:var(--r)}
+.folga{color:var(--g4);font-size:13px;margin:auto 0;text-align:center}
+.rows{display:grid;grid-template-columns:1.55fr 1fr;gap:14px}
+.pl{display:grid;grid-template-columns:150px 1fr 120px 100px;align-items:center;gap:14px;padding:15px 0;border-top:1px solid var(--g2);font-size:14px}
+.pl:first-of-type{border-top:0}
+.steps{display:flex;gap:4px}.steps i{flex:1;height:6px;background:var(--g2);border-radius:3px}.steps i.d{background:var(--k)}.steps i.r{background:var(--r)}
+.pl b{font-weight:700}.pl .et{font-size:13px;color:var(--g5)}.pl .v{text-align:right;font-weight:700}
+.rc{display:flex;justify-content:space-between;padding:14px 0;border-top:1px solid var(--g2);font-size:14px}.rc:first-of-type{border-top:0}.rc span small{display:block;color:var(--g4);font-size:12px}
+</style></head><body><div class="win"><div class="bar"><i></i><i></i><i></i><div class="url">painel.cuidacompany.com.br<b>/minha-semana</b></div></div>
+<div class="app"><aside><div class="logo">Painel</div>
+<div class="nav on">Minha semana</div><div class="nav">Calendário</div><div class="nav">Publis <em>2</em></div><div class="nav">Aprovações <em>3</em></div><div class="nav">Financeiro</div><div class="nav">Marcas</div><div class="nav">Ideias</div>
+<div class="side-foot"><span class="av">CA</span>Creator A</div></aside>
+<main><div class="head"><div><h1>Minha semana</h1><div class="sub">14 a 20 de dezembro · terça, 15</div></div><span class="btn red">Nova publi</span></div>
+<div class="cards" style="grid-template-columns:repeat(3,1fr)">
+<div class="card al"><div class="lbl">Posts esperando aprovação</div><div class="num">3</div><div class="note">o mais antigo está parado há 2 dias</div></div>
+<div class="card"><div class="lbl">Publis com entrega na semana</div><div class="num">2</div><div class="note">uma vence na quinta</div></div>
+<div class="card"><div class="lbl">A receber</div><div class="num">R$ 4.200</div><div class="note">3 pagamentos em aberto</div></div></div>
+<div><div class="sec-t">Calendário da semana<small>5 conteúdos · 2 dias de folga</small></div>
+<div class="cal">
+<div class="day"><h4>seg <b>14</b></h4><div class="ev blk">Reel<small>bastidor do estúdio</small></div></div>
+<div class="day hoje"><h4>ter <b>15</b></h4><div class="ev">Stories<small>3 telas, enquete</small></div></div>
+<div class="day"><h4>qua <b>16</b></h4><div class="ev blk">Carrossel<small>5 erros de proposta</small></div><div class="ev al">Aprovação<small>falta o seu ok</small></div></div>
+<div class="day"><h4>qui <b>17</b></h4><div class="ev al">Publi · Marca de tênis<small>gravar até hoje</small></div></div>
+<div class="day"><h4>sex <b>18</b></h4><div class="ev">Stories<small>resumo da semana</small></div></div>
+<div class="day"><h4>sáb <b>19</b></h4><div class="folga">folga</div></div>
+<div class="day"><h4>dom <b>20</b></h4><div class="folga">folga</div></div></div></div>
+<div class="rows"><div class="card"><div class="sec-t">Publis em andamento<small>etapa de cada uma</small></div>
+<div class="pl"><b>Marca de café</b><div><div class="steps"><i class="d"></i><i class="d"></i><i></i><i></i><i></i></div></div><span class="et">roteiro na marca</span><span class="v">R$ 1.500</span></div>
+<div class="pl"><b>Marca de tênis</b><div><div class="steps"><i class="d"></i><i class="d"></i><i class="r"></i><i></i><i></i></div></div><span class="et red" style="font-weight:700">gravar até quinta</span><span class="v">R$ 2.000</span></div>
+<div class="pl"><b>Curso online</b><div><div class="steps"><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i></div></div><span class="et">nota enviada</span><span class="v">R$ 700</span></div></div>
+<div class="card"><div class="sec-t">A receber<small>R$ 4.200</small></div>
+<div class="rc"><span>Curso online<small>nota enviada em 12/12</small></span><b>R$ 700</b></div>
+<div class="rc"><span>Marca de café<small>vence em 22/12</small></span><b>R$ 1.500</b></div>
+<div class="rc"><span>Marca de tênis<small>vence em 05/01</small></span><b>R$ 2.000</b></div></div></div>
+</main></div></div></body></html>

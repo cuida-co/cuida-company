@@ -1,0 +1,38 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><link rel="stylesheet" href="base.css"><style>
+.split{display:grid;grid-template-columns:400px 1fr;gap:16px;flex:1;min-height:0}
+.lista{border:1px solid var(--g2);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.cv{display:grid;grid-template-columns:40px 1fr auto;gap:12px;align-items:center;padding:20px 16px;border-bottom:1px solid var(--g2)}
+.cv.on{background:var(--g1);box-shadow:inset 3px 0 0 var(--k)}
+.cv b{font-size:15px;display:block}.cv small{font-size:13px;color:var(--g5)}
+.cv .av{width:40px;height:40px;font-size:13px}
+.cv time{font-size:12px;color:var(--g4);display:block;text-align:right;margin-top:6px}
+.chat{border:1px solid var(--g2);border-radius:12px;display:flex;flex-direction:column;overflow:hidden}
+.ch{padding:14px 20px;border-bottom:1px solid var(--g2);display:flex;justify-content:space-between;align-items:center}
+.ch b{font-size:16px}.ch small{display:block;color:var(--g5);font-size:13px;margin-top:2px}
+.msgs{flex:1;padding:22px 24px;display:flex;flex-direction:column;gap:12px;background:var(--g1)}
+.m{max-width:62%;padding:12px 15px;border-radius:12px;font-size:15px;line-height:1.4;background:#fff;border:1px solid var(--g2);align-self:flex-start}
+.m small{display:block;font-size:11px;color:var(--g4);margin-top:5px}
+.m.n{align-self:flex-end;background:var(--k);color:#fff;border-color:var(--k)}.m.n small{color:#aaa}
+.sys{align-self:center;font-size:12px;color:var(--g5);background:#fff;border:1px solid var(--g2);border-radius:20px;padding:5px 12px}
+.in{padding:14px 20px;border-top:1px solid var(--g2);display:flex;gap:10px;align-items:center;background:#fff}
+.in span.f{flex:1;border:1px solid var(--g2);border-radius:8px;padding:11px 14px;font-size:14px;color:var(--g4)}
+</style></head><body><div class="win"><div class="bar"><i></i><i></i><i></i><div class="url">painel.cuidacompany.com.br<b>/conversas</b></div></div>
+<div class="app"><aside><div class="logo">Painel</div>
+<div class="nav on">Conversas <em>2</em></div><div class="nav">Agenda</div><div class="nav">Respostas do agente</div><div class="nav">Regras de desconto</div><div class="nav">Relatório</div>
+<div class="side-foot"><span class="av">ES</span>Atendimento</div></aside>
+<main><div class="head"><div><h1>Conversas de hoje</h1><div class="sub">4 conversas · 2 resolvidas pelo agente · 2 são com você</div></div><span class="btn">Todas</span></div>
+<div class="split"><div class="lista">
+<div class="cv on"><span class="av">C1</span><div><b>Contato 1</b><small>quer remarcar</small></div><div><span class="tag">agente</span><time>14:02</time></div></div>
+<div class="cv"><span class="av">C2</span><div><b>Contato 2</b><small>pediu desconto</small></div><div><span class="tag r">é com você</span><time>13:40</time></div></div>
+<div class="cv"><span class="av">C3</span><div><b>Contato 3</b><small>perguntou o preço</small></div><div><span class="tag">resolvida</span><time>11:15</time></div></div>
+<div class="cv"><span class="av">C4</span><div><b>Contato 4</b><small>fez uma reclamação</small></div><div><span class="tag r">é com você</span><time>09:50</time></div></div>
+<div style="padding:18px 16px;margin-top:auto;border-top:1px solid var(--g2);display:grid;grid-template-columns:1fr 1fr;gap:12px"><div><div class="lbl">Pelo agente</div><div class="num" style="font-size:30px">2</div></div><div><div class="lbl">Com você</div><div class="num red" style="font-size:30px">2</div></div></div></div>
+<div class="chat"><div class="ch"><div><b>Contato 1</b><small>quer remarcar · respondida pelo agente</small></div><span class="btn sm">Assumir conversa</span></div>
+<div class="msgs"><div class="sys">hoje, 14:01</div>
+<div class="m">Oi! Consigo passar meu horário de quinta pra sexta?<small>14:01</small></div>
+<div class="m n">Consegue. Sexta tem 10h e 15h. Qual fica melhor?<small>agente · 14:01</small></div>
+<div class="m">15h!<small>14:02</small></div>
+<div class="m n">Marcado: sexta, 15h. Se quiser falar com uma pessoa, é só pedir.<small>agente · 14:02</small></div>
+<div class="sys">agenda atualizada: quinta liberada, sexta 15h ocupada</div></div>
+<div class="in"><span class="f">Responder como você…</span><span class="btn red sm">Enviar</span></div></div></div>
+</main></div></div></body></html>

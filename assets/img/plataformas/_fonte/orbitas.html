@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Órbitas</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Instrument+Serif&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0B0B0B;--surface:#161616;--card:#1E1E1E;--fg:#FAFAFA;--mut:rgba(250,250,250,.74);--dim:rgba(250,250,250,.52);--gold:#C9A55C;--ok:#8CAF88;--info:#A8A8A8;--bd:rgba(250,250,250,.11);--in:rgba(250,250,250,.05);--soft:rgba(201,165,92,.13);--edge:rgba(201,165,92,.42);--danger:#E76F51;
+--sans:Inter,sans-serif;--serif:"Instrument Serif",serif;--mono:"DM Mono",monospace;--r:10px}
+*{box-sizing:border-box;margin:0;padding:0}html,body{width:100%;height:100%}
+body{font-family:var(--sans);color:var(--fg);-webkit-font-smoothing:antialiased;overflow:hidden;background:radial-gradient(120% 120% at 20% 0%,#2a2418 0%,#14110c 55%,#0b0b0b 100%)}
+svg{display:block}
+.stage{position:absolute;inset:34px 44px;display:flex}
+.win{flex:1;display:flex;flex-direction:column;background:var(--bg);border-radius:14px;overflow:hidden;box-shadow:0 30px 80px -20px #000,0 0 0 1px rgba(250,250,250,.14)}
+.bar{height:46px;flex:none;background:#1a1a1a;border-bottom:1px solid var(--bd);display:flex;align-items:center;padding:0 16px}
+.dots{display:flex;gap:8px}.dots i{width:12px;height:12px;border-radius:50%;display:block;background:#3a3a3a}
+.url{width:420px;margin:0 auto;transform:translateX(-30px);height:28px;border-radius:8px;background:#0f0f0f;border:1px solid var(--bd);display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--mut)}
+.body{flex:1;display:flex;min-height:0}
+.rail{width:88px;flex:none;border-right:1px solid var(--bd);background:#0B0B0B;display:flex;flex-direction:column;align-items:center;padding:20px 0;gap:6px}
+.rail .logo{margin-bottom:18px}
+.ri{width:76px;padding:9px 0 7px;border-radius:var(--r);display:flex;flex-direction:column;align-items:center;gap:5px;font-size:10.5px;color:var(--dim)}
+.ri svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ri.on{background:var(--soft);color:var(--gold);box-shadow:inset 0 0 0 1px var(--edge)}
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.top{height:68px;flex:none;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;padding:0 24px}
+.crumb{font-size:12px;color:var(--dim)}.top h1{font-family:var(--serif);font-weight:400;font-size:26px;letter-spacing:-.01em;margin-top:1px}
+.acts{display:flex;align-items:center;gap:10px}
+.st{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--info);padding:6px 12px;border-radius:99px;background:var(--in);margin-right:6px}.st i{width:6px;height:6px;border-radius:50%;background:var(--info)}
+.btn{font-size:13px;font-weight:500;padding:9px 16px;border-radius:99px;border:1px solid var(--bd);color:var(--fg);background:transparent;display:flex;gap:7px;align-items:center}
+.btn svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.btn.p{background:var(--gold);color:var(--bg);border-color:var(--gold);opacity:.45}
+.cols{flex:1;display:flex;min-height:0}
+.tr{width:352px;flex:none;border-right:1px solid var(--bd);display:flex;flex-direction:column}
+.ph{padding:14px 20px;font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;color:var(--dim);border-bottom:1px solid var(--bd);display:flex;justify-content:space-between}
+.tl{padding:16px 20px;display:flex;flex-direction:column;gap:14px;font-size:13px;line-height:1.6;color:var(--mut)}
+.tl b{display:block;font-family:var(--mono);font-weight:400;font-size:10.5px;color:var(--dim);margin-bottom:2px}
+.tl mark{background:var(--soft);color:var(--fg);box-shadow:inset 0 -1px 0 var(--gold);padding:1px 2px;border-radius:3px}
+.cd{flex:1;display:flex;flex-direction:column;min-width:0}
+.tabs{display:flex;gap:4px;padding:10px 20px 0;border-bottom:1px solid var(--bd)}
+.tab{font-size:13px;color:var(--dim);padding:9px 14px 11px;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tab.on{color:var(--gold);border-color:var(--gold)}
+.pills{display:flex;gap:5px;padding:12px 16px;border-bottom:1px solid var(--bd);align-items:center}
+.pl{font-size:12px;font-weight:500;padding:5px 10px;border-radius:99px;background:var(--in);color:var(--mut)}.pl.on{background:var(--soft);color:var(--gold);box-shadow:inset 0 0 0 1px var(--edge)}
+.pl small{opacity:.7;margin-left:4px;font-size:11px}
+.batch{margin-left:auto;white-space:nowrap;font-size:12px;color:var(--ok);font-weight:500}
+.list{padding:16px 20px;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+.c{background:var(--card);border:1px solid var(--bd);border-radius:var(--r);padding:16px 18px}
+.c.sel{border-color:var(--edge);background:#201d17}
+.ch{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.ch h3{font-family:var(--serif);font-weight:400;font-size:20px}
+.tag{font-size:11px;font-weight:500;padding:3px 10px;border-radius:99px}
+.t-ok{color:var(--ok);background:rgba(140,175,136,.13)}.t-ed{color:var(--gold);background:var(--soft)}.t-pe{color:var(--info);background:var(--in)}
+.c p{font-size:13.5px;line-height:1.6;color:var(--mut)}
+.src{margin-top:10px;font-size:11.5px;color:var(--dim);display:flex;gap:8px;align-items:baseline}.src span{font-family:var(--mono);color:var(--gold);font-size:10.5px}
+.ta{margin-top:2px;background:var(--in);border:1px solid var(--edge);border-radius:8px;padding:11px 13px;font-size:13.5px;line-height:1.6;color:var(--fg)}
+.ta u{text-decoration:none;display:inline-block;width:1.5px;height:15px;background:var(--gold);vertical-align:-3px;margin-left:1px}
+.ca{display:flex;gap:8px;margin-top:12px}.ca div{font-size:12px;padding:6px 13px;border-radius:99px;border:1px solid var(--bd);color:var(--mut)}
+.ca .a{background:var(--ok);border-color:var(--ok);color:#0B0B0B;font-weight:600}
+.ca kbd{font-family:var(--mono);font-size:10px;opacity:.6;margin-left:5px}
+/* pdf */
+.pdf{width:318px;flex:none;border-left:1px solid var(--bd);background:#0f0f0f;display:flex;flex-direction:column}
+.pv{padding:18px 20px;display:flex;flex-direction:column;gap:12px}
+.sheet{background:#F6F1EA;border-radius:6px;aspect-ratio:210/297;padding:22px 20px;color:#3a2a22;position:relative;box-shadow:0 14px 30px -10px #000;display:flex;flex-direction:column}
+.sheet .bn{font-family:var(--serif);font-size:13px;letter-spacing:.06em;color:#A5482F}
+.sheet .bar3{height:2px;width:34px;background:#A5482F;margin:10px 0 26px}
+.sheet h4{font-family:var(--serif);font-weight:400;font-size:31px;line-height:1.02;color:#2c1d17}
+.sheet .l{margin-top:14px;font-size:9px;letter-spacing:.14em;color:#8a6a5d;font-family:var(--mono)}
+.sheet .l2{margin-top:auto;font-size:8.5px;color:#8a6a5d;line-height:1.6}
+.sheet .ln{height:5px;border-radius:3px;background:#e4d6c9;margin-top:7px}
+.note{font-size:12px;line-height:1.55;color:var(--dim)}.note b{color:var(--mut);font-weight:500}
+.sw{display:flex;gap:7px;align-items:center;font-size:12px;color:var(--mut)}.sw i{width:16px;height:16px;border-radius:50%;display:block}
+</style></head><body>
+<div class="stage"><div class="win">
+<div class="bar"><div class="dots"><i></i><i></i><i></i></div><div class="url">orbitas</div></div>
+<div class="body">
+<div class="rail">
+ <svg class="logo" width="30" height="30" viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="6" fill="#C9A55C" opacity=".9"/><circle cx="16" cy="16" r="12" stroke="#C9A55C" stroke-width="1.5" opacity=".4"/><circle cx="28" cy="16" r="2.5" fill="#C9A55C" opacity=".8"/></svg>
+ <div class="ri"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Início</div>
+ <div class="ri on"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.5 3-5.5 6.5-5.5s6 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .6 3.2 2.3 3.5 5.2"/></svg>Consulentes</div>
+ <div class="ri"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Analytics</div>
+ <div class="ri"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Config</div>
+</div>
+<div class="main">
+ <div class="top"><div><div class="crumb">Consulentes · Helena Duarte · Revolução solar 2027</div><h1>Leitura de Helena Duarte</h1></div>
+  <div class="acts"><span class="st"><i></i>Rascunho</span>
+   <div class="btn"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 20h16"/></svg>Baixar PDF</div>
+   <div class="btn p">Publicar</div></div></div>
+ <div class="cols">
+  <div class="tr"><div class="ph"><span>TRANSCRIÇÃO</span><span>58 MIN</span></div>
+   <div class="tl">
+    <div><b>12:31 · Astróloga</b>Seu Saturno volta pra casa seis este ano e isso muda como você organiza o dia a dia.</div>
+    <div><b>12:41 · Astróloga</b><mark>Saturno na seis pede rotina de verdade. Sono, alimentação e horário entram como pauta de trabalho, não como sobra.</mark></div>
+    <div><b>12:58 · Helena</b>Hoje eu emendo tudo e só percebo o cansaço quando já passou do limite.</div>
+    <div><b>13:04 · Astróloga</b>Por isso o primeiro semestre é de montar estrutura. O Sol na dez te coloca em posição de escolher o que sustentar.</div>
+    <div><b>13:22 · Astróloga</b>A Lua na quatro traz conversa sobre mudança de casa, ou de lugar dentro da casa. Não decide nada antes de maio.</div>
+   </div></div>
+  <div class="cd">
+   <div class="tabs"><div class="tab on">Visão</div><div class="tab">Meses</div><div class="tab">Atenção</div><div class="tab">Ações</div><div class="tab">Rotina</div></div>
+   <div class="pills"><span class="pl on">Todos<small>7</small></span><span class="pl">Pendentes<small>3</small></span><span class="pl">Editados<small>1</small></span><span class="pl">Aceitos<small>3</small></span><span class="pl">Descartados<small>0</small></span><span class="batch">Aceitar 3 pendentes</span></div>
+   <div class="list">
+    <div class="c"><div class="ch"><h3>O ano em uma frase</h3><span class="tag t-ok">Aceito</span></div><p>Ano de montar estrutura para sustentar o que você escolheu. A pressa do ano passado não cabe aqui.</p></div>
+    <div class="c sel"><div class="ch"><h3>Saturno na casa 6</h3><span class="tag t-ed">Editando</span></div>
+     <div class="ta">A rotina precisa de estrutura nova. Sono, alimentação e horário entram como pauta de trabalho, não como sobra do dia.<u></u></div>
+     <div class="src"><span>12:41</span>Trecho de origem: “Saturno na seis pede rotina de verdade.”</div>
+     <div class="ca"><div class="a">Aceitar<kbd>A</kbd></div><div>Editar<kbd>E</kbd></div><div>Descartar<kbd>D</kbd></div></div></div>
+    <div class="c"><div class="ch"><h3>Sol na casa 10</h3><span class="tag t-pe">Pendente</span></div><p>Posição clara na carreira. O ano pede escolher o que sustentar e dizer não ao resto.</p><div class="src"><span>13:04</span>Trecho de origem: “O Sol na dez te coloca em posição de escolher.”</div></div>
+    <div class="c"><div class="ch"><h3>Lua na casa 4</h3><span class="tag t-pe">Pendente</span></div><p>Conversa sobre mudança de casa, ou de lugar dentro dela. Nada se decide antes de maio.</p><div class="src"><span>13:22</span>Trecho de origem: “Não decide nada antes de maio.”</div></div>
+    <div class="c"><div class="ch"><h3>Júpiter na casa 2</h3><span class="tag t-ok">Aceito</span></div><p>Dinheiro cresce por contrato e recorrência, não por projeto avulso.</p></div>
+   </div></div>
+  <div class="pdf"><div class="ph"><span>PDF DA LEITURA</span></div>
+   <div class="pv">
+    <div class="sheet"><div class="bn">Lívia Amaral Astrologia</div><div class="bar3"></div><h4>Revolução solar<br>2027</h4><div class="l">HELENA DUARTE</div><div class="ln" style="width:86%;margin-top:22px"></div><div class="ln" style="width:70%"></div><div class="ln" style="width:78%"></div><div class="l2">Leitura feita em dezembro de 2026</div></div>
+    <div class="sw"><i style="background:#A5482F"></i>Cor da marca dela</div>
+    <p class="note"><b>Marca dela, não da Órbitas.</b> A consulente recebe o PDF e o portal com o nome e a cor da astróloga.</p>
+   </div></div>
+ </div></div></div></div></div>
+</body></html>

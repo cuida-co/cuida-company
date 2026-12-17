@@ -5,7 +5,7 @@
 Marcadores `{{confirmar}}` e `{{link}}` do briefing que ainda estão abertos. **Nenhum aparece na página** (regra da correção de 12/12/2026): ficam só aqui e em comentários do código (`grep -n "{{" index.html js/*.js`).
 
 ## Fase 1: decisões da correção de 12/12/2026
-- E-mail do rodapé: `cuidacompany@gmail.com`, provisório da fase 1, destino de todo botão de contato. **Trocar pelo institucional quando existir.**
+- E-mail do rodapé: `oi@cuidacompany.com.br`, provisório da fase 1, destino de todo botão de contato. **Trocar pelo institucional quando existir.**
 - CNPJ: fora do site nesta fase (o Moziverso exibe um, mas não usei sem confirmação).
 - Órbitas: texto da correção ("a plataforma não interpreta o mapa por ela", teste de 7 dias, até 10 leituras grátis, sem cartão) e botão "vê se é sua cara" para https://orbitas.app.br. **Conflito a decidir:** a página do Moziverso diz "interpretação assistida por modelo, com a astróloga no controle". Qual descrição vale?
 - Ether: botão para https://akasa-v1-app.vercel.app/ (o Moziverso aponta para ether-v1.vercel.app). Data do beta mantida em 07/01/2027.
@@ -18,7 +18,7 @@ Marcadores `{{confirmar}}` e `{{link}}` do briefing que ainda estão abertos. **
 
 ## Seção nova: setores, Implantação Cuida e aplicação (adendo)
 - [ ] **{{confirmar: preços e condições da Implantação Cuida antes de publicar}}** — R$ 1.500 (diagnóstico), R$ 8.500 (implantação), R$ 890/mês (sustentação), faixa até R$ 12.000, 4 semanas, pagamento em duas partes, 30 dias de correção, vaga por vez. Tudo é proposta do adendo, nada aprovado. Está em `js/dados.js`.
-- [ ] **{{confirmar: destino do formulário de aplicação}}** — hoje abre o e-mail do visitante para cuidacompany@gmail.com (`mailto`); decidir se vira planilha ou CRM e quem responde em quanto tempo.
+- [ ] **{{confirmar: destino do formulário de aplicação}}** — hoje abre o e-mail do visitante para oi@cuidacompany.com.br (`mailto`); decidir se vira planilha ou CRM e quem responde em quanto tempo.
 - [ ] **{{confirmar: autorizações de case}}** — nenhum case, número ou nome de cliente foi publicado; só entram com autorização por escrito.
 - [x] **LARÔ.IA:** a correção de 12/12/2026 fixou "agentes de IA para escritório de arquitetura, engenharia e interiores"; faixa, cartão de setor e versão alternativa usam essa descrição.
 - [ ] **Captura de tela real de cada produto** para os cartões de setor (sem dado de cliente nem de consulente). Sem imagem, o cartão é um bloco de cor.
@@ -32,8 +32,8 @@ Marcadores `{{confirmar}}` e `{{link}}` do briefing que ainda estão abertos. **
 - [ ] **{{confirmar: parceiros e autorizações}}** — só a Affectio, na LARÔ.IA.
 - [ ] **{{confirmar: modelo de parceria antes de publicar}}** — o bloco de indicação não promete comissão nem percentual.
 - [ ] **{{confirmar: conteúdos para exibir}}** — até três conteúdos reais do @big.mozi ou do Moziverso (título, data, link). Sem isso a grade não aparece.
-- [ ] **{{confirmar: destino da lista de e-mails}}** — hoje abre o e-mail do visitante para cuidacompany@gmail.com (`mailto`).
-- [ ] **{{confirmar: e-mail institucional}}** — o gigante no fim da aplicação usa o provisório cuidacompany@gmail.com.
+- [ ] **{{confirmar: destino da lista de e-mails}}** — hoje abre o e-mail do visitante para oi@cuidacompany.com.br (`mailto`).
+- [ ] **{{confirmar: e-mail institucional}}** — o gigante no fim da aplicação usa o provisório oi@cuidacompany.com.br.
 - [ ] **{{confirmar: qualquer selo ou conformidade}}** — nenhuma conformidade, certificação ou auditoria é afirmada.
 - [ ] **{{confirmar: tela real autorizada de Ether ou Órbitas}}** — hoje o painel é de exemplo, desenhado em código, rotulado como exemplo. Os números do painel de exemplo (12 de 18, 2, 5) são fictícios.
 - [ ] **Data de expiração da novidade do Edit AI** (13/01/2027) é sugestão minha; a do Ether (07/01/2027) é a data do briefing.

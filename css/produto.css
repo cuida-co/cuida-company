@@ -32,3 +32,13 @@
 @media (max-width: 520px) { .barra p { font-size: .85rem; } }
 .prod__cenario, .prod__oferta { padding-top: var(--espaco-secao); }
 .prod__cenario .sec__rotulo, .prod__oferta .sec__rotulo { border-top-color: var(--fg); }
+
+/* vídeos de exemplo */
+.videos { display: flex; flex-wrap: wrap; gap: 1.5rem 1rem; list-style: none; padding: 0; margin-top: 2rem; }
+.videos li { width: min(100%, 18rem); }
+.videos video { width: 100%; aspect-ratio: 9 / 16; border-radius: .75rem; display: block; background: #0d0d0f; }
+.videos span { display: block; margin-top: .5rem; font-size: .9rem; }
+
+/* com "sobre" no menu, no celular o primeiro âncora sai para caber em uma linha */
+.top__menu a { white-space: nowrap; }
+@media (max-width: 480px) { .top__menu li:has(a[href="#pra"]) { display: none; } }

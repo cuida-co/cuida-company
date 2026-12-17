@@ -3,7 +3,7 @@
 // O HTML guarda o endereço atual como reserva para quem navega sem JavaScript.
 // Ao trocar aqui, rodar também: python3 tools/monta.py (atualiza a reserva no HTML e o llms.txt).
 (function () {
-  var EMAIL = "cuidacompany@gmail.com";
+  var EMAIL = "oi@cuidacompany.com.br";
   window.CUIDA_EMAIL = EMAIL;
   function aplica(raiz) {
     raiz.querySelectorAll("a[data-mail]").forEach(function (a) {

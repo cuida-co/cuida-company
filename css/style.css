@@ -358,3 +358,6 @@ button.cta { font-family: inherit; font-size: inherit; cursor: pointer; }
    Títulos de exibição vão em minúsculas, exceto nomes cuja caixa é parte do nome: "LARÔ.IA", "Edita Core".
    Marcar com data-grafia="fixa" no HTML (ou em D.grafiaFixa, na versão alternativa). */
 html [data-grafia="fixa"] { text-transform: none; }
+
+/* cinco itens no menu: no celular, letra e vão menores para caber em uma linha */
+@media (max-width: 480px) { .top .top__menu { gap: .6rem; } .top .top__menu a { font-size: .72rem; white-space: nowrap; } }

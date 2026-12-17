@@ -21,7 +21,7 @@ window.CUIDA_V2 = {
   novidades: [
     {
       id: "editacore", titulo: "Edita Core à venda",
-      texto: "Edição de vídeo falado pelo Claude. Edita Core Basic, corte e legenda, R$ 197. Edita Core Pro, com motion e efeitos, R$ 497.",
+      texto: "Edição de vídeo pelo Claude. Edita Core Basic, corte e legenda, R$ 197. Edita Core Pro, com motion e efeitos, R$ 497.",
       cta: { texto: "Ver o Edita Core", destino: "../edita-core-basic/", nome: "Edita Core" },
       expira: "2027-01-13"
     },
@@ -47,7 +47,7 @@ window.CUIDA_V2 = {
       id: "criadores", rotulo: "crio conteúdo sem equipe",
       dor: "Gravar é rápido. Editar, legendar e lembrar onde parou é o que come a semana.",
       iniciativa: "Edita Core e Ether",
-      solucao: "Edição de vídeo falado pelo Claude, no Edita Core Basic (corte e legenda) ou no Edita Core Pro (com motion e efeitos), e o Ether, um app de tarefa, rotina e metas num só lugar.",
+      solucao: "Edição de vídeo pelo Claude, no Edita Core Basic (corte e legenda) ou no Edita Core Pro (com motion e efeitos), e o Ether, um app de tarefa, rotina e metas num só lugar.",
       status: "Edita Core à venda. Ether em beta grátis até 07/01/2027.",
       ctas: [
         { texto: "Ver o Edita Core", destino: "../edita-core-basic/", nome: "Edita Core" },
@@ -81,7 +81,7 @@ window.CUIDA_V2 = {
       status: "teste de 7 dias, até 10 leituras grátis, sem cartão", ctas: [{ texto: "Conhecer o Órbitas", destino: "https://orbitas.app.br", nome: "Órbitas" }] },
     { id: "laroia", num: "03", nome: "LARÔ.IA", tom: "vermelho", funcao: "Agentes de IA para escritório de arquitetura, engenharia e interiores.",
       status: "diagnóstico gratuito como porta de entrada", ctas: [{ texto: "Conhecer a LARÔ.IA", destino: "https://laro.ia.br", nome: "LARÔ.IA" }] },
-    { id: "editacore", num: "04", nome: "Edita Core", tom: "branco", funcao: "Edição de vídeo falado pelo Claude. Basic para corte e legenda, Pro com motion e efeitos.",
+    { id: "editacore", num: "04", nome: "Edita Core", tom: "branco", funcao: "Edição de vídeo pelo Claude. Basic para corte e legenda, Pro com motion e efeitos.",
       status: "Basic R$ 197 · Pro R$ 497",
       ctas: [
         { texto: "Ver o Basic", destino: "../edita-core-basic/", nome: "Edita Core Basic" },
@@ -92,7 +92,7 @@ window.CUIDA_V2 = {
       ctas: [
         { texto: "Ver o kit", destino: "../kits/#insta", nome: "Ajeita Meu Insta", nomeVisivel: true },
         { texto: "Comprar o Kit Core", destino: "https://www.asaas.com/c/fecavsge96hcbkv4", nome: "Kit Core", nomeVisivel: true },
-        { texto: "Perguntar sobre o Criando em Paz", destino: "mailto:cuidacompany@gmail.com?subject=Criando%20em%20Paz", nome: "Criando em Paz", nomeVisivel: true }
+        { texto: "Perguntar sobre o Criando em Paz", destino: "mailto:oi@cuidacompany.com.br?subject=Criando%20em%20Paz", nome: "Criando em Paz", nomeVisivel: true }
       ] }
   ],
   /* Produto pausado ou esgotado não aparece em nenhum lugar do site. */
@@ -153,7 +153,7 @@ window.CUIDA_V2 = {
       cta: { texto: "Comprar", destino: "https://www.asaas.com/c/fecavsge96hcbkv4", nome: "Kit Core" } },
     { nome: "Criando em Paz", funcao: "Produto assinado pela Mozi.", selo: "produto da Mozi",
       marcadores: ["produto da Mozi", "assinado pela Mozi"],
-      cta: { texto: "Perguntar sobre o Criando em Paz", destino: "mailto:cuidacompany@gmail.com?subject=Criando%20em%20Paz", nome: "Criando em Paz" } }
+      cta: { texto: "Perguntar sobre o Criando em Paz", destino: "mailto:oi@cuidacompany.com.br?subject=Criando%20em%20Paz", nome: "Criando em Paz" } }
   ],
 
   /* ---------- 8. calculadora de horas devolvidas ----------

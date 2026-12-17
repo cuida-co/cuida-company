@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Larô.IA</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:"BDO Grotesk";src:url("BDOGrotesk-VF.woff2") format("woff2");font-weight:300 900}
+:root{--bg:#0b0b0b;--s:#141414;--s2:#1a1a1a;--b1:#1f1f1f;--b2:#2f2f2f;--tx:#f5f3ef;--t2:#9a9890;--t3:#67655e;--g:#b08d4f;--g3:#d9bd86;--soft:rgba(176,141,79,.12);--line:rgba(176,141,79,.35);--ok:#2ecc71;--warn:#e8b02c;
+--d:"BDO Grotesk",system-ui,sans-serif;--b:Inter,system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}html,body{width:100%;height:100%}
+body{font-family:var(--b);color:var(--tx);-webkit-font-smoothing:antialiased;overflow:hidden;background:radial-gradient(60% 55% at 78% 40%,rgba(176,141,79,.22) 0,transparent 70%),radial-gradient(45% 40% at 10% 10%,rgba(208,211,200,.07) 0,transparent 70%),#0b0b0b}
+.stage{position:absolute;inset:34px 44px;display:flex}
+.win{flex:1;display:flex;flex-direction:column;background:var(--bg);border-radius:14px;overflow:hidden;box-shadow:0 30px 80px -20px #000,0 0 0 1px rgba(245,243,239,.14)}
+.bar{height:46px;flex:none;background:#141414;border-bottom:1px solid var(--b1);display:flex;align-items:center;padding:0 16px}
+.dots{display:flex;gap:8px}.dots i{width:12px;height:12px;border-radius:50%;display:block;background:#333}
+.url{width:420px;margin:0 auto;transform:translateX(-30px);height:28px;border-radius:8px;background:#0b0b0b;border:1px solid var(--b1);display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--t2)}
+.nav{height:64px;flex:none;border-bottom:1px solid var(--b1);display:flex;align-items:center;justify-content:space-between;padding:0 36px}
+.nav img{height:30px}
+.nav span{font-family:var(--d);font-weight:700;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--t3)}
+.page{flex:1;padding:30px 36px 0;display:flex;flex-direction:column;gap:22px;min-height:0}
+.eyebrow{font-family:var(--d);font-weight:700;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--g)}
+h1{font-family:var(--d);font-weight:800;text-transform:uppercase;letter-spacing:-.02em;line-height:1.02;font-size:38px;margin-top:10px}
+.sub{color:var(--t2);font-size:14px;margin-top:10px}
+.head{display:flex;justify-content:space-between;align-items:flex-end}
+.chips{display:flex;gap:8px}.chip{font-size:12px;font-weight:500;padding:6px 13px;border-radius:99px;border:1px solid var(--b2);color:var(--t2);display:flex;align-items:center;gap:7px}.chip i{width:7px;height:7px;border-radius:50%;display:block}
+.grid{display:grid;grid-template-columns:420px 1fr;gap:18px;align-items:start;min-height:0}
+.card{background:var(--s);border:1px solid var(--b1);border-radius:18px;padding:22px}
+.lab{font-family:var(--d);font-weight:700;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--t3);margin-bottom:16px;display:flex;justify-content:space-between}
+.it{display:flex;align-items:center;gap:13px;padding:12px 0;border-bottom:1px solid var(--b1);font-size:14.5px}.it:last-child{border:0}
+.cb{width:19px;height:19px;border-radius:5px;border:1.5px solid var(--b2);flex:none;display:flex;align-items:center;justify-content:center}
+.it.d{color:var(--t3);text-decoration:line-through}.it.d .cb{background:var(--g);border-color:var(--g)}
+.cb svg{width:11px;height:11px;stroke:#0b0b0b;fill:none;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.it small{margin-left:auto;font-size:11.5px;color:var(--t3)}
+.row2{display:grid;grid-template-columns:1fr;gap:16px}
+.prazo{display:flex;align-items:center;justify-content:space-between}
+.big{font-family:var(--d);font-weight:800;font-size:44px;letter-spacing:-.02em;line-height:1}
+.big small{font-size:15px;font-weight:500;color:var(--t2);letter-spacing:0;margin-left:8px;font-family:var(--b)}
+.pill{font-size:12px;font-weight:600;padding:6px 14px;border-radius:99px;background:rgba(232,176,44,.14);color:var(--warn);display:flex;gap:7px;align-items:center}.pill i{width:7px;height:7px;border-radius:50%;background:var(--warn);display:block}
+.trk{height:8px;border-radius:9px;background:var(--b1);margin-top:18px;overflow:hidden;position:relative}.trk b{display:block;height:100%;width:78%;background:linear-gradient(135deg,var(--g3),var(--g))}
+.tl{display:flex;justify-content:space-between;margin-top:8px;font-size:11.5px;color:var(--t3)}
+.mem{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.amb{background:var(--s2);border:1px solid var(--b1);border-radius:14px;padding:16px}
+.amb h3{font-family:var(--d);font-weight:700;font-size:14px;text-transform:uppercase;letter-spacing:.04em;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.amb h3 span{font-family:var(--b);text-transform:none;letter-spacing:0;font-size:11px;font-weight:500;color:var(--g3);background:var(--soft);padding:3px 9px;border-radius:99px}
+.amb p{font-size:13px;color:var(--t2);line-height:1.55;padding:6px 0;border-top:1px solid var(--b1)}.amb p b{color:var(--tx);font-weight:500}
+.rev{display:flex;align-items:center;justify-content:space-between;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:14px 18px}
+.rev p{font-size:13.5px;color:var(--tx);max-width:520px;line-height:1.5}.rev p span{color:var(--t2)}
+.bt{display:flex;gap:10px}.b{font-size:13px;font-weight:600;padding:10px 20px;border-radius:99px;border:1px solid var(--b2);color:var(--tx)}.b.p{background:linear-gradient(135deg,var(--g3),var(--g));color:#0b0b0b;border:0}
+</style></head><body>
+<div class="stage"><div class="win">
+<div class="bar"><div class="dots"><i></i><i></i><i></i></div><div class="url">laroia</div></div>
+<div class="nav"><img src="laroia-lockup.svg" alt="Larô.IA"><span>Apontador · agente de obra</span></div>
+<div class="page">
+ <div class="head"><div><p class="eyebrow">Obra em andamento</p><h1>Residência Aurora<br><span style="color:var(--g)">O que o Apontador avisou hoje</span></h1></div>
+  <div class="chips"><span class="chip"><i style="background:var(--ok)"></i>No prazo</span><span class="chip" style="border-color:var(--line);color:var(--g3)"><i style="background:var(--warn)"></i>Atenção</span><span class="chip"><i style="background:#d5604a"></i>Atrasado</span></div></div>
+ <div class="grid">
+  <div class="card"><div class="lab"><span>Checklist da obra (Vobi)</span><span>3 de 5</span></div>
+   <div class="it d"><span class="cb"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>Fundação e estrutura<small>concluída</small></div>
+   <div class="it d"><span class="cb"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>Alvenaria e instalações<small>concluída</small></div>
+   <div class="it d"><span class="cb"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>Pintura da sala<small>concluída</small></div>
+   <div class="it"><span class="cb"></span>Piso da sala<small>em andamento</small></div>
+   <div class="it"><span class="cb"></span>Pintura do quarto 2<small>a fazer</small></div>
+  </div>
+  <div class="row2">
+   <div class="card"><div class="lab"><span>Prazo da obra</span><span>Cronograma contratado</span></div>
+    <div class="prazo"><div class="big">126<small>dias corridos de 160 contratados</small></div><span class="pill"><i></i>Atenção</span></div>
+    <div class="trk"><b></b></div><div class="tl"><span>Início</span><span>34 dias restantes</span><span>Entrega</span></div></div>
+   <div class="card"><div class="lab"><span>Memorial de acabamento (pré-preenchido)</span><span>por ambiente</span></div>
+    <div class="mem">
+     <div class="amb"><h3>Sala<span>Sugerido</span></h3><p><b>Piso:</b> porcelanato acetinado, mesmo padrão das obras anteriores</p><p><b>Parede:</b> tinta acrílica fosca, tom claro</p></div>
+     <div class="amb"><h3>Quarto 2<span>Sugerido</span></h3><p><b>Piso:</b> laminado, rodapé de 10 cm</p><p><b>Parede:</b> tinta acrílica fosca, mesma cor da sala</p></div>
+    </div></div>
+   <div class="rev"><p>Revisão humana. <span>O agente aponta, a responsável pela obra confirma ou ajusta. Nada vai para o memorial sem o OK dela.</span></p><div class="bt"><span class="b">Ajustar</span><span class="b p">Confirmar</span></div></div>
+  </div>
+ </div>
+</div></div></div>
+</body></html>

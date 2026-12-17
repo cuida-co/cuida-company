@@ -46,3 +46,161 @@
 .cta__preco { text-transform: none; white-space: nowrap; }
 .top__menu a { white-space: nowrap; }
 .hero__acoes .cta { white-space: nowrap; }
+
+/* prints de plataforma ao lado do texto */
+.vit__print--lado { align-self: center; }
+.duo[data-tom="vermelho"] .vit__print { border-color: var(--fg); }
+@media (min-width: 900px) {
+  .duo--print { grid-template-columns: .8fr 1.2fr; }
+  .duo--inv.duo--print { grid-template-columns: 1.2fr .8fr; }
+}
+
+/* prévias das plataformas na home: compactas ao lado do título */
+.plat-home__grid {
+  margin-top: clamp(1.75rem, 3.5vw, 3rem);
+  display: grid;
+  gap: 1.75rem clamp(1.75rem, 3.5vw, 3.25rem);
+  align-items: center;
+}
+.plat-home .titulo-grande { max-width: none; }
+
+.previas {
+  display: grid;
+  gap: 1.25rem 1rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.previas a {
+  display: grid;
+  gap: .4rem;
+  align-content: start;
+  text-decoration: none;
+  color: inherit;
+}
+.previa__tela {
+  display: block;
+  aspect-ratio: 16 / 10;
+  border: var(--traco-fino) solid var(--cor-texto);
+  border-radius: var(--raio-campo);
+  overflow: hidden;
+  background: var(--cor-campo);
+  transition: transform .35s ease-in-out, border-color .35s ease-in-out;
+}
+.previa__tela picture { display: block; width: 100%; height: 100%; }
+.previa__tela img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* card do Ether com print mobile centralizado */
+.previa__tela--mobile {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: .45rem .55rem 0;
+  background: var(--cor-campo);
+}
+.previa__celular {
+  display: block;
+  width: 62%;
+  height: calc(100% + 6px);
+  margin-bottom: -6px;
+  border: var(--traco) solid var(--cor-texto);
+  border-bottom: 0;
+  border-radius: var(--raio-campo) var(--raio-campo) 0 0;
+  overflow: hidden;
+  background: var(--cor-campo);
+  transition: transform .4s ease-in-out;
+}
+.previa__celular img { object-position: top center; }
+
+/* capas com ícone oficial (Órbitas e LARÔ.IA) */
+.previa__tela--icone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: .75rem;
+  color: var(--cor-texto);
+}
+.previa__icone {
+  height: 56%;
+  width: auto;
+  display: block;
+  transition: transform .38s ease-in-out, color .32s ease-in-out;
+}
+.previa__icone--laroia { height: 64%; }
+
+.previa__nome {
+  font-size: .95rem;
+  font-weight: 900;
+  letter-spacing: -.02em;
+  line-height: 1.15;
+  margin-top: .2rem;
+  transition: color .3s ease-in-out;
+}
+.previa__desc {
+  font-size: .8rem;
+  line-height: 1.35;
+}
+
+/* efeito ease-in-out leve no hover, foco e entrada */
+.previas a:hover .previa__tela,
+.previas a:focus-visible .previa__tela {
+  transform: translateY(-3px);
+  border-color: var(--cor-destaque);
+}
+.previas a:hover .previa__celular,
+.previas a:focus-visible .previa__celular {
+  transform: translateY(-4px);
+}
+.previas a:hover .previa__icone,
+.previas a:focus-visible .previa__icone {
+  transform: scale(1.07);
+  color: var(--cor-destaque);
+}
+.previas a:hover .previa__nome,
+.previas a:focus-visible .previa__nome {
+  color: var(--cor-destaque);
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+.js .previas .reveal { transform: translateY(10px); }
+.js .previas .reveal.in {
+  transition: opacity .5s ease-in-out, transform .5s ease-in-out;
+}
+.js .previas .reveal:nth-child(2).in { transition-delay: .07s; }
+.js .previas .reveal:nth-child(3).in { transition-delay: .14s; }
+
+@media (min-width: 640px) {
+  .previas { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 960px) {
+  .plat-home__grid {
+    grid-template-columns: minmax(0, 1fr) minmax(24rem, 29.5rem);
+  }
+  .plat-home .titulo-grande {
+    font-size: clamp(2.5rem, 6.2vw, 6.25rem);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .previa__tela,
+  .previa__celular,
+  .previa__icone,
+  .previa__nome,
+  .js .previas .reveal.in {
+    transition: none;
+    transition-delay: 0s;
+  }
+  .previas a:hover .previa__tela,
+  .previas a:focus-visible .previa__tela,
+  .previas a:hover .previa__celular,
+  .previas a:focus-visible .previa__celular,
+  .previas a:hover .previa__icone,
+  .previas a:focus-visible .previa__icone {
+    transform: none;
+  }
+}

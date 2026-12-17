@@ -1,0 +1,14 @@
+/* cuida: página /sobre/. Só tokens de css/tokens.css. */
+.sobre-oi { display: grid; gap: clamp(1.5rem, 4vw, 4rem); align-items: center; padding-top: 5rem; }
+.sobre-oi__txt { display: grid; gap: 1rem; align-content: start; }
+.sobre-oi__txt .sec__apoio { margin-top: .5rem; }
+.sobre-oi__txt p:not([class]) { max-width: 34rem; }
+.sobre-oi__foto { margin: 0; width: 100%; max-width: 30rem; justify-self: center; }
+.sobre-oi__foto img { width: 100%; height: auto; }
+.sobre-hist { background: var(--c); color: var(--fg); padding: var(--espaco-secao) var(--pad); }
+.sobre-hist .sec__rotulo { border-top-color: var(--fg); }
+.sobre-hist__texto { display: grid; gap: 1rem; max-width: 40rem; margin-top: 2rem; }
+.sobre-verbos { margin-top: 2rem; }
+@media (min-width: 760px) { .sobre-verbos.faz__grid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 900px) { .sobre-oi { grid-template-columns: 1.2fr .8fr; min-height: 100svh; } }
+@media (min-width: 1100px) { .sobre-verbos.faz__grid { grid-template-columns: repeat(4, 1fr); } }
