@@ -43,6 +43,8 @@ img { max-width: 100%; display: block; }
 .hero {
   --reserva: 25rem;
   --coracao: clamp(6.5rem, min(22vw, 25svh), 20rem);
+  --balao: clamp(4.5rem, 9vw, 9.5rem);
+  position: relative;
   min-height: 100svh; display: flex; flex-direction: column;
   padding: 4.5rem var(--pad) clamp(1rem, 3svh, 2.5rem);
 }
@@ -78,6 +80,16 @@ img { max-width: 100%; display: block; }
 }
 /* telas baixas: respiro menor */
 @media (max-height: 760px) { .hero { --reserva: 22rem; } }
+/* coração-balão que quica pela abertura (js/coracao-balao.js). O canvas é maior que o coração (ele ocupa 77%) para caber o giro em 3D.
+   A posição e o achatamento ao bater na parede são escritos pelo JS, em tempo real. */
+.coracao-balao {
+  position: absolute; left: 0; top: 0; z-index: 2; width: calc(var(--balao) / .77); aspect-ratio: 1; pointer-events: none;
+  will-change: transform; filter: drop-shadow(0 .9rem .8rem color-mix(in srgb, var(--cor-texto) 22%, transparent));
+}
+.coracao-balao[hidden], .coracao-chuva[hidden] { display: none; }
+.hero.is-sobre-coracao { cursor: pointer; }
+/* mini-corações do estouro: camada da janela inteira, por cima do conteúdo e por baixo do cabeçalho */
+.coracao-chuva { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 40; pointer-events: none; }
 .heart { width: 100%; height: auto; display: block; overflow: visible; touch-action: manipulation; }
 .heart__iris { transition: transform .35s var(--ease); }
 /* piscar: o olho inteiro (pálpebras, cílios e pupila) fecha em direção à pálpebra de cima e abre de novo */
