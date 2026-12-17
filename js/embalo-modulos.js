@@ -16,6 +16,10 @@
     studio: '<rect x="3" y="5" width="15" height="14" rx="2"/><path d="m18 10 4-2v8l-4-2"/>',
     comercial: '<path d="M3 17 9 11l4 4 8-8"/><path d="M16 7h5v5"/>',
     caixa: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>',
+    rotina: '<path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v4h4"/><path d="M12 8v4l3 2"/>',
+    visao: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
+    dados: '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+    config: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
     whiteboard: '<path d="M4 20c3-1 4-4 6-6s5-3 7-6l2-3"/><path d="M14 4l6 6"/><rect x="2" y="2" width="20" height="20" rx="3" opacity=".35"/>'
   };
   var NAV = [
@@ -32,12 +36,19 @@
       { secao: "comercial", nome: "Comercial & cobranças", icone: I.comercial },
       { secao: "caixa", nome: "Caixa & métricas", icone: I.caixa }
     ] },
-    { id: "ritmo", rotulo: "ritmo & vida", itens: [] }, // rotina e visão chegam na 3c
-    { id: "sistema", rotulo: "sistema", itens: [] }     // tema e menu entram aqui pelo business-app
+    { id: "ritmo", rotulo: "ritmo & vida", itens: [
+      { secao: "rotina", nome: "Rotina", icone: I.rotina },
+      { secao: "visao", nome: "Visão 26/27", icone: I.visao }
+    ] },
+    { id: "sistema", rotulo: "sistema", itens: [ // vão pro pé do menu, junto do tema
+      { secao: "dados", nome: "Dados & roadmap", icone: I.dados },
+      { secao: "config", nome: "Configurações", icone: I.config }
+    ] }
   ];
   var TITULOS = {
     inicio: "Início", mesa: "Início", semana: "Sua semana", demandas: "Tarefas & demandas", agenda: "Agenda",
-    projetos: "Projetos & clientes", conteudo: "Conteúdo · Studio", whiteboard: "Whiteboard", comercial: "Comercial & cobranças", caixa: "Caixa & métricas"
+    projetos: "Projetos & clientes", conteudo: "Conteúdo · Studio", whiteboard: "Whiteboard", comercial: "Comercial & cobranças", caixa: "Caixa & métricas",
+    rotina: "Rotina", visao: "Visão 26/27", dados: "Dados & roadmap", config: "Configurações"
   };
 
   /* ============================================================ Datas */

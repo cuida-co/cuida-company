@@ -1,6 +1,7 @@
 <!doctype html>
-<html lang="pt-BR" data-tema="escuro">
+<html lang="pt-BR" data-tema="claro">
 <head>
+<script>try{document.documentElement.setAttribute("data-tema",localStorage.getItem("cuida-studio-tema")==="escuro"?"escuro":"claro")}catch(e){}</script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Cuida Studio · Fábrica de Conteúdo</title>
@@ -16,7 +17,8 @@
   <!-- RAIL ESQUERDO FINO -->
   <aside class="rail" aria-label="Menu principal">
     <div class="rail__logo" title="Cuida Studio — Início" onclick="irVisao('home')">
-      <img src="../assets/img/logo/cuida-simbolo-vermelho-preenchido.png" alt="Cuida Company" width="30" height="30" class="brand-sym">
+      <img src="../assets/img/logo/cuida-simbolo-vermelho-preenchido.png" alt="Cuida Company" width="30" height="30" class="brand-sym sym-escuro">
+      <img src="../assets/img/logo/cuida-simbolo-vermelho.png" alt="Cuida Company" width="30" height="30" class="brand-sym sym-claro">
     </div>
 
     <button class="rail__add" title="Novo projeto (Podcast ou Vídeo Avulso)" onclick="abrirModalNovoProjeto()">+</button>
@@ -45,7 +47,7 @@
 
     <div class="rail__spacer"></div>
 
-    <a class="rail__btn" href="../clientes/" title="Cuida Business Manager &amp; Área de Clientes">
+    <a class="rail__btn" href="../clientes/#/bm/conteudo" title="Abrir no Embalo" aria-label="Abrir no Embalo">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></svg>
     </a>
 
@@ -58,7 +60,8 @@
     <header class="topbar">
       <div class="topbar__esq">
         <button class="brand-lockup" onclick="irVisao('home')" title="Cuida Studio — Início">
-          <img src="../assets/img/logo/cuida-simbolo-vermelho-preenchido.png" alt="" width="24" height="24" class="brand-sym brand-sym--top">
+          <img src="../assets/img/logo/cuida-simbolo-vermelho-preenchido.png" alt="" width="24" height="24" class="brand-sym brand-sym--top sym-escuro">
+          <img src="../assets/img/logo/cuida-simbolo-vermelho.png" alt="" width="24" height="24" class="brand-sym brand-sym--top sym-claro">
           <img src="../assets/img/logo/cuida-assinatura-a-mao-branco.png" alt="cuida company" height="26" class="brand-word brand-word--dark">
           <img src="../assets/img/logo/cuida-assinatura-a-mao-preto.png" alt="cuida company" height="26" class="brand-word brand-word--light">
         </button>
@@ -66,6 +69,7 @@
         <div class="breadcrumb" id="breadcrumb"></div>
       </div>
       <div class="topbar__dir">
+        <a class="btn btn--sm btn--ghost btn-embalo" href="../clientes/#/bm/conteudo">Abrir no Embalo</a>
         <button class="btn btn--sm btn--ghost" onclick="alternarTema()" id="btnTemaTexto">tema claro</button>
         <div class="switch-visao" role="group" aria-label="Alternar perspectiva">
           <button id="swEstudio" class="ativo" onclick="setPerspectiva('estudio')">Estúdio Cuida</button>
@@ -538,5 +542,20 @@
 <script src="./zip.js"></script>
 <script src="./studio-api.js"></script>
 <script src="./studio-app.js"></script>
+<script>
+/* Tema: claro (Embalo) por padrão; se a pessoa escolheu escuro, respeita. */
+(function () {
+  var CH = "cuida-studio-tema", orig = window.alternarTema;
+  var pref = "claro";
+  try { pref = localStorage.getItem(CH) === "escuro" ? "escuro" : "claro"; } catch (e) {}
+  document.documentElement.setAttribute("data-tema", pref === "claro" ? "escuro" : "claro");
+  orig();
+  window.alternarTema = function () {
+    orig();
+    if (document.getElementById("appShell").classList.contains("modo-cliente")) return;
+    try { localStorage.setItem(CH, document.documentElement.getAttribute("data-tema")); } catch (e) {}
+  };
+})();
+</script>
 </body>
 </html>

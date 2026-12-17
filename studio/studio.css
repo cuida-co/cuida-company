@@ -37,19 +37,29 @@
 }
 
 [data-tema="claro"] {
-  --bg: #F5F4F0;
-  --bg-elev: #ECEAE4;
+  /* alinhado ao Embalo: branco, #F8F8F8, #E5E5E5, #0A0A0A, acento vermelho */
+  --bg: #F8F8F8;
+  --bg-elev: #FFFFFF;
   --bg-card: #FFFFFF;
-  --bg-hover: #F0EFEA;
-  --bg-input: #FAFAF8;
-  --borda: rgba(20, 20, 18, .10);
-  --borda-forte: rgba(20, 20, 18, .22);
-  --txt: #181816;
-  --txt-2: #5D5C57;
-  --txt-3: #8A8880;
-  --inv-bg: #181816;
-  --inv-txt: #F5F4F0;
+  --bg-hover: #F2F2F2;
+  --bg-input: #FFFFFF;
+  --borda: #E5E5E5;
+  --borda-forte: #D4D4D4;
+  --txt: #0A0A0A;
+  --txt-2: #525252;
+  --txt-3: #737373;
+  --inv-bg: #0A0A0A;
+  --inv-txt: #FFFFFF;
+  --r-lg: 16px;
+  --r-xl: 20px;
 }
+[data-tema="claro"] .btn { border-radius: 999px; }
+[data-tema="claro"] .card-espaco,
+[data-tema="claro"] .painel { box-shadow: 0 1px 2px rgba(10, 10, 10, .04); }
+
+/* símbolo: preenchido-branco no escuro, contorno vermelho no claro */
+[data-tema="escuro"] .sym-claro { display: none !important; }
+[data-tema="claro"] .sym-escuro { display: none !important; }
 
 *, *::before, *::after { box-sizing: border-box; }
 html, body {
@@ -353,4 +363,20 @@ textarea.input { resize: vertical; line-height: 1.55; }
 @media (max-width: 720px) {
   .col-2 { grid-template-columns: 1fr; }
   .esteira-trilha { grid-template-columns: 1fr 1fr; }
+}
+
+/* celular: nada de rolagem lateral, alvos de 44px */
+.app-shell { grid-template-columns: 56px minmax(0, 1fr); }
+.app-shell.modo-cliente { grid-template-columns: minmax(0, 1fr); }
+.app-shell > div { min-width: 0; }
+@media (max-width: 720px) {
+  .rail__btn, .rail__add { width: 44px; height: 44px; }
+  .app-shell { grid-template-columns: 52px minmax(0, 1fr); }
+  .topbar { flex-wrap: wrap; height: auto; padding-top: 8px; padding-bottom: 8px; }
+  .topbar__esq { flex: 1 1 100%; overflow: hidden; }
+  .breadcrumb { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+  .topbar__dir { flex-wrap: wrap; gap: 6px; }
+  .topbar .btn--sm, .switch-visao button { min-height: 44px; }
+  .conteudo { overflow-x: hidden; }
+  .conteudo img, .conteudo video { max-width: 100%; }
 }

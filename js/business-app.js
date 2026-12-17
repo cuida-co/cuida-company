@@ -108,8 +108,9 @@
     return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   }
   function temaAtual() {
-    try { return localStorage.getItem(TEMA_KEY) === "claro" ? "claro" : "escuro"; }
-    catch (e) { return "escuro"; }
+    // claro editorial é o padrão; escuro estúdio só quando escolhido
+    try { return localStorage.getItem(TEMA_KEY) === "escuro" ? "escuro" : "claro"; }
+    catch (e) { return "claro"; }
   }
   var RAIL_KEY = "cuida-bm-rail";
   function railEstaAberto() {
@@ -120,6 +121,7 @@
   }
   function aplicaTema(t) {
     document.body.setAttribute("data-bm-tema", t);
+    document.body.setAttribute("data-emb-tema", t);
     try { localStorage.setItem(TEMA_KEY, t); } catch (e) { /* noop */ }
   }
   function svg(paths, size) {
@@ -1345,9 +1347,18 @@
       LABEL_STATUS_PROJ: LABEL_STATUS_PROJ, LABEL_FASE: LABEL_FASE, LABEL_TIPO_PROJ: LABEL_TIPO_PROJ,
       LABEL_ETAPA: LABEL_ETAPA, ORDEM_ETAPAS: ORDEM_ETAPAS, LABEL_EMBALAGEM: LABEL_EMBALAGEM,
       LABEL_CONTRATO: LABEL_CONTRATO, LABEL_COB_STATUS: LABEL_COB_STATUS, LABEL_CAT_CUSTO: LABEL_CAT_CUSTO,
+      temaAtual: temaAtual, aplicaTema: aplicaTema, secao: ctxAtual.secao || "inicio",
       caixaMes: function (v) { if (v) ui.caixaMes = v; return ui.caixaMes; }
     };
   }
+
+  /* cópia mais nova do workspace chegou do servidor: repinta a tela aberta (sem tirar o foco de quem tá digitando) */
+  window.addEventListener("cuida-workspace-atualizado", function () {
+    var ativo = document.activeElement;
+    var digitando = ativo && raizAtual && raizAtual.contains(ativo) && /^(INPUT|TEXTAREA|SELECT)$/.test(ativo.tagName);
+    if (!digitando) { pintar(); return; }
+    ativo.addEventListener("blur", function () { setTimeout(pintar, 0); }, { once: true });
+  });
 
   /* ============================================================ Shell & Render */
   function pintar() {
@@ -1401,13 +1412,14 @@
       a.addEventListener("click", fechaDrawer);
       return a;
     }
-    var navEls = [];
+    var navEls = [], navSistema = [];
     if (EMB) {
       EMB.NAV.forEach(function (bl) {
         var itens = bl.itens.map(function (it) {
           return navItem(it.secao, it.nome, it.icone, it.externo ? studioUrl : null, it.externo);
         });
-        if (bl.id === "sistema" || !itens.length) return;
+        if (bl.id === "sistema") { navSistema = itens; return; }
+        if (!itens.length) return;
         navEls.push(el("div", { class: "bm-rail__bloco", "aria-hidden": "true", text: bl.rotulo }));
         navEls = navEls.concat(itens);
       });
@@ -1447,7 +1459,8 @@
       btStudio ? el("div", { class: "bm-rail__sep" }) : null,
       btStudio,
       el("div", { class: "bm-rail__spacer" }),
-      EMB ? el("div", { class: "bm-rail__bloco", "aria-hidden": "true", text: "sistema" }) : null,
+      EMB ? el("div", { class: "bm-rail__bloco", "aria-hidden": "true", text: "sistema" }) : null
+    ]).concat(navSistema).concat([
       btTema,
       btRail
     ]));
@@ -1510,6 +1523,7 @@
     var shell = el("div", { class: "bm-shell" + (railAberto ? " is-rail-aberto" : "") }, [rail, veu, el("div", { class: "bm-main" }, [topbar, body])]);
     drawerAberto = false;
 
+    if (EMB && EMB.fab) { var fab = EMB.fab(kitEmbalo(m)); if (fab) shell.appendChild(fab); }
     raizAtual.replaceChildren(shell);
     raizAtual.removeAttribute("aria-busy");
   }
@@ -1534,6 +1548,7 @@
       fechaModal();
       document.body.classList.remove("bm-ativo");
       document.body.removeAttribute("data-bm-tema");
+      document.body.removeAttribute("data-emb-tema");
     }
   };
 })();

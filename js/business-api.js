@@ -726,10 +726,87 @@
     ws.atualizado_em = agora();
     try { localStorage.setItem(WS_KEY, JSON.stringify(ws)); }
     catch (e) { throw erro("Armazenamento local cheio. Tira algumas fotos do mural ou quadros do whiteboard."); }
+    wsAgendaPush();
     return ws;
+  }
+
+  /* ---- espelho remoto do workspace (só no modo supabase; local fica idêntico) ----
+     cuida.workspace: uma linha por admin. Último a gravar vence, comparando atualizado_em.
+     Tabela ausente (42P01 / PGRST205 / PGRST202 / "does not exist") → para de tentar, segue só local. */
+  var wsRemoto = { status: "local", puxou: false, puxando: null, timer: null, uid: null };
+  function wsRemotoAtivo() { return API.modo === "supabase" && !!API._sb && wsRemoto.status !== "sem-tabela"; }
+  function wsSetStatus(st) {
+    wsRemoto.status = st;
+    if (typeof bm !== "undefined" && bm) bm.workspaceRemoto = st;
+    try { window.dispatchEvent(new CustomEvent("cuida-workspace-remoto", { detail: { status: st } })); } catch (e) {}
+  }
+  function wsErroTabela(err) {
+    var c = String((err && err.code) || ""), m = String((err && err.message) || "");
+    return c === "42P01" || c === "PGRST205" || c === "PGRST202" || c === "PGRST106" || /does not exist|could not find the table|schema cache/i.test(m);
+  }
+  async function wsUid(c) {
+    if (wsRemoto.uid) return wsRemoto.uid;
+    var r = await c.auth.getSession();
+    var u = r && r.data && r.data.session && r.data.session.user;
+    wsRemoto.uid = u ? u.id : null;
+    return wsRemoto.uid;
+  }
+  function wsTrata(err) {
+    if (wsErroTabela(err)) { wsSetStatus("sem-tabela"); return; }
+    wsSetStatus("erro");
+  }
+  // puxa uma vez por carga; se o remoto for mais novo, substitui o local e avisa a tela
+  function wsPuxar() {
+    if (!wsRemotoAtivo() || wsRemoto.puxou) return Promise.resolve(null);
+    if (wsRemoto.puxando) return wsRemoto.puxando;
+    wsRemoto.puxando = (async function () {
+      try {
+        var c = API._sb();
+        var uid = await wsUid(c);
+        if (!uid) { wsSetStatus("local"); return null; }
+        var r = await c.from("workspace").select("dados, atualizado_em").eq("owner", uid).maybeSingle();
+        if (r.error) { wsTrata(r.error); return null; }
+        wsRemoto.puxou = true;
+        wsSetStatus("ok");
+        var local = null;
+        try { local = JSON.parse(localStorage.getItem(WS_KEY) || "null"); } catch (e) { local = null; }
+        var tLocal = Date.parse((local && local.atualizado_em) || "") || 0;
+        var tRemoto = r.data ? Date.parse(r.data.atualizado_em || "") || 0 : 0;
+        if (r.data && r.data.dados && tRemoto > tLocal) {
+          var dados = r.data.dados; dados.atualizado_em = r.data.atualizado_em;
+          try { localStorage.setItem(WS_KEY, JSON.stringify(dados)); } catch (e) {}
+          try { window.dispatchEvent(new CustomEvent("cuida-workspace-atualizado", { detail: { origem: "remoto" } })); } catch (e) {}
+          return dados;
+        }
+        if (local && tLocal > tRemoto) wsAgendaPush(); // local mais novo: sobe
+        return null;
+      } catch (e) { wsTrata(e); return null; }
+      finally { wsRemoto.puxando = null; }
+    })();
+    return wsRemoto.puxando;
+  }
+  function wsAgendaPush() {
+    if (!wsRemotoAtivo()) return;
+    if (wsRemoto.timer) clearTimeout(wsRemoto.timer);
+    wsRemoto.timer = setTimeout(wsEmpurrar, 1500);
+  }
+  async function wsEmpurrar() {
+    wsRemoto.timer = null;
+    if (!wsRemotoAtivo()) return;
+    if (!wsRemoto.puxou) { await wsPuxar(); if (!wsRemoto.puxou) return; } // nunca sobe antes de comparar com o remoto
+    try {
+      var c = API._sb();
+      var uid = await wsUid(c);
+      if (!uid) return;
+      var ws = carregarWorkspace();
+      var r = await c.from("workspace").upsert({ owner: uid, dados: ws, atualizado_em: ws.atualizado_em || agora() }, { onConflict: "owner" });
+      if (r.error) { wsTrata(r.error); return; }
+      wsSetStatus("ok");
+    } catch (e) { wsTrata(e); }
   }
   // limpa ids que apontam pra projeto ou demanda que não existe mais
   function sincronizarWorkspace(estado) {
+    wsPuxar();
     var ws = carregarWorkspace(), mudou = false;
     var demIds = {}, projIds = {};
     ((estado && estado.demandas) || []).forEach(function (x) { demIds[x.id] = 1; });
@@ -740,6 +817,11 @@
     // grava na primeira vez também, pra chave existir desde a abertura do BM
     var existe = false;
     try { existe = localStorage.getItem(WS_KEY) !== null; } catch (e) { existe = true; }
+    if (!existe && !mudou && wsRemotoAtivo()) {
+      // navegador novo no modo supabase: cria a chave sem carimbo, pra não atropelar o que já está no servidor
+      try { localStorage.setItem(WS_KEY, JSON.stringify(ws)); } catch (e) {}
+      return ws;
+    }
     return mudou || !existe ? salvarWorkspace({ bigThreeIds: ws.bigThreeIds, projectExtras: ws.projectExtras }) : ws;
   }
 
@@ -834,6 +916,8 @@
   bm.carregarWorkspace = carregarWorkspace;
   bm.salvarWorkspace = salvarWorkspace;
   bm.sincronizarWorkspace = sincronizarWorkspace;
+  bm.puxarWorkspaceRemoto = wsPuxar;
+  bm.workspaceRemoto = wsRemoto.status; // 'ok' | 'sem-tabela' | 'local' | 'erro'
   window.CUIDA_BM_API = bm;
   window.BM = bm; // atalho para console e para os módulos da entrega 3
 })();
