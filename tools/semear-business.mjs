@@ -435,7 +435,16 @@ if (!URL || !KEY) {
   process.exit(1);
 }
 
+// PostgREST exige as mesmas chaves em todas as linhas de um lote: agrupa por conjunto de chaves.
 async function post(tabela, rows, onConflict) {
+  const grupos = {};
+  for (const r of rows) (grupos[Object.keys(r).sort().join(",")] ||= []).push(r);
+  const out = [];
+  for (const g of Object.values(grupos)) out.push(...(await postLote(tabela, g, onConflict)));
+  return out;
+}
+
+async function postLote(tabela, rows, onConflict) {
   const qs = onConflict ? `?on_conflict=${encodeURIComponent(onConflict)}` : "";
   const r = await fetch(`${URL}/rest/v1/${tabela}${qs}`, {
     method: "POST",
