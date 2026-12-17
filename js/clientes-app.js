@@ -15,7 +15,8 @@
   var STATUS_SISTEMA = { ativo: "ativo", em_implantacao: "em implantação", manutencao: "em manutenção", pausado: "pausado" };
   var MODOS_SISTEMA = { nova_aba: "Nova aba", mesma_aba: "Mesma aba", embutido: "Embutido aqui" };
   var PRESETS_SISTEMA = {
-    ether: { nome: "Ether", descricao: "Painel de organização diária e tarefas.", url: "https://akasa-v1-app.vercel.app/", icone: "painel", modo_abertura: "nova_aba", status: "ativo" },
+    embalo: { nome: "Embalo · Sistema Cuida", descricao: "Semana, projetos, conteúdo e caixa num lugar só.", url: "/embalo/", icone: "painel", modo_abertura: "nova_aba", status: "ativo" },
+    ether: { nome: "Ether", descricao: "Painel de organização diária e tarefas. Pra quem já usa; quem começa agora vai de Embalo.", url: "https://akasa-v1-app.vercel.app/", icone: "painel", modo_abertura: "nova_aba", status: "ativo" },
     orbitas: { nome: "Órbitas", descricao: "Leitura e acompanhamento de mapa astral.", url: "https://orbitas.app.br", icone: "estrela", modo_abertura: "nova_aba", status: "ativo" },
     laroia: { nome: "LARÔ.IA", descricao: "Agentes de IA para arquitetura, engenharia e interiores.", url: "https://cuidacompany.com.br/plataformas/#laroia", icone: "agentes", modo_abertura: "nova_aba", status: "ativo" }
   };
@@ -76,10 +77,15 @@
     o = o || {};
     if (window.CUIDA_BM && window.CUIDA_BM.desmontar) window.CUIDA_BM.desmontar();
     document.title = titulo + " · Área de clientes · Cuida";
-    var blocos = [barra(o.voltar)], quadro = null;
+    pintaTopo(o.voltar);
+    var blocos = [], quadro = null;
     if (recado) { quadro = msg("cl__recado"); blocos.push(quadro); }
-    if (API.modo === "local") blocos.push(avisoLocal());
-    raiz.replaceChildren.apply(raiz, blocos.concat(filhos).filter(Boolean));
+    var corpo = blocos.concat(filhos);
+    if (API.modo === "local") { if (o.login) corpo.push(avisoLocal()); else corpo.splice(blocos.length, 0, avisoLocal()); }
+    corpo = corpo.filter(Boolean);
+    if (o.login) corpo = [el("div", { class: "emb-login-wrap" }, [el("div", { class: "emb-card emb-login" }, corpo)])];
+    raiz.classList.toggle("is-login", !!o.login);
+    raiz.replaceChildren.apply(raiz, corpo);
     raiz.removeAttribute("aria-busy");
     if (window.CUIDA_APLICA_EMAIL) window.CUIDA_APLICA_EMAIL(raiz);
     var h = raiz.querySelector("h1");
@@ -89,52 +95,39 @@
     if (quadro) { var t = recado; recado = ""; setTimeout(function () { fala(quadro, t); }, 80); }
   }
 
-  // Cabeçalho e rodapé do site são de vitrine (produtos, kits, Instagram). Com a pessoa logada, trocam por um par de conta:
-  // início e ajuda em cima, o e-mail da Cuida embaixo. Sem login (ou ao sair), volta o que veio no HTML.
-  var moldura = { logado: false, nav: null, rodape: null };
-  function trocaMoldura() {
-    var nav = document.querySelector("header.top nav"), rodape = document.querySelector("footer.foot");
-    if (!nav || !rodape || moldura.logado === !!perfil) return;
-    if (!moldura.nav) {
-      moldura.nav = { filhos: [].slice.call(nav.childNodes), rotulo: nav.getAttribute("aria-label") };
-      moldura.rodape = [].slice.call(rodape.childNodes);
+  // Barra de cima do app (fora do #clientes-app, antes do <main>): marca, modo, voltar ao Embalo, conta e sair.
+  // O Business Manager tem barra própria: lá ela some.
+  var SIMBOLO = "../assets/img/logo/cuida-simbolo-vermelho.png";
+  var topo = null;
+  function pintaTopo(voltar) {
+    if (!topo) {
+      topo = el("header", { class: "emb-portal-top" });
+      var main = document.getElementById("conteudo");
+      if (main && main.parentNode) main.parentNode.insertBefore(topo, main); else document.body.insertBefore(topo, document.body.firstChild);
     }
-    moldura.logado = !!perfil;
+    topo.hidden = false;
+    var marca = el("a", { class: "emb-brand", href: perfil && perfil.admin ? "#/bm/inicio" : "#/" }, [
+      el("img", { src: SIMBOLO, alt: "", width: "28", height: "28" }),
+      el("span", { class: "emb-brand__txt" }, [el("span", { class: "emb-brand__nome", text: "EMBALO" }), el("span", { class: "emb-brand__sub", text: "Cuida Company" })])
+    ]);
+    var esq = el("div", { class: "emb-portal-top__esq" }, [marca, el("span", { class: "emb-badge-neutro", text: API.modo === "local" ? "LOCAL" : "SUPABASE" })]);
+    var dir = [];
+    if (perfil && perfil.admin && /^#\/(c|q|s|a|clientes-lista)(\/|$)/.test(location.hash)) dir.push(el("a", { class: "emb-btn emb-btn--ghost emb-btn--sm", href: "#/bm/inicio", text: "← voltar ao Embalo" }));
+    else if (voltar) dir.push(el("a", { class: "emb-btn emb-btn--ghost emb-btn--sm", href: voltar.href, text: "← " + voltar.texto }));
     if (perfil) {
-      nav.setAttribute("aria-label", "sua conta");
-      nav.replaceChildren(el("ul", { class: "top__menu" }, [
-        el("li", {}, [el("a", { href: "#/", text: "início" })]),
-        el("li", {}, [el("a", { href: "mailto:", "data-mail": true, "data-assunto": "Área de clientes", text: "ajuda" })])
-      ]));
-      rodape.replaceChildren(
-        el("h2", { class: "foot__call", text: "dúvida? chama." }),
-        el("p", { class: "foot__mail-row" }, [el("a", { class: "foot__mail", href: "mailto:", "data-mail": true, "data-mostra": true, text: "e-mail da Cuida" })]),
-        el("div", { class: "foot__base mono" }, [
-          el("p", { text: "Cuida Company · Salvador/BA" }),
-          el("ul", { class: "foot__redes" }, [el("li", {}, [el("a", { href: "../", text: "site da Cuida" })])])
-        ])
-      );
-      if (window.CUIDA_APLICA_EMAIL) { window.CUIDA_APLICA_EMAIL(nav); window.CUIDA_APLICA_EMAIL(rodape); }
-    } else {
-      nav.setAttribute("aria-label", moldura.nav.rotulo);
-      nav.replaceChildren.apply(nav, moldura.nav.filhos);
-      rodape.replaceChildren.apply(rodape, moldura.rodape);
+      dir.push(el("span", { class: "emb-conta", title: perfil.email }, [el("span", { class: "sr", text: "entrou como " }), perfil.email]));
+      var bs = el("button", { type: "button", class: "emb-btn emb-btn--sm", text: "Sair" });
+      bs.addEventListener("click", sair);
+      dir.push(bs);
     }
+    topo.replaceChildren(esq, el("div", { class: "emb-portal-top__acoes" }, dir));
   }
+  function escondeTopo() { if (topo) topo.hidden = true; }
 
   async function sair() {
     // grava o que ainda está na fila (questionário) antes de derrubar a sessão
     if (saida) { var s = saida; saida = null; try { await s(); } catch (e) { /* sem o que fazer */ } }
     API.sair();
-  }
-
-  // Barra de cima: só aparece com pessoa logada ou com "voltar". No login não há nada a mostrar (o site já tem o cabeçalho).
-  function barra(voltar) {
-    if (!perfil && !voltar) return null;
-    var esq = voltar ? el("a", { class: "cl__voltar", href: voltar.href, text: "← " + voltar.texto }) : el("span", { text: "área de clientes" });
-    var partes = [esq];
-    if (perfil) { partes.push(botao("Sair", "cta--sem-seta cta--pequeno cl__sair", sair)); partes.push(el("span", { class: "cl__quem" }, ["entrou como ", el("strong", { text: perfil.email }), perfil.admin ? " · admin" : ""])); }
-    return el("div", { class: "cl__barra mono" }, partes);
   }
 
   function avisoLocal() {
@@ -169,7 +162,7 @@
     var envia = el("button", { type: "submit", class: "cta cta--cheio", text: local ? "Entrar (modo local)" : "Receber link e código" });
     var form = el("form", { class: "cl__form", novalidate: true }, [e.caixa, envia, m]);
     var apoio = el("div", { class: "cl__apoio" });
-    var titulo = el("h1", { class: "titulo-grande cl__titulo", text: "entra na sua conta." });
+    var titulo = el("h1", { class: "emb-h1 cl__titulo", text: "entra na sua conta." });
     var lead = el("p", { class: "sec__apoio", text: local ? "Modo de teste: escolhe um e-mail e entra. Nenhum link é enviado." : "Seus apps, questionários e docs da Cuida ficam aqui. Pra entrar não precisa de senha: a gente manda um link e um código pro seu e-mail." });
     var leadInicial = lead.textContent;
 
@@ -232,19 +225,33 @@
       }, 1000);
     }
 
-    var filhos = [titulo, lead], pe = null;
+    var cabeca = el("div", { class: "emb-login__marca" }, [
+      el("img", { src: SIMBOLO, alt: "", width: "44", height: "44", class: "emb-login__simbolo" }),
+      el("img", { src: "../assets/img/logo/cuida-assinatura-a-mao-preto.png", alt: "cuida company", height: "26", class: "emb-login__assinatura emb-login__assinatura--clara" }),
+      el("img", { src: "../assets/img/logo/cuida-assinatura-a-mao-branco.png", alt: "", height: "26", class: "emb-login__assinatura emb-login__assinatura--escura" })
+    ]);
+    var filhos = [cabeca, titulo, lead], pe = null;
     if (linkComErro) filhos.push(el("p", { class: "cl__msg is-erro", role: "alert", text: "Esse link não vale mais: venceu ou já foi aberto (alguns e-mails abrem o link antes de você). Pede outro abaixo, ou usa o código que veio junto." }));
     filhos.push(form, apoio);
     if (local) {
       var tes = API.emailsDeTeste(), chaves = Object.keys(tes);
-      if (chaves.length) filhos.push(el("div", { class: "cl__rapido" }, [el("p", { class: "mono", text: "contas de teste" }), el("ul", {}, chaves.map(function (k) {
-        return el("li", {}, [botao(k + " · " + tes[k], "cta--sem-seta cta--pequeno", function () { e.entrada.value = k; form.requestSubmit(); })]);
+      // admin primeiro: é o sistema completo
+      chaves.sort(function (a, b) { return (tes[a] === "admin" ? 0 : 1) - (tes[b] === "admin" ? 0 : 1); });
+      if (chaves.length) filhos.push(el("div", { class: "emb-login__teste" }, [el("p", { class: "emb-mono-label", text: "contas de teste" }), el("ul", { class: "emb-pills" }, chaves.map(function (k) {
+        var adm = tes[k] === "admin";
+        var b = el("button", { type: "button", class: "emb-pill" + (adm ? " is-ativo" : "") }, [k, el("span", { class: "emb-login__papel", text: adm ? " · sistema completo (admin)" : " · cliente" })]);
+        b.addEventListener("click", function () { e.entrada.value = k; form.requestSubmit(); });
+        return el("li", {}, [b]);
       }))]));
     } else {
-      pe = el("p", { class: "cl__ajuda" }, ["Só entra quem a Cuida cadastrou. Se o seu e-mail não funcionar, fala com ", email(), "."]);
+      pe = el("div", {}, [
+        el("p", { class: "cl__ajuda" }, ["Só entra quem a Cuida cadastrou. Se o seu e-mail não funcionar, fala com ", email(), "."]),
+        el("div", { class: "emb-login__ou", "aria-hidden": "true" }, [el("span", { text: "ou" })]),
+        el("a", { class: "emb-btn emb-btn--ghost emb-btn--sm emb-login__local", href: "?local=1&auto=1#/bm/inicio", text: "abrir o Embalo em modo local (demonstração) →" })
+      ]);
       filhos.push(pe);
     }
-    mostra("Entrar", filhos);
+    mostra("Entrar", filhos, { login: true });
     if (!toqueGrosso()) e.entrada.focus({ preventScroll: true });
   }
 
@@ -467,6 +474,28 @@
     return form;
   }
 
+  // Conteúdo & entregas do Studio dessa conta. O Studio é opcional: sem a API dele, admin ganha só o atalho.
+  async function secaoConteudo(cli) {
+    // só admin consulta: o boot do Studio tenta o worker local (127.0.0.1:4335) e cliente não deve disparar isso
+    if (!perfil.admin) return null;
+    var S = window.CUIDA_STUDIO_API, itens = [];
+    if (S && typeof S.boot === "function") {
+      try {
+        var st = await S.boot(), chaves = [cli.id, cli.slug, sem(cli.nome).replace(/[^a-z0-9]+/g, "-")];
+        itens = (st.projetos || []).filter(function (x) { return chaves.indexOf(x.cliente_id) >= 0; });
+      } catch (e) { itens = []; }
+    }
+    var corpo = itens.length ? el("ul", { class: "cartoes" }, itens.slice(0, 6).map(function (x) {
+      return el("li", { class: "cartao" }, [el("div", { class: "cartao__corpo" }, [
+        el("h3", { class: "cartao__titulo", text: x.titulo || x.nome || "entrega" }),
+        el("p", { class: "mono", text: [String(x.modo || "").replace(/_/g, " "), x.status, (x.pecas || []).length ? x.pecas.length + " peças" : ""].filter(Boolean).join(" · ") })
+      ])]);
+    })) : el("p", { class: "cl__vazio", text: "Nenhuma entrega de conteúdo ligada a esta conta ainda." });
+    var filhos = [corpo];
+    if (perfil.admin) filhos.push(el("div", { class: "cl__acoes-linha" }, [el("a", { class: "emb-btn emb-btn--sm", href: "#/bm/conteudo", text: "abrir no Conteúdo · Studio" })]));
+    return secao("ct", "conteúdo & entregas (studio)", filhos);
+  }
+
   async function viewPainel(r, id, semLista) {
     var dados = await Promise.all([API.obterCliente(id), API.listarSistemas(id), API.listarQuestionarios(id), API.listarApps(id)]);
     if (r !== rodada) return;
@@ -564,9 +593,18 @@
     if (admin) secoes.push(secao("di", "docs internos · só a Cuida vê", [listaDI]));
     if (!admin) secoes.push(secao("p", "pedidos", [el("p", { class: "cl__vazio" }, ["Quer um ajuste num app, ou uma coisa nova? Escreve pra ", email(), "."])]));
 
+    var conteudoSec = await secaoConteudo(cli);
+    if (r !== rodada) return;
+    if (conteudoSec) secoes.splice(1, 0, conteudoSec);
     var filhos = [
-      el("h1", { class: "titulo-grande cl__titulo", "data-grafia": "fixa", text: cli.nome }),
-      el("p", { class: "mono cl__meta", text: [cli.contato, cli.instagram].filter(Boolean).join(" · ") }),
+      el("div", { class: "emb-page-head" }, [
+        el("div", {}, [
+          el("p", { class: "emb-mono-label", text: admin ? "portal do cliente" : "sua conta" }),
+          el("h1", { class: "emb-h1 cl__titulo", "data-grafia": "fixa", text: cli.nome }),
+          el("p", { class: "mono cl__meta", text: [cli.contato, cli.instagram].filter(Boolean).join(" · ") })
+        ]),
+        admin ? el("a", { class: "emb-btn emb-btn--sm", href: "#/bm/projetos", text: "ver no Embalo" }) : null
+      ]),
       pendentes ? el("p", { class: "sec__apoio", text: pendentes === 1 ? "1 questionário esperando resposta." : pendentes + " questionários esperando resposta." }) : null,
       m
     ].concat(secoes);
@@ -812,7 +850,6 @@
   async function rota() {
     var r = ++rodada;
     raiz.setAttribute("aria-busy", "true");
-    trocaMoldura();
     if (saida) { var s = saida; saida = null; try { await s(); } catch (e) { /* sem o que fazer */ } }
     if (r !== rodada) return;
     var p = location.hash.replace(/^#\/?/, "").split("/");
@@ -820,6 +857,7 @@
       if (!perfil) return viewLogin();
       if (p[0] === "bm") {
         if (!perfil.admin) { location.hash = "#/"; return; }
+        if (window.CUIDA_BM) escondeTopo();
         if (window.CUIDA_BM) return await window.CUIDA_BM.render(raiz, { perfil: perfil, secao: p[1] || "mesa", sub: p[2] || "", sair: sair, avisa: avisa, recadoInicial: recado, limparRecado: function () { recado = ""; } });
       }
       if (p[0] === "c" && p[1]) return await viewPainel(r, p[1], false);
@@ -827,6 +865,7 @@
       if (p[0] === "q" && p[1]) return await viewQuestionario(r, p[1]);
       if (p[0] === "a" && p[1]) return await viewApp(r, p[1]);
       if (perfil.admin && window.CUIDA_BM && p[0] !== "clientes-lista") {
+        escondeTopo();
         return await window.CUIDA_BM.render(raiz, { perfil: perfil, secao: "mesa", sub: "", sair: sair, avisa: avisa, recadoInicial: recado, limparRecado: function () { recado = ""; } });
       }
       return await viewInicio(r);
@@ -842,6 +881,18 @@
     }
     API.aoMudarSessao(async function () { try { perfil = await API.sessao(); } catch (e) { perfil = null; } linkComErro = false; if (!perfil) location.hash = ""; rota(); });
     try { perfil = await API.sessao(); } catch (e) { perfil = null; }
+    // ?auto=1 (só no modo local): entra direto como a primeira admin de teste e tira o auto da URL,
+    // assim recarregar ou sair volta ao comportamento normal.
+    var q = new URLSearchParams(location.search);
+    if (q.get("auto") === "1") {
+      q.delete("auto");
+      var resto = q.toString();
+      history.replaceState(null, "", location.pathname + (resto ? "?" + resto : "") + location.hash);
+      var adm = ((window.CUIDA_CLIENTES || {}).ADMINS_LOCAIS || [])[0];
+      if (API.modo === "local" && !perfil && adm) {
+        try { await API.entrar(adm); perfil = await API.sessao(); } catch (e) { perfil = null; }
+      }
+    }
     window.addEventListener("hashchange", rota);
     rota();
   }

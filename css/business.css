@@ -593,3 +593,56 @@ body.bm-ativo[data-bm-tema="claro"] .bm-recado.is-erro { color: var(--bm-acento)
   .bm-rail__sep { width: 1px; height: 22px; margin: 0 4px; flex: none; }
   .bm-topbar { position: static; height: auto; padding: 10px 14px; }
 }
+
+/* ---------- Rail colapsável: 56px só ícone (com dica) ↔ 232px ícone + nome ---------- */
+.bm-shell { transition: grid-template-columns .22s cubic-bezier(.2,.7,.2,1); }
+.bm-shell.is-rail-aberto { grid-template-columns: 232px minmax(0, 1fr); }
+.bm-rail { overflow: visible; }
+.bm-rail__txt {
+  white-space: nowrap; overflow: hidden; max-width: 0; opacity: 0;
+  font-size: 13.5px; font-weight: 600; letter-spacing: -.005em;
+  transition: max-width .22s cubic-bezier(.2,.7,.2,1), opacity .15s;
+}
+.bm-rail__btn svg, .bm-rail__logo img, .bm-rail__mais { flex: none; }
+.bm-rail__mais { font-size: 19px; line-height: 1; width: 18px; text-align: center; }
+.bm-rail__toggle { margin-top: 2px; }
+
+.is-rail-aberto .bm-rail { align-items: stretch; padding: 12px 10px; }
+.is-rail-aberto :is(.bm-rail__btn, .bm-rail__logo, .bm-rail__add) {
+  width: 100%; justify-content: flex-start; gap: 10px; padding: 0 9px;
+}
+.is-rail-aberto .bm-rail__logo { height: 40px; padding: 0 2px; }
+.is-rail-aberto .bm-rail__add { padding: 0 8px; }
+.is-rail-aberto .bm-rail__txt { max-width: 180px; opacity: 1; }
+.is-rail-aberto .bm-rail__sep { width: auto; margin: 6px 8px; }
+
+/* dica com o nome da aba: só no colapsado, no hover e no foco de teclado */
+.bm-rail [data-dica] { position: relative; }
+.bm-shell:not(.is-rail-aberto) .bm-rail [data-dica]::after {
+  content: attr(data-dica);
+  position: absolute; left: calc(100% + 10px); top: 50%; z-index: 60;
+  transform: translate(-4px, -50%); opacity: 0; pointer-events: none;
+  padding: 5px 10px; border-radius: var(--bm-r-md);
+  background: var(--bm-inv-bg); color: var(--bm-inv-txt);
+  font: 600 12.5px/1.2 var(--bm-sans); white-space: nowrap;
+  box-shadow: 0 6px 18px rgba(0,0,0,.22);
+  transition: opacity .12s, transform .12s;
+}
+.bm-shell:not(.is-rail-aberto) .bm-rail [data-dica]:is(:hover, :focus-visible)::after {
+  opacity: 1; transform: translate(0, -50%); transition-delay: .25s;
+}
+.bm-shell:not(.is-rail-aberto) .bm-rail [data-dica]:focus-visible::after { transition-delay: 0s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .bm-shell, .bm-rail__txt, .bm-rail [data-dica]::after { transition: none !important; }
+}
+
+/* mobile: o rail já vira barra de cima; sem alternar e sem dica */
+@media (max-width: 760px) {
+  .bm-shell, .bm-shell.is-rail-aberto { grid-template-columns: minmax(0, 1fr); }
+  .bm-rail__toggle { display: none; }
+  .bm-shell .bm-rail { align-items: center; padding: 8px 12px; overflow-x: auto; }
+  .bm-shell .bm-rail :is(.bm-rail__btn, .bm-rail__logo, .bm-rail__add) { width: 36px; justify-content: center; padding: 0; gap: 0; flex: none; }
+  .bm-shell .bm-rail__txt { display: none; }
+  .bm-shell .bm-rail [data-dica]::after { display: none; }
+}

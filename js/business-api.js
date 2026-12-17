@@ -297,11 +297,54 @@
       return s;
     }
 
+    // Demonstração neutra: só projetos da própria Cuida, nenhum dado de cliente. Usada quando a semente real não existe.
+    function seedDemoNeutro(d) {
+      var t = agora(), hoje = hojeIso();
+      function dia(n) { var x = new Date(); x.setDate(x.getDate() + n); return x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0"); }
+      function proj(nome, tipo, fase, horas, valor, modelo, dentro, marco, prazo) {
+        return { id: uuid(), slug: slug(nome), cliente_id: null, nome: nome, tipo: tipo, status: "ativo", fase: fase, escopo_dentro: dentro, escopo_fora: "", proximo_marco: marco, prazo: prazo, horas_semana: horas, valor_contrato: valor, modelo_cobranca: modelo, vault_pasta: null, studio_slug: null, atualizado_em: t, demo: true };
+      }
+      var ps = [
+        proj("Embalo · Portal do Cliente", "produto_proprio", "execucao", 6, 0, "produto", "Portal da cliente, cockpit da Mozi e modo local.", "login novo e portal no ar", dia(10)),
+        proj("Mozi · Marca & Kits", "produto_proprio", "execucao", 4, 0, "produto", "Kits da Academy, loja e página de venda.", "loja dos kits publicada", dia(14)),
+        proj("Podcast Piloto · Studio", "conteudo", "descoberta", 3, 0, "fechado", "Piloto de cortes no Cuida Studio com aprovação no portal.", "primeiro lote de cortes", dia(7)),
+        proj("Consultoria Criando em Paz", "consultoria", "proposta", 2, 3600, "fechado", "Diagnóstico e sistema de consistência em 4 encontros.", "fechar escopo", dia(5))
+      ];
+      function dem(titulo, projeto, status, prioridade, peso, semana, prazo, situacao) {
+        return { id: uuid(), slug: slug(titulo), titulo: titulo, projeto: projeto, status: status, prioridade: prioridade, situacao: situacao, origem: "demonstração", aberto_em: hoje, prazo: prazo, na_semana: semana, peso: peso, corpo_md: "# " + titulo + "\n\nDemanda de demonstração do modo local.", arquivo: null, atualizado_em: t, demo: true };
+      }
+      var ds = [
+        dem("Revisar tela de login do Embalo", "Embalo", "em_andamento", "alta", "M", true, dia(2), "falta o teste no celular"),
+        dem("Decidir preço do kit de entrada", "Mozi · Marca & Kits", "aguardando_mozi", "alta", "P", true, dia(1), "duas opções na mesa"),
+        dem("Separar 5 cortes do piloto", "Podcast Piloto", "nova", "media", "G", true, dia(5), "material bruto já subiu"),
+        dem("Mandar proposta da consultoria", "Criando em Paz", "nova", "media", "P", false, dia(4), "escopo em rascunho")
+      ];
+      var ns = [
+        { id: uuid(), cliente_id: null, nome: "Consultoria Criando em Paz", contato: "contato de teste", embalagem: "criando_em_paz", etapa: "proposta", valor_setup: 3600, valor_mensal: 0, status_contrato: "rascunho", proximo_passo: "mandar proposta", followup_em: dia(3), notas: "", atualizado_em: t, demo: true },
+        { id: uuid(), cliente_id: null, nome: "Sistema sob medida · teste", contato: "contato de teste", embalagem: "sistema", etapa: "conversa", valor_setup: 0, valor_mensal: 0, status_contrato: "sem_contrato", proximo_passo: "marcar diagnóstico", followup_em: dia(6), notas: "", atualizado_em: t, demo: true }
+      ];
+      var cs = [
+        { id: uuid(), cliente_id: null, projeto_id: ps[3].id, cliente_nome: "cliente de teste", descricao: "Consultoria · 1ª parcela", tipo: "setup", forma: "pix", valor: 1800, vencimento: dia(8), status: "a_vencer", notas: "", demo: true },
+        { id: uuid(), cliente_id: null, projeto_id: null, cliente_nome: "cliente de teste", descricao: "Kit vendido na loja", tipo: "kit", forma: "pix", valor: 19.9, vencimento: dia(-3), status: "pago", notas: "", demo: true }
+      ];
+      var fs = [
+        { id: uuid(), nome: "Claude", categoria: "ia", valor_mensal: 110, recorrente: true, mes_ref: null, ativo: true, demo: true },
+        { id: uuid(), nome: "Vercel + domínio", categoria: "infra", valor_mensal: 25, recorrente: true, mes_ref: null, ativo: true, demo: true }
+      ];
+      d.projetos = d.projetos.concat(ps); d.demandas = d.demandas.concat(ds); d.negocios = d.negocios.concat(ns);
+      d.cobrancas = d.cobrancas.concat(cs); d.custos = d.custos.concat(fs);
+      d.semeado = true; d.demo = true;
+      grava(d);
+      return ps.length + ds.length + ns.length + cs.length + fs.length;
+    }
+
     async function importarSementeInterno(forcar) {
       var d = carrega();
       if (!forcar && d.semeado && (d.projetos.length || d.demandas.length)) return 0;
-      var resp = await fetch("semente-business.json", { cache: "no-store" });
-      if (!resp.ok) return 0;
+      var resp = null;
+      try { resp = await fetch("semente-business.json", { cache: "no-store" }); } catch (e) { resp = null; }
+      // em produção a semente real não sobe (.vercelignore tira clientes/*.json): entra a demonstração neutra
+      if (!resp || !resp.ok) return d.projetos.length || d.demandas.length ? 0 : seedDemoNeutro(d);
       var s = await resp.json(), novos = 0;
 
       // se clientes-local estiver vazio, tenta importar semente-local.json para ligar cliente_id
@@ -647,6 +690,58 @@
     };
   }
 
+  /* ============================================================ Workspace do Embalo (dia a dia, só neste navegador) */
+  var WS_KEY = "cuida-embalo-ws-v1";
+  function wsPadrao() {
+    return {
+      v: 1, moodByDay: {}, selectedDay: hojeIso(), pomodoro: { seconds: 1500, streakDays: 0 },
+      bigThreeIds: [], quickTasks: [], agendaItems: [],
+      semana: { mode: "organizada", q1: "", q2: "", q3: "", photos: [] },
+      projectExtras: {}, routines: { manha: [], noite: [], semanal: [] }, habitRows: [],
+      visionPhotos: [], lifeAreas: [
+        { id: "negocios", nome: "Negócios & Cuida", pct: 0, ideias: "", metas: [] },
+        { id: "criatividade", nome: "Criatividade & Marca", pct: 0, ideias: "", metas: [] },
+        { id: "saude", nome: "Saúde & Energia", pct: 0, ideias: "", metas: [] }
+      ],
+      wb: { tool: "liso", color: "#0A0A0A", size: 4, noiseDensity: 30, bgMode: "pontilhado", boards: [], activeBoardId: null },
+      brainByClient: {}, scripts: [], carouselSlides: [], notes: [], atualizado_em: null
+    };
+  }
+  function carregarWorkspace() {
+    var base = wsPadrao(), salvo = null;
+    try { salvo = JSON.parse(localStorage.getItem(WS_KEY) || "null"); } catch (e) { salvo = null; }
+    if (!salvo || typeof salvo !== "object") return base;
+    Object.keys(base).forEach(function (k) {
+      if (salvo[k] === undefined || salvo[k] === null) return;
+      var b = base[k];
+      base[k] = b && typeof b === "object" && !Array.isArray(b) && typeof salvo[k] === "object" && !Array.isArray(salvo[k]) ? Object.assign(b, salvo[k]) : salvo[k];
+    });
+    return base;
+  }
+  // patch raso: cada chave do patch substitui a do workspace. Devolve o workspace inteiro gravado.
+  function salvarWorkspace(patch) {
+    var ws = carregarWorkspace();
+    Object.keys(patch || {}).forEach(function (k) { if (k !== "v") ws[k] = patch[k]; });
+    ws.atualizado_em = agora();
+    try { localStorage.setItem(WS_KEY, JSON.stringify(ws)); }
+    catch (e) { throw erro("Armazenamento local cheio. Tira algumas fotos do mural ou quadros do whiteboard."); }
+    return ws;
+  }
+  // limpa ids que apontam pra projeto ou demanda que não existe mais
+  function sincronizarWorkspace(estado) {
+    var ws = carregarWorkspace(), mudou = false;
+    var demIds = {}, projIds = {};
+    ((estado && estado.demandas) || []).forEach(function (x) { demIds[x.id] = 1; });
+    ((estado && estado.projetos) || []).forEach(function (x) { projIds[x.id] = 1; });
+    var big = ws.bigThreeIds.filter(function (id) { return demIds[id] || ws.quickTasks.some(function (q) { return q.id === id; }); });
+    if (big.length !== ws.bigThreeIds.length) { ws.bigThreeIds = big; mudou = true; }
+    Object.keys(ws.projectExtras).forEach(function (id) { if (!projIds[id]) { delete ws.projectExtras[id]; mudou = true; } });
+    // grava na primeira vez também, pra chave existir desde a abertura do BM
+    var existe = false;
+    try { existe = localStorage.getItem(WS_KEY) !== null; } catch (e) { existe = true; }
+    return mudou || !existe ? salvarWorkspace({ bigThreeIds: ws.bigThreeIds, projectExtras: ws.projectExtras }) : ws;
+  }
+
   function gerarRecadoCobranca(cb, clienteNome) {
     var nome = (clienteNome || cb.cliente_nome || "").split(" ")[0] || "oi";
     var valorFmt = "R$ " + num(cb.valor).toLocaleString("pt-BR", { minimumFractionDigits: 2 });
@@ -735,5 +830,9 @@
   bm.gerarRecadoCobranca = gerarRecadoCobranca;
   bm.gerarRecadoFollowup = gerarRecadoFollowup;
   bm.gerarMarkdownFinanceiro = gerarMarkdownFinanceiro;
+  bm.carregarWorkspace = carregarWorkspace;
+  bm.salvarWorkspace = salvarWorkspace;
+  bm.sincronizarWorkspace = sincronizarWorkspace;
   window.CUIDA_BM_API = bm;
+  window.BM = bm; // atalho para console e para os módulos da entrega 3
 })();

@@ -111,6 +111,13 @@
     try { return localStorage.getItem(TEMA_KEY) === "claro" ? "claro" : "escuro"; }
     catch (e) { return "escuro"; }
   }
+  var RAIL_KEY = "cuida-bm-rail";
+  function railEstaAberto() {
+    try { return localStorage.getItem(RAIL_KEY) === "aberto"; } catch (e) { return false; }
+  }
+  function salvaRail(aberto) {
+    try { localStorage.setItem(RAIL_KEY, aberto ? "aberto" : "fechado"); } catch (e) { /* noop */ }
+  }
   function aplicaTema(t) {
     document.body.setAttribute("data-bm-tema", t);
     try { localStorage.setItem(TEMA_KEY, t); } catch (e) { /* noop */ }
@@ -128,7 +135,7 @@
     return s;
   }
   function logoRail() {
-    return el("img", { src: "../assets/img/logo/cuida-simbolo-vermelho.png", alt: "Cuida Company", width: "30", height: "30", class: "bm-brand-sym" });
+    return el("img", { src: "../assets/img/logo/cuida-simbolo-vermelho-preenchido.png", alt: "Cuida Company", width: "30", height: "30", class: "bm-brand-sym" });
   }
   function studioHref() {
     var u = (estado && estado.config && estado.config.studio_url) || "/studio/";
@@ -211,6 +218,7 @@
   /* ============================================================ Recarregar & Pintar */
   async function recarregar(msgOk) {
     estado = await BM.carregarTudo();
+    try { BM.sincronizarWorkspace(estado); } catch (e) { /* idem */ }
     if (msgOk) avisoAtual = { texto: msgOk, erro: false };
     pintar();
   }
@@ -1304,11 +1312,17 @@
     };
     document.title = (titulos[sec] || "Business Manager") + " · Cuida Business";
 
-    // Rail esquerdo 56px (alinhado ao /studio/ com símbolo oficial)
-    var btLogo = el("button", { type: "button", class: "bm-rail__logo", title: "Cuida Business — Mesa da Semana" }, [logoRail()]);
+    // Rail esquerdo: colapsado (56px, só ícone + tooltip) ou aberto (232px, ícone + nome). Estado em localStorage.
+    var railAberto = railEstaAberto();
+    function itemRail(tag, attrs, icone, nome) {
+      attrs["aria-label"] = nome;
+      attrs["data-dica"] = nome;
+      return el(tag, attrs, [icone, el("span", { class: "bm-rail__txt", "aria-hidden": "true", text: nome })]);
+    }
+    var btLogo = itemRail("button", { type: "button", class: "bm-rail__logo" }, logoRail(), "Cuida Business, início");
     btLogo.addEventListener("click", function () { location.hash = "#/bm/mesa"; });
 
-    var btAdd = el("button", { type: "button", class: "bm-rail__add", title: "Criar agora (+)", text: "+" });
+    var btAdd = itemRail("button", { type: "button", class: "bm-rail__add" }, el("span", { class: "bm-rail__mais", "aria-hidden": "true", text: "+" }), "Criar agora");
     btAdd.addEventListener("click", modalAcaoRapida);
 
     var navDefs = [
@@ -1319,40 +1333,46 @@
       ["caixa", "Caixa & Metas", '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>']
     ];
     var navEls = navDefs.map(function (n) {
-      return el("a", {
+      return itemRail("a", {
         class: "bm-rail__btn" + (sec === n[0] ? " is-ativo" : ""),
         href: "#/bm/" + n[0],
-        title: n[1],
-        "aria-label": n[1],
         "aria-current": sec === n[0] ? "page" : null
-      }, [svg(n[2])]);
+      }, svg(n[2]), n[1]);
     });
 
-    var btStudio = el("a", {
-      class: "bm-rail__btn",
-      href: studioUrl,
-      title: "Ir para Cuida Studio (/studio/)",
-      "aria-label": "Abrir Cuida Studio"
-    }, [svg('<rect x="3" y="5" width="15" height="14" rx="2"/><path d="m18 10 4-2v8l-4-2"/>')]);
+    var btStudio = itemRail("a", { class: "bm-rail__btn", href: studioUrl },
+      svg('<rect x="3" y="5" width="15" height="14" rx="2"/><path d="m18 10 4-2v8l-4-2"/>'), "Cuida Studio");
 
-    var btTema = el("button", {
-      type: "button",
-      class: "bm-rail__btn",
-      title: tema === "escuro" ? "Mudar para papel mineral claro" : "Mudar para carvão escuro",
-      "aria-label": "Alternar tema"
-    }, [svg('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>')]);
+    var btTema = itemRail("button", { type: "button", class: "bm-rail__btn" },
+      svg('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'),
+      tema === "escuro" ? "Tema claro" : "Tema escuro");
     btTema.addEventListener("click", function () {
       aplicaTema(temaAtual() === "escuro" ? "claro" : "escuro");
       pintar();
     });
 
-    var rail = el("aside", { class: "bm-rail", "aria-label": "Cuida Business Manager" }, [
+    var btRail = itemRail("button", { type: "button", class: "bm-rail__btn bm-rail__toggle", "aria-expanded": String(railAberto), "aria-controls": "bm-rail" },
+      svg('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/><path d="' + (railAberto ? "m16 10-2 2 2 2" : "m13 10 2 2-2 2") + '"/>'),
+      railAberto ? "Recolher menu" : "Abrir menu");
+    btRail.addEventListener("click", function () {
+      railAberto = !railAberto;
+      salvaRail(railAberto);
+      shell.classList.toggle("is-rail-aberto", railAberto);
+      btRail.setAttribute("aria-expanded", String(railAberto));
+      var nome = railAberto ? "Recolher menu" : "Abrir menu";
+      btRail.setAttribute("aria-label", nome); btRail.setAttribute("data-dica", nome);
+      btRail.querySelector(".bm-rail__txt").textContent = nome;
+      btRail.querySelector("svg path:last-child").setAttribute("d", railAberto ? "m16 10-2 2 2 2" : "m13 10 2 2-2 2");
+    });
+
+    var rail = el("nav", { class: "bm-rail", id: "bm-rail", "aria-label": "Business Manager" }, [
       btLogo, btAdd
     ].concat(navEls).concat([
       el("div", { class: "bm-rail__sep" }),
       btStudio,
       el("div", { class: "bm-rail__spacer" }),
-      btTema
+      btTema,
+      btRail
     ]));
 
     // Topbar
@@ -1403,7 +1423,7 @@
     }
 
     var body = el("div", { class: "bm-body" }, [slotRecado].concat(conteudo));
-    var shell = el("div", { class: "bm-shell" }, [rail, el("div", { class: "bm-main" }, [topbar, body])]);
+    var shell = el("div", { class: "bm-shell" + (railAberto ? " is-rail-aberto" : "") }, [rail, el("div", { class: "bm-main" }, [topbar, body])]);
 
     raizAtual.replaceChildren(shell);
     raizAtual.removeAttribute("aria-busy");
@@ -1422,6 +1442,7 @@
       aplicaTema(temaAtual());
       raiz.replaceChildren(el("div", { class: "bm-body" }, [el("p", { class: "bm-mono bm-muted", text: "carregando Cuida Business Manager…" })]));
       estado = await BM.carregarTudo();
+      try { BM.sincronizarWorkspace(estado); } catch (e) { /* armazenamento indisponível: segue sem workspace */ }
       pintar();
     },
     desmontar() {

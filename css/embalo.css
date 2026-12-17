@@ -227,3 +227,31 @@ body.emb-app .status { display: inline-flex; align-items: center; gap: .35rem; p
 @media (prefers-reduced-motion: reduce) {
   body.emb-app *, body.emb-app *::before, body.emb-app *::after { transition: none !important; animation: none !important; }
 }
+
+/* ---------- entrega 2: topbar do portal e login ---------- */
+.emb-portal-top__esq { display: flex; align-items: center; gap: .75rem; min-width: 0; }
+.emb-brand__txt { display: grid; line-height: 1.1; }
+.emb-portal-top .emb-btn--ghost { color: var(--emb-ink); }
+@media (max-width: 600px) {
+  .emb-portal-top { gap: .5rem; padding: 0 .75rem; }
+  .emb-brand__sub, .emb-portal-top .emb-conta, .emb-portal-top__esq .emb-badge-neutro { display: none; }
+}
+body.emb-app .cl:has(#clientes-app.is-login) { max-width: none; padding: 0; }
+/* BM ocupa a largura toda; o .bm-body cuida do próprio limite */
+body.emb-app.bm-ativo .cl { max-width: none; padding: 0; }
+.emb-login { display: grid; gap: 1rem; }
+.emb-login__marca { display: flex; align-items: center; gap: .75rem; }
+.emb-login__simbolo { width: 44px; height: 44px; }
+.emb-login__assinatura { height: 26px; width: auto; }
+.emb-login__assinatura--escura { display: none; }
+body.emb-app[data-emb-tema="escuro"] .emb-login__assinatura--clara { display: none; }
+body.emb-app[data-emb-tema="escuro"] .emb-login__assinatura--escura { display: block; }
+.emb-login .sec__apoio { margin-top: 0; font-size: 15px; }
+.emb-login .cl__form { display: grid; gap: .75rem; }
+.emb-login .cl__form .cta { width: 100%; }
+.emb-login__teste { display: grid; gap: .5rem; border-top: 1px solid var(--emb-border); padding-top: 1rem; }
+.emb-login__teste .emb-pill { text-align: left; }
+.emb-login__papel { opacity: .75; font-weight: 400; }
+.emb-login__ou { display: flex; align-items: center; gap: .75rem; margin: .75rem 0 .5rem; color: var(--emb-faint); font-family: var(--emb-mono); font-size: 11px; text-transform: uppercase; letter-spacing: .14em; }
+.emb-login__ou::before, .emb-login__ou::after { content: ""; flex: 1; height: 1px; background: var(--emb-border); }
+.emb-login__local { width: 100%; text-align: center; color: var(--emb-ink); }
