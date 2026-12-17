@@ -29,7 +29,8 @@
   <link rel="stylesheet" href="css/produto.css">
   <link rel="stylesheet" href="css/vitrine.css">
   <link rel="stylesheet" href="css/paginas.css">
-  <script>document.documentElement.classList.add('js')</script>
+  <link rel="stylesheet" href="css/idv.css">
+  <script>document.documentElement.classList.add('js');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('anim')</script>
   <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
   <script defer src="/_vercel/insights/script.js"></script>
   <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-NTD95594');</script>
@@ -39,7 +40,7 @@
   <a class="skip" href="#comece">pular para o que levar</a>
 
   <header class="top" id="topo">
-    <a class="top__brand" href="#inicio" aria-label="Cuida Company, voltar ao topo">cuida</a>
+    <a class="top__brand" href="#inicio" aria-label="Cuida Company, voltar ao topo"><img class="l-sim" src="assets/img/logo/cuida-simbolo-vermelho.png" alt="" width="38" height="38"><img class="l-nome" src="assets/img/logo/cuida-assinatura-a-mao-preto.png" alt="cuida company" height="42"></a>
     <nav aria-label="principal">
       <ul class="top__menu"><li><a href="#comece">produtos</a></li><li><a href="kits/">kits</a></li><li><a href="plataformas/">sistemas</a></li><li><a href="sobre/">sobre</a></li><li><a href="contato/">contato</a></li></ul>
     </nav>
@@ -48,15 +49,29 @@
   <main id="conteudo">
 
     <!-- 1. ABERTURA -->
-    <section class="hero" aria-labelledby="nome">
-      <h1 class="hero__name" id="nome">cuida</h1>
+    <section class="abre" aria-labelledby="nome">
+      <div class="abre__grade">
+        <img class="abre__sim" src="assets/img/logo/cuida-simbolo-vermelho.png" alt="Coração com um olho dentro, desenhado à mão" width="250" height="250">
+        <h1 id="nome">Você cria. Quem cuida <span class="ac">do resto?</span></h1>
+        <p class="abre__sub">A Cuida monta sistemas pra sua renda entrar com consistência sem custar a sua paz, a sua saúde e a sua espiritualidade.</p>
+        <p class="abre__acoes"><a class="cta cta--cheio" href="ajeita-meu-insta/">Começar por <span class="cta__preco">R$ 19,90</span></a> <a class="cta" href="quiz/">Faz o quiz de 2 minutos</a> <a class="abre__ver" href="#reel">ver o que a Cuida monta ↓</a></p>
+      </div>
+    </section>
 
-      <div class="hero__row">
-        <div class="hero__text">
-          <p class="hero__phrase">Você cria. Quem cuida do resto?</p>
-          <p class="hero__read mono">A Cuida monta sistemas pra sua renda entrar com consistência sem custar a sua paz, a sua saúde e a sua espiritualidade.</p>
-          <p class="hero__acoes"><a class="cta cta--cheio" href="ajeita-meu-insta/">Começar por <span class="cta__preco">R$ 19,90</span></a> <a class="cta" href="quiz/">Faz o quiz de 2 minutos</a> <a class="cta cta--discreto" href="#comece"><span aria-hidden="true">↓</span> ver por onde começar</a></p>
+    <!-- 1a. FAIXA DE PALAVRAS: anda com a rolagem (js/idv.js) -->
+    <section class="reel" id="reel" aria-labelledby="h-reel">
+      <div class="reel-stage">
+        <div class="reel-cab">
+          <p class="mono sec__rotulo">o que a cuida monta</p>
+          <h2 class="titulo-grande" id="h-reel">A Cuida <span class="ac">monta.</span></h2>
         </div>
+        <div class="reel-rows" aria-hidden="true">
+          <div class="reel-linha"><span>Perfil</span><i></i><span>Bio</span><i></i><span>Destaques</span><i></i><span>Posts</span><i></i><span>Carrosséis</span><i></i><span>Reels</span><i></i><span>Legendas</span><i></i><span>Calendário</span><i></i><span>Voz</span><i></i><span>Marca</span><i></i><span>Campanhas</span><i></i><span>Vídeo</span></div>
+          <div class="reel-linha"><span>Painel</span><i></i><span>Agentes</span><i></i><span>Atendimento</span><i></i><span>Agenda</span><i></i><span>Publis</span><i></i><span>Casting</span><i></i><span>Repasse</span><i></i><span>Cobrança</span><i></i><span>Prazos</span><i></i><span>Documentos</span><i></i><span>WhatsApp</span><i></i><span>Aprovação</span></div>
+          <div class="reel-linha"><span>Tarefas</span><i></i><span>Rotina</span><i></i><span>Metas</span><i></i><span>Consultas</span><i></i><span>Leituras</span><i></i><span>Projetos</span><i></i><span>Escritório</span><i></i><span>Diagnóstico</span><i></i><span>Site</span><i></i><span>Quiz</span><i></i><span>Kits</span><i></i><span>DNA</span></div>
+          <div class="reel-linha"><span>Cursos</span><i></i><span>Aulas</span><i></i><span>Clube</span><i></i><span>Criando em Paz</span><i></i><span>Consultoria</span><i></i><span>Design</span><i></i><span>Boné</span><i></i><span>Canga</span><i></i><span>Camisa</span><i></i><span>Livro de colorir</span><i></i><span>Editais</span><i></i><span>Casa Cuida</span></div>
+        </div>
+        <p class="sr">A Cuida monta: Perfil, Bio, Destaques, Posts, Carrosséis, Reels, Legendas, Calendário, Voz, Marca, Campanhas, Vídeo, Painel, Agentes, Atendimento, Agenda, Publis, Casting, Repasse, Cobrança, Prazos, Documentos, WhatsApp, Aprovação, Tarefas, Rotina, Metas, Consultas, Leituras, Projetos, Escritório, Diagnóstico, Site, Quiz, Kits, DNA, Cursos, Aulas, Clube, Criando em Paz, Consultoria, Design, Boné, Canga, Camisa, Livro de colorir, Editais, Casa Cuida.</p>
       </div>
     </section>
 
@@ -166,18 +181,15 @@
     </section>
     <!-- convite:fim -->
 
-    <section class="sec duo sec--topo" aria-labelledby="h-como">
-      <div class="duo__txt">
-        <p class="mono sec__rotulo">como funciona a compra dos kits</p>
-        <h2 class="titulo-grande" id="h-como">Paga, baixa, conecta ao Claude ou ao Codex. Em dez minutos tá rodando.</h2>
-        <ol class="prod__passos">
-          <li><span><strong>Paga uma vez.</strong> Pix ou cartão. Sem assinatura.</span></li>
-          <li><span><strong>Baixa o zip</strong> e conecta a pasta ao app do Claude ou do Codex.</span></li>
-          <li><span><strong>Manda o comando de instalação</strong> e responde a entrevista. Pronto.</span></li>
-        </ol>
-        <p class="mono prod__selos">7 dias pra desistir e receber tudo de volta</p>
-      </div>
-      <figure class="foto foto--lado"><img src="assets/img/recado-mao.jpg" alt="Mãos escrevendo um recado num cartão ao lado de um pacote amarrado, em preto e branco" width="1080" height="1350" decoding="async" onerror="this.closest('figure').remove()"></figure>
+    <section class="sec sec--topo" aria-labelledby="h-como">
+      <p class="mono sec__rotulo">como funciona a compra dos kits</p>
+      <h2 class="titulo-grande" id="h-como">Paga, baixa, conecta ao Claude ou ao Codex. Em dez minutos <span class="ac">tá rodando.</span></h2>
+      <ol class="passos">
+        <li class="passo"><div class="passo__tm"><span class="passo__n">01</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect pathLength="1" x="2" y="5" width="20" height="14" rx="2"/><line pathLength="1" x1="2" y1="10" x2="22" y2="10"/></svg></div><div class="cena-box"><svg class="cena" viewBox="0 0 240 84" aria-hidden="true" focusable="false"><g class="c1-card"><rect x="58" y="12" width="124" height="58" rx="8"/><line x1="58" y1="29" x2="182" y2="29"/><line x1="72" y1="54" x2="106" y2="54"/></g><circle class="v c1-ck" cx="160" cy="52" r="11" pathLength="1"/><polyline class="v c1-ck" points="155 52 159 56 166 47" pathLength="1"/></svg></div><div><h3>Paga uma vez</h3><p>Pix ou cartão. Sem assinatura.</p></div></li>
+        <li class="passo"><div class="passo__tm"><span class="passo__n">02</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><line pathLength="1" x1="12" y1="3" x2="12" y2="15"/><polyline pathLength="1" points="7 11 12 16 17 11"/><line pathLength="1" x1="4" y1="20" x2="20" y2="20"/></svg></div><div class="cena-box"><svg class="cena" viewBox="0 0 240 84" aria-hidden="true" focusable="false"><path d="M72 68h96M80 68v-10h80v10"/><g class="c2-file"><path d="M108 4h18l12 12v28h-30z"/><polyline points="126 4 126 16 138 16"/></g><path class="v c2-tray" d="M72 68h96" pathLength="1"/></svg></div><div><h3>Baixa o zip</h3><p>Conecta a pasta ao app do Claude ou do Codex.</p></div></li>
+        <li class="passo"><div class="passo__tm"><span class="passo__n">03</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path pathLength="1" d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></div><div class="cena-box"><svg class="cena" viewBox="0 0 240 84" aria-hidden="true" focusable="false"><g class="c3-b1"><rect x="36" y="8" width="104" height="26" rx="7"/><line x1="50" y1="21" x2="100" y2="21"/></g><g class="c3-b2"><rect x="100" y="46" width="104" height="26" rx="7"/><circle class="sol c3-d c3-d1" cx="120" cy="59" r="2.2"/><circle class="sol c3-d c3-d2" cx="130" cy="59" r="2.2"/><circle class="sol c3-d c3-d3" cx="140" cy="59" r="2.2"/><polyline class="v c3-ck" points="166 59 172 65 184 53" pathLength="1"/></g></svg></div><div><h3>Pede</h3><p>Manda o comando de instalação e responde a entrevista. Pronto.</p></div></li>
+      </ol>
+      <p class="mono garantia"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path pathLength="1" d="M12 3l8 3v6c0 4.5-3.2 8.2-8 9-4.8-.8-8-4.5-8-9V6z"/><polyline pathLength="1" points="8.5 12 11 14.5 15.5 9.5"/></svg> Confio no que entrego. Se quiser cancelar, é só pedir.</p>
     </section>
 
     <section class="sec duo duo--inv" data-tom="vermelho" aria-labelledby="h-sobre">
@@ -217,6 +229,7 @@
   <!-- rodape:fim -->
 
   <script src="js/main.js" defer></script>
+  <script src="js/idv.js" defer></script>
   <script src="js/coracao-balao.js" defer></script>
   <script src="js/vitrine.js" defer></script>
   <script src="js/contato.js" defer></script>

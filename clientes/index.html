@@ -15,12 +15,13 @@
   <link rel="stylesheet" href="../css/produto.css">
   <link rel="stylesheet" href="../css/paginas.css">
   <link rel="stylesheet" href="../css/clientes.css">
-  <script>document.documentElement.classList.add('js')</script>
+  <link rel="stylesheet" href="../css/idv.css">
+  <script>document.documentElement.classList.add('js');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('anim')</script>
 </head>
 <body>
   <a class="skip" href="#conteudo">pular para o conteúdo</a>
   <header class="top">
-    <a class="top__brand" href="../" aria-label="Cuida Company, página inicial">cuida</a>
+    <a class="top__brand" href="../" aria-label="Cuida Company, página inicial"><img class="l-sim" src="../assets/img/logo/cuida-simbolo-vermelho.png" alt="" width="38" height="38"><img class="l-nome" src="../assets/img/logo/cuida-assinatura-a-mao-preto.png" alt="cuida company" height="42"></a>
     <nav aria-label="principal"><ul class="top__menu"><li><a href="../#comece">produtos</a></li><li><a href="../kits/">kits</a></li><li><a href="../plataformas/">sistemas</a></li><li><a href="../sobre/">sobre</a></li><li><a href="#contato">contato</a></li></ul></nav>
   </header>
   <main id="conteudo">
@@ -46,6 +47,7 @@
     </div>
   </footer>
   <!-- rodape:fim -->
+  <script src="../js/idv.js" defer></script>
   <script src="../js/contato.js" defer></script>
   <script src="../js/util.js" defer></script>
   <script src="../js/vendor/supabase.js" defer></script>

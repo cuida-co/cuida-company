@@ -13,6 +13,8 @@ HTML, CSS e JS puros, sem build, sem dependência, sem rastreador. Abre direto e
 index.html        ESTRUTURA e texto das faixas (HTML semântico, sem estilo inline), SEO/Open Graph
 css/tokens.css    TOKENS: todas as cores, medidas e tipografia (primitivos → semânticos → tons)
 css/style.css     COMPONENTES: layout e aparência, usando só tokens semânticos
+css/idv.css       CAMADA IDV meio-termo (A+B): título 500, filete de 1px, botão com raio 8, topo com símbolo, abertura, faixa de palavras, passos com cena. Carregada por último em todas as páginas.
+js/idv.js         movimento da camada IDV (revelação ao rolar, filete do rótulo, faixa de palavras com scroll). Sem movimento ou com "reduzir movimento", nada anima.
 css/fontes.css    @font-face (só carrega arquivos de fonte)
 ds/               página do design system, em /ds/ (noindex, fora do sitemap e dos menus); moldura em css/ds.css, referência escrita em produtos/cuida/DS.md no vault
 js/dados.js       CONTEÚDO EDITÁVEL da seção de setores, Implantação e aplicação (textos, preços, status, links, destino do formulário)

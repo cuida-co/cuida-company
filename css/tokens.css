@@ -28,17 +28,23 @@
 
   /* forma e espaço */
   /* raio: quatro degraus. Quem está dentro usa sempre um degrau menor do que quem está fora (pílula pode entrar em qualquer um). */
-  --raio: 1.25rem;                                /* 20px · cartão: cartões, faixas, painéis, fotos */
-  --raio-campo: calc(var(--raio) / 2);            /* 10px · campo: campos, opções, avisos, bloco de código */
-  --raio-mini: calc(var(--raio) / 5);             /* 4px · detalhe: foco em link, código na linha, caixinha, ponta de balão */
-  --raio-pilula: 999px;                           /* pílula: botões, abas, etiquetas */
+  --raio: .75rem;                                 /* 12px · cartão: cartões, faixas, painéis, fotos (era 20) */
+  --raio-campo: calc(var(--raio) / 2);            /* 6px · campo: campos, opções, avisos, bloco de código */
+  --raio-mini: .25rem;                            /* 4px · detalhe: foco em link, código na linha, caixinha, ponta de balão */
+  --raio-botao: .5rem;                            /* 8px · botões, abas, etiquetas (era pílula) */
+  --raio-pilula: var(--raio-botao);               /* nome antigo; o CSS dos componentes ainda o usa. Hoje vale o raio de botão. */
   --pad: clamp(1rem, 4vw, 3rem);                  /* margem lateral da página */
   --espaco-secao: clamp(3rem, 8vw, 6rem);         /* respiro vertical entre seções */
   /* traço: contorno e divisória de seção têm a mesma espessura; o resto é exceção com papel próprio */
-  --traco: 2px;                                   /* contorno de componente e divisória de seção */
+  --traco: 1px;                                   /* contorno de componente e divisória de seção (era 2px) */
   --traco-fino: 1px;                              /* linha interna: separa itens dentro de um cartão; nunca contorna */
   --traco-forte: calc(var(--traco) * 2);          /* 4px · barra lateral de nota e citação */
-  --traco-foco: 3px;                              /* anel de foco */
+  --traco-foco: 2px;                              /* anel de foco */
+
+  /* peso e altura do topo (IDV meio-termo) */
+  --peso-titulo: 500;                             /* título de seção e de cartão (era 900) */
+  --peso-forte: 700;                              /* só a frase da abertura */
+  --topo-h: 72px;                                 /* altura do cabeçalho fixo */
 
   /* movimento */
   --ease: cubic-bezier(.2, .7, .2, 1);
