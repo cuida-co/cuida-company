@@ -79,9 +79,9 @@
   /* ---------- topo ---------- */
   .barra { position: sticky; top: 0; z-index: 25; background: var(--campo); }
   .topo { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; height: var(--topo-h); position: relative; }
-  .topo .logo { display: flex; align-items: center; }
-  .topo .logo img { height: 58px; width: auto; }
-  .topo .logo .l-sim { display: none; height: 44px; }
+  .topo .logo { display: flex; align-items: center; gap: .7rem; }
+  .topo .logo .l-sim { height: 38px; width: auto; }
+  .topo .logo .l-nome { height: 42px; width: auto; }
   .topo nav ul { display: flex; gap: 1.75rem; list-style: none; margin: 0; padding: 0; font-size: .875rem; }
   .topo nav a { text-decoration: none; padding: .35rem 0; border-bottom: var(--traco) solid transparent; }
   .topo nav a:hover, .topo nav a[aria-current="page"] { border-bottom-color: var(--texto); }
@@ -97,18 +97,17 @@
   .hero.home-hero .sub { grid-column: 1 / span 6; }
   .hero.home-hero .acao { grid-column: 1 / span 8; }
   .reel { position: relative; }
-  .reel.js { height: calc(100svh - var(--topo-h) + 170svh); }
-  .reel-stage { position: relative; height: calc(100svh - var(--topo-h)); min-height: 30rem; display: flex; flex-direction: column; justify-content: center; gap: clamp(1.5rem, 5vh, 3.5rem); overflow: hidden; }
+  .reel-stage { position: relative; display: flex; flex-direction: column; gap: clamp(1.5rem, 4vh, 3rem); padding-block: clamp(1rem, 3vh, 2rem); overflow: hidden; background: var(--campo); }
   .reel.js .reel-stage { position: sticky; top: var(--topo-h); }
   .reel-stage > .wrap { width: 100%; }
   .reel-stage .cab { margin-bottom: 0; }
-  .reel-rows { display: none; font-size: clamp(2.75rem, 6.4vw, 6.25rem); }
+  .reel-rows { display: none; font-size: clamp(3.25rem, 5.6vw, 5.25rem); }
   .reel.js .reel-rows { display: grid; gap: .04em; }
   .reel-linha { display: flex; align-items: center; gap: .55em; white-space: nowrap; width: max-content; line-height: 1.16; letter-spacing: -.045em; font-weight: 400; will-change: transform; }
   .reel-linha span { color: rgba(10,10,10,.26); transition: color .3s; }
   .reel-linha span.on { color: var(--texto); }
   .reel-linha i { width: .13em; height: .13em; border-radius: 50%; background: var(--destaque); flex: none; }
-  .reel.estatico .reel-stage { height: auto; min-height: 0; padding-block: var(--secao); }
+  .reel.estatico .reel-stage { padding-block: var(--secao); }
   @media (prefers-reduced-motion: reduce) { .reel-linha span { transition: none; } }
 
   /* ---------- ícones e movimento (sutil) ---------- */
@@ -312,7 +311,7 @@
     .topo nav.aberto { display: block; }
     .topo nav ul { flex-direction: column; gap: .25rem; }
     .topo .menu { display: inline-block; }
-    .hero h1, .hero--menor h1 { grid-column: 1 / -1; grid-row: 2; }
+    .hero h1, .hero--menor h1 { grid-column: 1 / -1; }
     .hero .sim { grid-column: 1 / -1; grid-row: 1; justify-self: start; margin-bottom: 1.5rem; }
     .hero .sub, .hero .acao, .hero--menor .sub, .hero--menor .acao { grid-column: 1 / -1; }
     .cab h2, .cab p.ap { grid-column: 1 / -1; }
@@ -353,9 +352,9 @@
   .plat:nth-child(even) .plat-txt { grid-column: 8 / span 5; grid-row: 1; }
   .plat:nth-child(even) .print { grid-column: 1 / span 7; grid-row: 1; }
   .hero .sobre-hero { grid-template-rows: auto auto 1fr; }
-  .hero .sobre-hero h1 { grid-column: 1 / span 7; grid-row: 1; }
-  .hero .sobre-hero .sub { grid-column: 1 / span 6; grid-row: 2; margin-top: clamp(1.25rem, 2.5vw, 2rem); }
-  .sobre-hero .foto { grid-column: 9 / span 4; grid-row: 1 / span 3; align-self: start; margin: 0; justify-self: end; width: 100%; max-width: 360px; border: var(--traco) solid rgba(10,10,10,.34); border-radius: var(--raio); overflow: hidden; }
+  .hero .sobre-hero h1 { grid-column: 1 / span 6; grid-row: 1; }
+  .hero .sobre-hero .sub { grid-column: 1 / span 5; grid-row: 2; margin-top: clamp(1.25rem, 2.5vw, 2rem); }
+  .sobre-hero .foto { grid-column: 7 / span 6; grid-row: 1 / span 3; align-self: start; margin: 0; justify-self: end; width: 100%; max-width: 580px; }
   .sobre-hero .foto img { width: 100%; height: auto; aspect-ratio: 1100 / 1420; object-fit: cover; }
   @media (max-width: 900px) {
     .hero.home-hero h1, .hero.home-hero .sub, .hero.home-hero .acao { grid-column: 1 / -1; }
@@ -365,21 +364,49 @@
     .hero .sobre-hero h1, .hero .sobre-hero .sub { grid-column: 1 / -1; }
     .hero .sobre-hero h1 { grid-row: 1; }
     .hero .sobre-hero .sub { grid-row: 2; }
-    .sobre-hero .foto { grid-column: 1 / -1; grid-row: auto; justify-self: start; max-width: 280px; margin-top: 1.75rem; }
+    .sobre-hero .foto { grid-column: 1 / -1; grid-row: auto; justify-self: stretch; max-width: none; margin-top: 1.75rem; }
     .ficha { grid-template-columns: 1fr; }
     .plat-txt, .plat .print, .plat:nth-child(even) .plat-txt, .plat:nth-child(even) .print { grid-column: 1 / -1; grid-row: auto; }
   }
   @media (max-width: 700px) {
     .topo .logo .l-nome { display: none; }
-    .topo .logo .l-sim { display: block; }
   }
+
+  /* ---------- cenas em loop (como funciona), nome do ramo, nebu em script ---------- */
+  .cena-box { border-top: var(--traco) solid var(--linha); padding-top: .75rem; }
+  .cena { display: block; width: 100%; height: 84px; }
+  .cena * { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .cena .v { stroke: var(--destaque); }
+  .cena .sol { fill: var(--destaque); stroke: none; }
+  .cena .c3-d { opacity: 0; }
+  .anim .c1-card, .anim .c2-file, .anim .c3-b1, .anim .c3-b2 { transform-box: fill-box; transform-origin: center; }
+  .anim .c1-card { animation: c1card 5s var(--ease) infinite; }
+  .anim .c1-ck { stroke-dasharray: 1; animation: c1ck 5s var(--ease) infinite; }
+  .anim .c2-file { animation: c2file 5s var(--ease) infinite; }
+  .anim .c2-tray { stroke-dasharray: 1; animation: c2tray 5s var(--ease) infinite; }
+  .anim .c3-b1 { animation: c3b1 5s var(--ease) infinite; }
+  .anim .c3-b2 { animation: c3b2 5s var(--ease) infinite; }
+  .anim .c3-d { animation: c3d 5s linear infinite; }
+  .anim .c3-d2 { animation-delay: .18s; }
+  .anim .c3-d3 { animation-delay: .36s; }
+  .anim .c3-ck { stroke-dasharray: 1; animation: c3ck 5s var(--ease) infinite; }
+  @keyframes c1card { 0% { opacity: 0; transform: translateY(8px); } 12%, 90% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+  @keyframes c1ck { 0%, 28% { stroke-dashoffset: 1; } 46%, 90% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 1; } }
+  @keyframes c2file { 0% { opacity: 0; transform: translateY(-10px); } 12% { opacity: 1; } 46%, 90% { opacity: 1; transform: translateY(14px); } 100% { opacity: 0; transform: translateY(14px); } }
+  @keyframes c2tray { 0%, 46% { stroke-dashoffset: 1; } 64%, 90% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 1; } }
+  @keyframes c3b1 { 0%, 6% { opacity: 0; transform: translateY(6px); } 18%, 92% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+  @keyframes c3b2 { 0%, 24% { opacity: 0; transform: translateY(6px); } 36%, 92% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+  @keyframes c3d { 0%, 36% { opacity: 0; } 42%, 52% { opacity: 1; } 58%, 100% { opacity: 0; } }
+  @keyframes c3ck { 0%, 58% { stroke-dashoffset: 1; } 72%, 92% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 1; } }
+  .legenda { font: 400 var(--t-rotulo)/1.4 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--texto-2); margin-top: -.75rem; }
+  .script { font-family: "Virus Script", "Snell Roundhand", "Apple Chancery", "Brush Script MT", cursive; font-weight: 400; letter-spacing: 0; font-size: 1.12em; }
 </style>
 </head>
 <body>
 <a class="pular" href="#main">pular para o conteúdo</a>
 
 <header class="barra"><div class="wrap topo">
-  <a class="logo" href="#home" aria-label="cuida company, início"><img class="l-nome" src="logos/cuida-lockup-a-mao-preto.png" alt="cuida company, coração com um olho dentro"><img class="l-sim" src="logos/cuida-simbolo-preto.png" alt=""></a>
+  <a class="logo" href="#home" aria-label="cuida company, início"><img class="l-sim" src="logos/cuida-simbolo-vermelho.png" alt=""><img class="l-nome" src="logos/cuida-assinatura-a-mao-preto.png" alt="cuida company"></a>
   <nav id="nav" aria-label="principal">
     <ul>
       <li><a href="#kits" data-r="kits kit-ajeita kit-core kit-basic kit-pro">kits</a></li>
@@ -614,10 +641,15 @@
   const vai = (rotulo, rota, cls) => `<a class="btn ${cls || ""}" href="#${rota}">${esc(rotulo)} <span class="seta" aria-hidden="true">→</span></a>`;
   const cabec = (rot, h2, ap) => `<div class="cab"><p class="rotulo">${rot}</p><h2>${h2}</h2>${ap ? `<p class="ap">${ap}</p>` : ""}</div>`;
   const faq = it => `<div class="faq">${it.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</div>`;
+  const CENAS = [
+    `<svg class="cena" viewBox="0 0 240 84" aria-hidden="true" focusable="false"><g class="c1-card"><rect x="58" y="12" width="124" height="58" rx="8"/><line x1="58" y1="29" x2="182" y2="29"/><line x1="72" y1="54" x2="106" y2="54"/></g><circle class="v c1-ck" cx="160" cy="52" r="11" pathLength="1"/><polyline class="v c1-ck" points="155 52 159 56 166 47" pathLength="1"/></svg>`,
+    `<svg class="cena" viewBox="0 0 240 84" aria-hidden="true" focusable="false"><path d="M72 68h96M80 68v-10h80v10"/><g class="c2-file"><path d="M108 4h18l12 12v28h-30z"/><polyline points="126 4 126 16 138 16"/></g><path class="v c2-tray" d="M72 68h96" pathLength="1"/></svg>`,
+    `<svg class="cena" viewBox="0 0 240 84" aria-hidden="true" focusable="false"><g class="c3-b1"><rect x="36" y="8" width="104" height="26" rx="7"/><line x1="50" y1="21" x2="100" y2="21"/></g><g class="c3-b2"><rect x="100" y="46" width="104" height="26" rx="7"/><circle class="sol c3-d c3-d1" cx="120" cy="59" r="2.2"/><circle class="sol c3-d c3-d2" cx="130" cy="59" r="2.2"/><circle class="sol c3-d c3-d3" cx="140" cy="59" r="2.2"/><polyline class="v c3-ck" points="166 59 172 65 184 53" pathLength="1"/></g></svg>`
+  ];
   const comoFunciona = `<div class="passos">
-    <div class="mod"><div class="tm"><span class="rotulo">01</span>${ico("card")}</div><div><h3>Paga</h3><p>Pix ou cartão, uma vez só. O acesso chega por e-mail.</p></div></div>
-    <div class="mod"><div class="tm"><span class="rotulo">02</span>${ico("download")}</div><div><h3>Baixa e conecta</h3><p>Descompacta e conecta a pasta no app do Claude ou do Codex. Sem terminal.</p></div></div>
-    <div class="mod"><div class="tm"><span class="rotulo">03</span>${ico("chat")}</div><div><h3>Pede</h3><p>Manda o comando de instalação, responde a entrevista e já usa.</p></div></div></div>
+    <div class="mod"><div class="tm"><span class="rotulo">01</span>${ico("card")}</div><div class="cena-box">${CENAS[0]}</div><div><h3>Paga</h3><p>Pix ou cartão, uma vez só. O acesso chega por e-mail.</p></div></div>
+    <div class="mod"><div class="tm"><span class="rotulo">02</span>${ico("download")}</div><div class="cena-box">${CENAS[1]}</div><div><h3>Baixa e conecta</h3><p>Descompacta e conecta a pasta no app do Claude ou do Codex. Sem terminal.</p></div></div>
+    <div class="mod"><div class="tm"><span class="rotulo">03</span>${ico("chat")}</div><div class="cena-box">${CENAS[2]}</div><div><h3>Pede</h3><p>Manda o comando de instalação, responde a entrevista e já usa.</p></div></div></div>
     <p class="rotulo gar" style="margin-top:1rem">${ico("shield", "ico-peq")} 7 dias pra desistir e receber tudo de volta</p>`;
   const listaKits = () => `<ul class="linhas">${Object.values(KITS).map((k, i) => `<li><a class="linha" href="#${k.route}"><span class="n">${k.num}</span><h3>${k.nome}</h3><p class="d">${k.curto}</p><span class="p">${k.preco}</span></a></li>`).join("")}</ul>`;
 
@@ -627,7 +659,8 @@
   const REEL = [
     ["Perfil", "Bio", "Destaques", "Posts", "Carrosséis", "Reels", "Legendas", "Calendário", "Voz", "Marca", "Campanhas", "Vídeo"],
     ["Painel", "Agentes", "Atendimento", "Agenda", "Publis", "Casting", "Repasse", "Cobrança", "Prazos", "Documentos", "WhatsApp", "Aprovação"],
-    ["Tarefas", "Rotina", "Metas", "Consultas", "Leituras", "Projetos", "Escritório", "Diagnóstico", "Site", "Quiz", "Kits", "DNA"]
+    ["Tarefas", "Rotina", "Metas", "Consultas", "Leituras", "Projetos", "Escritório", "Diagnóstico", "Site", "Quiz", "Kits", "DNA"],
+    ["Cursos", "Aulas", "Clube", "Criando em Paz", "Consultoria", "Design", "Boné", "Canga", "Camisa", "Livro de colorir", "Editais", "Casa Cuida"]
   ];
   V.home = () => `
   <section class="hero home-hero wrap"><div class="hero-grid">
@@ -695,8 +728,8 @@
   /* ---- sistemas (mesma estrutura do site no ar: abas por ramo, telas de exemplo, plataformas da casa) ---- */
   const painelRamo = () => {
     const r = RAMOS.find(x => x.id === S.ramo) || RAMOS[0], [f, alt] = IMG_RAMO[r.id];
-    return `<h3 class="vit-frase">${r.t}</h3>
-      <figure class="print"><img src="${IMG}sistemas/${f}.webp" alt="${esc(alt)}" width="2880" height="1800" loading="lazy" decoding="async"></figure>
+    return `<p class="rotulo com-ico">${ico(r.ico, "ico-peq")}<span>${esc(r.nome)}</span></p><h3 class="vit-frase">${r.t}</h3>
+      <figure class="print"><img src="${IMG}sistemas/${f}.webp" alt="${esc(alt)}" width="2880" height="1800" loading="lazy" decoding="async"></figure><p class="legenda">tela de exemplo · ${esc(r.nome)}</p>
       <dl class="ficha"><div><dt class="rotulo">pra quem é</dt><dd>${r.quem}</dd></div><div><dt class="rotulo">o que o painel mostra</dt><dd>${r.mostra}</dd></div><div><dt class="rotulo">o que você decide</dt><dd>${r.decide}</dd></div></dl>
       <div class="acao"><a class="btn btn--cheio" href="#contato" data-contato="Quero um painel pro meu ramo: ${esc(r.nome)}.">${r.cta} <span class="seta" aria-hidden="true">→</span></a></div>`;
   };
@@ -722,7 +755,7 @@
     <p class="sub">Eu penso, a Cuida faz. Monto sistema pra quem cria viver em paz, junto com a própria espiritualidade, e receber com consistência sem se esgotar. Já passei pelo cansaço de quem compra aqui. Por isso o que sai da casa leva em conta corpo, cabeça, fé, trabalho e boleto.</p>
     <figure class="foto"><img src="../sobre/mozi.webp" alt="Retrato de Mozi em preto e branco, com moldura preta e um círculo vermelho riscado à mão" width="1100" height="1420" decoding="async"></figure>
   </div></section>
-  <section class="sec wrap">${cabec("a casa", "Desde 2016, antes chamada <span class='ac'>Nebu.</span>")}
+  <section class="sec wrap">${cabec("a casa", "Desde 2016, antes chamada <span class='ac script'>Nebu.</span>")}
     <div class="duas"><div><div class="recado-slot" role="img" aria-label="Espaço do recado à mão, escrito por Mozi" style="border:1px dashed var(--destaque);border-radius:var(--raio-mini);color:var(--destaque);padding:1rem;font:400 var(--t-rotulo)/1.5 var(--mono);letter-spacing:.06em;text-transform:uppercase">espaço do recado à mão · escrito por Mozi</div></div>
     <div style="display:grid;gap:1rem"><p>Começou em Salvador, em 2016, com o nome de Nebu. Teve boné, canga, kit, consultoria e identidade visual, tudo feito pensando em quem ia usar.</p><p>O nome virou Cuida. O CNPJ, a mão e a teimosia com acabamento continuam.</p><p>O método é a sevirologia: se virar com o que tem e entregar sem cara de improviso.</p></div></div></section>
   <section class="sec wrap">${cabec("o que a Cuida faz", "Toda a vida <span class='ac'>com você.</span>")}
@@ -880,7 +913,7 @@
   function initReel() {
     const reel = $("#reel"); if (!reel) { R = null; return; }
     const reduzir = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-    R = { reel, linhas: $$(".reel-linha"), dirs: [-1, 1, -1], foco: [.30, .56, .22], centros: [], larg: [], ult: [], stageH: 0 };
+    R = { reel, linhas: $$(".reel-linha"), dirs: [-1, 1, -1, 1], foco: [.30, .56, .22, .46], centros: [], larg: [], ult: [], stageH: 0 };
     reel.classList.add("js");
     if (reduzir) reel.classList.add("estatico");
     medidaReel(); desenhaReel(reduzir ? .6 : null);
@@ -890,11 +923,12 @@
     R.centros = R.linhas.map(l => $$("span", l).map(s => s.offsetLeft + s.offsetWidth / 2));
     R.larg = R.linhas.map(l => l.scrollWidth);
     R.stageH = $(".reel-stage").offsetHeight;
+    R.reel.style.height = R.reel.classList.contains("estatico") ? "" : (R.stageH + Math.round(innerHeight * .7)) + "px";   // rolagem curta: 70% da altura da tela
   }
   function desenhaReel(forca) {
     if (!R) return;
     const rect = R.reel.getBoundingClientRect(), topoH = $(".barra").offsetHeight;
-    const total = Math.max(1, rect.height - R.stageH), ant = innerHeight * .4;   // começa a andar um pouco antes de grudar
+    const total = Math.max(1, rect.height - R.stageH), ant = innerHeight * .5;   // começa a andar um pouco antes de grudar
     const p = forca !== null && forca !== undefined ? forca : clamp((topoH + ant - rect.top) / (total + ant), 0, 1);
     const W = innerWidth, margem = Math.max(16, W * .04);
     R.linhas.forEach((l, i) => {
