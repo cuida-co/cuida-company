@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Embalo · Sistema Cuida</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <script>
+    (function () {
+      var logado = false;
+      try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (/^sb-.*-auth-token$/.test(k) && localStorage.getItem(k)) { logado = true; break; } } } catch (e) {}
+      var hash = location.hash || "#/bm/inicio";
+      location.replace(logado ? "../clientes/" + hash : "../clientes/?local=1&auto=1" + hash);
+    })();
+  </script>
+</head>
+<body>
+  <p><a href="../clientes/#/bm/inicio">Abrir o Embalo</a></p>
+</body>
+</html>
