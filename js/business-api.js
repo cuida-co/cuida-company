@@ -608,7 +608,7 @@
         badge: atrasadas.length + (atrasadas.length > 1 ? " cobranças em atraso" : " cobrança em atraso"),
         titulo: (c0.cliente_nome || "Cliente") + " · " + c0.descricao,
         detalhe: "Venceu em " + c0.vencimento + " · R$ " + num(c0.valor).toLocaleString("pt-BR", { minimumFractionDigits: 2 }) + ". Gerar recado no tom Cuida.",
-        acao: "abrir cobranças →",
+        acao: "mandar recado de cobrança →",
         href: "#/bm/comercial/cobrancas"
       });
     } else if (vencendo.length) {
@@ -696,6 +696,7 @@
     return {
       v: 1, moodByDay: {}, selectedDay: hojeIso(), pomodoro: { seconds: 1500, streakDays: 0 },
       bigThreeIds: [], quickTasks: [], agendaItems: [],
+      bigThreeDia: null, diaFechado: null, puxarMais: null, voltaEm: {}, passos: {}, pomoPorTarefa: {},
       semana: { mode: "organizada", q1: "", q2: "", q3: "", photos: [] },
       projectExtras: {}, routines: { manha: [], noite: [], semanal: [] }, habitRows: [],
       visionPhotos: [], lifeAreas: [

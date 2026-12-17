@@ -1315,6 +1315,17 @@
   document.addEventListener("keydown", function (ev) {
     if (ev.key === "Escape" && drawerAberto && !modalEl) fechaDrawer();
   });
+  // captura global: "n" fora de campo de texto, ou Cmd/Ctrl+K em qualquer lugar
+  document.addEventListener("keydown", function (ev) {
+    var EMB = window.CUIDA_EMBALO;
+    if (!EMB || !EMB.captura || !raizAtual || !estado || modalEl) return;
+    var alvo = ev.target, emCampo = alvo && (alvo.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(alvo.tagName));
+    var atalhoK = (ev.metaKey || ev.ctrlKey) && !ev.altKey && (ev.key === "k" || ev.key === "K");
+    var atalhoN = !emCampo && !ev.metaKey && !ev.ctrlKey && !ev.altKey && (ev.key === "n" || ev.key === "N");
+    if (!atalhoK && !atalhoN) return;
+    ev.preventDefault();
+    EMB.captura(kitEmbalo(BM.calcularMetricas(estado)), modalAcaoRapida);
+  });
 
   // tudo que os módulos do Embalo (js/embalo-modulos.js) precisam do BM
   function kitEmbalo(m) {
@@ -1358,8 +1369,10 @@
     var btLogo = itemRail("button", { type: "button", class: "bm-rail__logo" }, logoRail(), EMB ? "Embalo, início" : "Cuida Business, início");
     btLogo.addEventListener("click", function () { location.hash = EMB ? "#/bm/inicio" : "#/bm/mesa"; });
 
-    var btAdd = itemRail("button", { type: "button", class: "bm-rail__add" }, el("span", { class: "bm-rail__mais", "aria-hidden": "true", text: "+" }), "Criar agora");
-    btAdd.addEventListener("click", modalAcaoRapida);
+    var btAdd = itemRail("button", { type: "button", class: "bm-rail__add" }, el("span", { class: "bm-rail__mais", "aria-hidden": "true", text: "+" }), EMB ? "Anotar (n)" : "Criar agora");
+    btAdd.addEventListener("click", function () {
+      if (EMB && EMB.captura) { fechaDrawer(); EMB.captura(kitEmbalo(m), modalAcaoRapida); } else modalAcaoRapida();
+    });
 
     var navDefs = [
       ["mesa", "Mesa da Semana", '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1v-9.5Z"/>'],
@@ -1454,7 +1467,7 @@
         el("span", { class: "bm-tag bm-crumb__opc", text: API.modo === "local" ? "LOCAL" : "SUPABASE" })
       ]),
       el("div", { class: "bm-topbar__dir" }, [
-        el("span", { class: capTagCls + " bm-topbar__carga", text: m.horasTotal + "h / " + m.teto + "h" }),
+        m.horasTotal > m.teto ? el("a", { class: capTagCls + " bm-topbar__carga", href: "#/bm/demandas", title: "semana acima do teto", text: m.horasTotal + "h / " + m.teto + "h" }) : null,
         el("span", { class: "bm-topbar__opc" }, [btTemaTxt]),
         el("span", { class: "bm-mono bm-muted bm-topbar__opc", text: ctxAtual.perfil.email }),
         btSair

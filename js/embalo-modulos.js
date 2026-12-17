@@ -52,11 +52,11 @@
 
   /* ============================================================ Estado de tela (sobrevive ao re-render) */
   var tela = {
-    demFiltro: "hoje", demPrio: "todas", demProj: "todos", demBusca: "",
+    demFiltro: null, demSt: "todos", demFiltroAberto: false, triPasso: 0, maisAberto: false, demPrio: "todas", demProj: "todos", demBusca: "",
     agModo: "semana", agBase: null,
     studio: null, studioPedido: false
   };
-  var pomo = { restante: 1500, rodando: false, timer: null };
+  var pomo = { restante: 1500, rodando: false, timer: null, tarefaId: null, titulo: "" };
 
   /* ============================================================ Helpers de UI */
   function painel(k, titulo, direita, filhos, cls) {
@@ -99,8 +99,86 @@
       if (big.length >= 3) { k.notifica("O foco do dia já tem 3. Tira um antes de pôr outro.", true); return false; }
       big.push(id);
     }
-    grava(k, { bigThreeIds: big });
+    grava(k, { bigThreeIds: big, bigThreeDia: hoje() });
     return true;
+  }
+  // ★ numa demanda M ou G pede o próximo passo (verbo) antes de entrar no foco
+  function estrela(k, dem) {
+    var w = ws(k);
+    if (w.bigThreeIds.indexOf(dem.id) >= 0 || (dem.peso || "M") === "P") { if (alternaBig(k, dem.id)) k.pintar(); return; }
+    if (w.bigThreeIds.length >= 3) { alternaBig(k, dem.id); return; }
+    var inPasso = k.el("input", { class: "bm-input", placeholder: "ex.: mandar o rascunho pra Akasa", value: ((w.passos || {})[dem.id] || {}).titulo || "" });
+    function entra(passo) {
+      var ps = Object.assign({}, ws(k).passos || {});
+      if (passo) ps[dem.id] = { titulo: passo, feito: false }; else delete ps[dem.id];
+      grava(k, { passos: ps });
+      alternaBig(k, dem.id);
+      k.fechaModal(); k.pintar();
+    }
+    inPasso.addEventListener("keydown", function (ev) { if (ev.key === "Enter") { ev.preventDefault(); entra(inPasso.value.trim()); } });
+    k.abreModal("Qual o próximo passo?", [
+      k.el("p", { class: "bm-muted", style: "margin:0;", text: "“" + dem.titulo + "” é grande. Escreve só o passo de hoje, começando com um verbo." }),
+      inPasso
+    ], [
+      botao(k, "entra sem passo", "bm-btn--ghost", function () { entra(""); }),
+      botao(k, "★ pro foco", "bm-btn--primario", function () { entra(inPasso.value.trim()); })
+    ]);
+  }
+  // amanhã →: tira do foco e devolve amanhã (anotação muda o dia; demanda volta como sugestão)
+  function praAmanha(k, id) {
+    var w = ws(k), am = soma(hoje(), 1);
+    var patch = { bigThreeIds: w.bigThreeIds.filter(function (x) { return x !== id; }) };
+    if ((w.quickTasks || []).some(function (q) { return q.id === id; })) {
+      patch.quickTasks = w.quickTasks.map(function (q) { return q.id === id ? Object.assign({}, q, { dia: am }) : q; });
+    } else {
+      var vt = Object.assign({}, w.voltaEm || {}); vt[id] = am; patch.voltaEm = vt;
+    }
+    grava(k, patch);
+  }
+  // fila de itens do foco com estado resolvido
+  function itensFoco(k) {
+    var w = ws(k), mapa = demPorId(k), quick = {}, ps = w.passos || {};
+    (w.quickTasks || []).forEach(function (q) { quick[q.id] = q; });
+    return w.bigThreeIds.map(function (id) {
+      if (mapa[id]) {
+        var d = mapa[id], p = ps[id];
+        return { id: id, titulo: p ? p.titulo : d.titulo, sub: p ? d.titulo : "", feita: d.status === "feita" || !!(p && p.feito), dem: d, passo: p };
+      }
+      if (quick[id]) return { id: id, titulo: quick[id].titulo, feita: !!quick[id].feita, q: quick[id] };
+      return null;
+    }).filter(Boolean);
+  }
+  // concluir (ou desfazer) um item do foco
+  async function marcaItem(k, it, feito) {
+    var w = ws(k);
+    if (pomo.tarefaId === it.id && feito) paraPomo(k, true);
+    if (it.passo) {
+      var ps = Object.assign({}, w.passos || {}); ps[it.id] = Object.assign({}, ps[it.id], { feito: feito });
+      grava(k, { passos: ps });
+    } else if (it.dem) {
+      await k.BM.atualizarDemandaParcial(it.dem.id, { status: feito ? "feita" : "em_andamento" });
+      it.dem.status = feito ? "feita" : "em_andamento";
+      await k.recarregar("");
+    } else {
+      grava(k, { quickTasks: (w.quickTasks || []).map(function (q) { return q.id === it.id ? Object.assign({}, q, { feita: feito, feitaEm: feito ? hoje() : null }) : q; }) });
+    }
+    k.pintar();
+    if (!feito) return;
+    var resto = itensFoco(k).filter(function (x) { return !x.feita; });
+    var prox = resto[0];
+    toast(k, resto.length ? "Feito · faltam " + resto.length + "." : "Feito. Foco do dia fechado.", [
+      ["desfazer", function () { marcaItem(k, it, false); }],
+      prox ? ["▶ focar em " + prox.titulo, function () { iniciaPomo(k, prox); }] : null
+    ]);
+  }
+  // toast com ações, some em 6s
+  function toast(k, texto, acoes) {
+    var velho = document.getElementById("emb-toast"); if (velho) velho.remove();
+    var box = k.el("div", { id: "emb-toast", class: "emb-toast", role: "status" }, [k.el("span", { text: texto })].concat((acoes || []).filter(Boolean).map(function (a) {
+      return botao(k, a[0], "bm-btn--sm emb-toast__bt", function () { box.remove(); a[1](); });
+    })));
+    document.body.appendChild(box);
+    setTimeout(function () { if (box.parentNode) box.remove(); }, 6000);
   }
 
   /* ============================================================ Studio (aprovações pendentes, best effort) */
@@ -127,49 +205,57 @@
     });
   }
 
-  /* ============================================================ Pomodoro */
+  /* ============================================================ Pomodoro (sempre preso a uma tarefa) */
+  var kitPomo = null;
   function fmtPomo(s) { return pad(Math.floor(s / 60)) + ":" + pad(s % 60); }
   function pintaPomo() {
-    var t = document.getElementById("emb-pomo-tempo");
-    if (t) t.textContent = fmtPomo(pomo.restante);
+    var k = kitPomo; if (!k) return;
+    var bar = document.getElementById("emb-pomo-bar");
+    if (!pomo.tarefaId) { if (bar) bar.remove(); return; }
+    if (!bar) {
+      bar = k.el("div", { id: "emb-pomo-bar", class: "emb-pomo-bar", role: "group", "aria-label": "foco em andamento" }, [
+        k.el("span", { class: "bm-mono bm-faint", text: "focando" }),
+        k.el("strong", { class: "emb-pomo-bar__tit", id: "emb-pomo-tit" }),
+        k.el("span", { class: "emb-m-pomo__tempo", id: "emb-pomo-tempo" }),
+        botao(k, "", "bm-btn--sm emb-m-pomo__bt", function () { pomo.rodando ? pausaPomo() : rodaPomo(kitPomo); pintaPomo(); }, { id: "emb-pomo-play" }),
+        botao(k, "×", "bm-btn--sm bm-btn--ghost emb-m-pomo__bt", function () { paraPomo(kitPomo, false); }, { "aria-label": "parar o foco" })
+      ]);
+      document.body.appendChild(bar);
+    }
+    document.getElementById("emb-pomo-tit").textContent = pomo.titulo;
+    document.getElementById("emb-pomo-tempo").textContent = fmtPomo(pomo.restante);
     var b = document.getElementById("emb-pomo-play");
-    if (b) { b.textContent = pomo.rodando ? "❚❚" : "▶"; b.setAttribute("aria-label", pomo.rodando ? "pausar foco" : "começar foco"); }
+    b.textContent = pomo.rodando ? "❚❚" : "▶"; b.setAttribute("aria-label", pomo.rodando ? "pausar foco" : "continuar foco");
+  }
+  function pausaPomo() { clearInterval(pomo.timer); pomo.timer = null; pomo.rodando = false; }
+  function rodaPomo(k) {
+    pausaPomo(); pomo.rodando = true;
+    pomo.timer = setInterval(function () { pomo.restante--; if (pomo.restante <= 0) fimPomo(k); else pintaPomo(); }, 1000);
+  }
+  function iniciaPomo(k, it) {
+    kitPomo = k; pomo.tarefaId = it.id; pomo.titulo = it.titulo; pomo.restante = 1500;
+    rodaPomo(k); pintaPomo();
+  }
+  function paraPomo(k, silencioso) {
+    pausaPomo(); pomo.tarefaId = null; pomo.titulo = ""; pomo.restante = 1500; pintaPomo();
+    if (!silencioso) k.notifica("Foco parado.");
   }
   function fimPomo(k) {
-    clearInterval(pomo.timer); pomo.timer = null; pomo.rodando = false; pomo.restante = 1500;
-    var w = ws(k), p = Object.assign({ seconds: 1500, streakDays: 0 }, w.pomodoro || {}), h = hoje();
+    pausaPomo();
+    var w = ws(k), p = Object.assign({ seconds: 1500, streakDays: 0 }, w.pomodoro || {}), h = hoje(), id = pomo.tarefaId;
     if (p.ultimoDia !== h) p.streakDays = p.ultimoDia === soma(h, -1) ? (p.streakDays || 0) + 1 : 1;
     p.ultimoDia = h; p.hojeCiclos = (p.diaCiclos === h ? (p.hojeCiclos || 0) : 0) + 1; p.diaCiclos = h;
-    grava(k, { pomodoro: p });
-    k.notifica("25 minutos de foco feitos. Levanta, bebe água.");
-    var s = document.getElementById("emb-pomo-streak");
-    if (s) s.textContent = p.streakDays + "d";
-    pintaPomo();
-  }
-  function blocoPomodoro(k) {
-    var w = ws(k), p = w.pomodoro || {};
-    var streak = p.ultimoDia === hoje() || p.ultimoDia === soma(hoje(), -1) ? (p.streakDays || 0) : 0;
-    var play = botao(k, pomo.rodando ? "❚❚" : "▶", "bm-btn--sm emb-m-pomo__bt", function () {
-      if (pomo.rodando) { clearInterval(pomo.timer); pomo.timer = null; pomo.rodando = false; }
-      else {
-        pomo.rodando = true;
-        pomo.timer = setInterval(function () {
-          pomo.restante--;
-          if (pomo.restante <= 0) fimPomo(k); else pintaPomo();
-        }, 1000);
-      }
-      pintaPomo();
-    }, { id: "emb-pomo-play", "aria-label": pomo.rodando ? "pausar foco" : "começar foco" });
-    var reset = botao(k, "↺", "bm-btn--sm bm-btn--ghost emb-m-pomo__bt", function () {
-      clearInterval(pomo.timer); pomo.timer = null; pomo.rodando = false; pomo.restante = 1500; pintaPomo();
-    }, { "aria-label": "zerar foco" });
-    return k.el("div", { class: "emb-m-pomo", role: "group", "aria-label": "pomodoro" }, [
-      k.el("span", { class: "emb-m-pomo__tempo", id: "emb-pomo-tempo", "aria-live": "off", text: fmtPomo(pomo.restante) }),
-      play, reset,
-      k.el("span", { class: "bm-tag", title: "dias seguidos com pelo menos um foco de 25 min" }, [
-        k.el("span", { text: "sequência " }), k.el("strong", { id: "emb-pomo-streak", text: streak + "d" })
-      ])
-    ]);
+    var porT = Object.assign({}, w.pomoPorTarefa || {}); porT[id] = (porT[id] || 0) + 1;
+    grava(k, { pomodoro: p, pomoPorTarefa: porT });
+    var it = itensFoco(k).filter(function (x) { return x.id === id; })[0];
+    pomo.restante = 1500; pintaPomo();
+    k.abreModal("25 minutos em " + (pomo.titulo || "foco"), [
+      k.el("p", { class: "bm-muted", style: "margin:0;", text: "Terminou? Levanta, bebe água e volta." })
+    ], [
+      botao(k, "pausa", "bm-btn--ghost", function () { k.fechaModal(); paraPomo(k, true); }),
+      botao(k, "mais 25", "", function () { k.fechaModal(); rodaPomo(k); pintaPomo(); }),
+      it ? botao(k, "concluir", "bm-btn--primario", function () { k.fechaModal(); paraPomo(k, true); marcaItem(k, it, true); }) : null
+    ].filter(Boolean));
   }
 
   /* ============================================================ Carinhas (Como você tá?) */
@@ -185,7 +271,7 @@
     var preenche = h[0] === 5 ? ' fill="currentColor" fill-opacity=".14"' : "";
     return k.svg('<circle cx="12" cy="12" r="9"/>' + olhos + '<path d="' + h[2] + '"' + preenche + '/>', 30);
   }
-  function blocoHumor(k) {
+  function blocoHumorGrupo(k, repinta) {
     var w = ws(k), h = hoje(), atual = (w.moodByDay || {})[h] || 0;
     var grupo = k.el("div", { class: "emb-m-humor", role: "radiogroup", "aria-label": "como você tá hoje" }, HUMORES.map(function (hm) {
       var b = k.el("button", {
@@ -196,10 +282,16 @@
         var mb = Object.assign({}, ws(k).moodByDay || {});
         if (mb[h] === hm[0]) delete mb[h]; else mb[h] = hm[0];
         grava(k, { moodByDay: mb });
-        k.pintar();
+        if (repinta) k.pintar();
+        else grupo.querySelectorAll("button").forEach(function (x) { var on = x === b && mb[h] === hm[0]; x.classList.toggle("is-on", on); x.setAttribute("aria-checked", String(on)); });
       });
       return b;
     }));
+    return grupo;
+  }
+  function blocoHumor(k) {
+    var w = ws(k), h = hoje(), atual = (w.moodByDay || {})[h] || 0;
+    var grupo = blocoHumorGrupo(k, true);
     // últimos 7 dias, pontinhos
     var trilha = k.el("div", { class: "emb-m-humor__trilha", "aria-label": "humor dos últimos 7 dias" }, [6, 5, 4, 3, 2, 1, 0].map(function (n) {
       var d = soma(h, -n), v = (w.moodByDay || {})[d] || 0;
@@ -292,76 +384,201 @@
     return k.el("div", { class: "emb-m-ag__linha" }, conteudo);
   }
 
-  /* ============================================================ Captura rápida */
+  /* ============================================================ Captura: despeja sem decidir */
+  function guardaAnotacao(k, t, proFoco) {
+    var w = ws(k), q = { id: uid(), titulo: t, feita: false, dia: hoje() }, patch = { quickTasks: (w.quickTasks || []).concat([q]) };
+    if (proFoco && w.bigThreeIds.length < 3) { patch.bigThreeIds = w.bigThreeIds.concat([q.id]); patch.bigThreeDia = hoje(); }
+    grava(k, patch);
+    return !!patch.bigThreeIds;
+  }
   function blocoCaptura(k) {
-    var input = k.el("input", { class: "bm-input emb-m-captura__in", placeholder: "o que tá na sua cabeça?", "aria-label": "captura rápida" });
-    function proHoje() {
+    var input = k.el("input", { class: "bm-input emb-m-captura__in", id: "emb-captura", placeholder: "despeja aqui. começa com um verbo…", "aria-label": "captura rápida", autocomplete: "off" });
+    function guardar(proFoco) {
       var t = input.value.trim(); if (!t) { input.focus(); return; }
-      var w = ws(k), q = { id: uid(), titulo: t, feita: false, dia: hoje() };
-      var big = w.bigThreeIds.slice(), foiBig = big.length < 3;
-      if (foiBig) big.push(q.id);
-      grava(k, { quickTasks: (w.quickTasks || []).concat([q]), bigThreeIds: big });
-      k.notifica(foiBig ? "Entrou no foco do dia." : "Anotado pra hoje. O foco já tem 3, então ficou na lista do dia.");
+      var foi = guardaAnotacao(k, t, proFoco);
+      if (proFoco && !foi) k.notifica("O foco já tem 3. Ficou no despejado.");
       k.pintar();
+      var novo = document.getElementById("emb-captura"); if (novo) novo.focus();
     }
-    async function viraDemanda() {
-      var t = input.value.trim(); if (!t) { input.focus(); return; }
-      await falha(k, async function () {
-        await k.BM.salvarDemanda({ titulo: t, status: "nova", prioridade: "media", peso: "M", origem: "captura rápida" });
-        await k.recarregar("Virou demanda em Tarefas & demandas.");
-      });
-    }
-    input.addEventListener("keydown", function (ev) { if (ev.key === "Enter") { ev.preventDefault(); ev.shiftKey ? viraDemanda() : proHoje(); } });
+    input.addEventListener("keydown", function (ev) { if (ev.key === "Enter") { ev.preventDefault(); guardar(ev.shiftKey); } });
     return k.el("div", { class: "emb-m-captura" }, [
       input,
-      botao(k, "pro hoje", "bm-btn--primario", proHoje, { title: "Enter" }),
-      botao(k, "vira demanda", "", viraDemanda, { title: "Shift + Enter" })
+      botao(k, "guardar", "", function () { guardar(false); }, { title: "Enter. Shift + Enter manda direto pro foco." })
+    ]);
+  }
+  // despejado: anotações abertas fora do foco, cada uma com ★
+  function bandeja(k) {
+    var w = ws(k), h = hoje();
+    var qs = (w.quickTasks || []).filter(function (q) { return !q.feita && (q.dia || h) <= h && w.bigThreeIds.indexOf(q.id) < 0; });
+    if (!qs.length) return null;
+    return k.el("ul", { class: "emb-m-bandeja", "aria-label": "despejado" }, qs.map(function (q) {
+      return k.el("li", { class: "emb-m-bandeja__item" }, [
+        k.el("span", { class: "emb-m-bandeja__tit", text: q.titulo }),
+        botao(k, "★ pro foco", "bm-btn--sm emb-m-star", function () { if (alternaBig(k, q.id)) k.pintar(); }, { "aria-label": "pro foco: " + q.titulo }),
+        botao(k, "amanhã →", "bm-btn--sm bm-btn--ghost", function () { praAmanha(k, q.id); k.pintar(); }, { "aria-label": "amanhã: " + q.titulo }),
+        botao(k, "×", "bm-btn--sm bm-btn--ghost", function () {
+          grava(k, { quickTasks: (ws(k).quickTasks || []).filter(function (x) { return x.id !== q.id; }) }); k.pintar();
+        }, { "aria-label": "largar: " + q.titulo })
+      ]);
+    }));
+  }
+
+  /* ============================================================ Sugestões quando o foco tem vaga */
+  function sugestoes(k, n) {
+    var w = ws(k), h = hoje(), vt = w.voltaEm || {}, ord = { alta: 0, media: 1, baixa: 2 };
+    var cands = demandasAbertas(k).filter(function (d) { return w.bigThreeIds.indexOf(d.id) < 0 && d.status !== "pausada" && !(vt[d.id] && vt[d.id] > h); });
+    function nota(d) {
+      if (vt[d.id] && vt[d.id] <= h) return 0;
+      if (atrasada(d)) return 1;
+      if (d.prazo && d.prazo <= soma(h, 3)) return 2;
+      if (d.prioridade === "alta") return 3;
+      if (d.na_semana) return 4;
+      return 9;
+    }
+    cands.sort(function (a, b) {
+      return nota(a) - nota(b) || (ord[a.prioridade] || 1) - (ord[b.prioridade] || 1) || String(a.prazo || "9999").localeCompare(String(b.prazo || "9999"));
+    });
+    return cands.filter(function (d) { return nota(d) < 9; }).slice(0, n);
+  }
+  function listaSugestoes(k, n) {
+    var ss = sugestoes(k, n), vt = ws(k).voltaEm || {};
+    if (!ss.length) return null;
+    return k.el("ul", { class: "emb-m-bandeja emb-m-sugere", "aria-label": "sugestões pro foco" }, ss.map(function (d) {
+      var motivo = vt[d.id] ? "voltou de ontem" : atrasada(d) ? "prazo passou" : d.prazo ? "prazo " + k.dataBr(d.prazo) : d.prioridade === "alta" ? "alta" : "na semana";
+      return k.el("li", { class: "emb-m-bandeja__item" }, [
+        k.el("span", { class: "emb-m-bandeja__tit" }, [k.el("span", { text: d.titulo }), k.el("span", { class: "bm-mono bm-faint", text: " · " + motivo })]),
+        botao(k, "★ pro foco", "bm-btn--sm emb-m-star", function () { estrela(k, d); }, { "aria-label": "pro foco: " + d.titulo })
+      ]);
+    }));
+  }
+
+  /* ============================================================ Virada do dia */
+  function blocoVirada(k) {
+    var w = ws(k), h = hoje();
+    if (!w.bigThreeIds.length) return null;
+    if (!w.bigThreeDia) { grava(k, { bigThreeDia: h }); return null; }
+    if (w.bigThreeDia >= h) return null;
+    var its = itensFoco(k), pend = its.filter(function (x) { return !x.feita; });
+    if (!pend.length) { grava(k, { bigThreeIds: [], bigThreeDia: h }); return null; }
+    return k.el("section", { class: "bm-painel emb-m-painel emb-m-virada", "aria-label": "o que ficou de ontem" }, [
+      k.el("p", { style: "margin:0;" }, [k.el("strong", { text: "Ontem ficou: " }), k.el("span", { text: pend.map(function (x) { return x.titulo; }).join(", ") + "." })]),
+      k.el("div", { class: "emb-m-acoes" }, [
+        botao(k, "trazer pro foco", "bm-btn--primario", function () { grava(k, { bigThreeIds: pend.map(function (x) { return x.id; }), bigThreeDia: hoje() }); k.pintar(); }),
+        botao(k, "mandar pra depois", "", function () { grava(k, { bigThreeIds: [], bigThreeDia: hoje() }); k.pintar(); })
+      ])
     ]);
   }
 
-  /* ============================================================ Big Three */
+  /* ============================================================ Foco do dia (Agora + Big Three) */
   function blocoBigThree(k) {
-    var w = ws(k), mapa = demPorId(k), quick = {};
-    (w.quickTasks || []).forEach(function (q) { quick[q.id] = q; });
-    var itens = w.bigThreeIds.map(function (id) {
-      if (mapa[id]) return { id: id, titulo: mapa[id].titulo, feita: mapa[id].status === "feita", dem: mapa[id] };
-      if (quick[id]) return { id: id, titulo: quick[id].titulo, feita: !!quick[id].feita, q: quick[id] };
-      return null;
-    }).filter(Boolean);
+    var w = ws(k), itens = itensFoco(k), porT = w.pomoPorTarefa || {};
+    var feitos = itens.filter(function (x) { return x.feita; }).length;
+    var contador = k.el("span", { class: "bm-mono emb-m-contador" + (feitos ? " is-on" : ""), text: feitos + " de " + itens.length });
+    var virada = blocoVirada(k);
+    if (virada) return virada;
+
+    // dia fechado (ritual feito ou 3 de 3)
+    if (w.diaFechado === hoje() || (itens.length && feitos === itens.length && w.puxarMais !== hoje())) {
+      var fechado = w.diaFechado === hoje();
+      return painel(k, fechado ? "Dia fechado." : "Foco feito.", contador, [
+        k.el("ol", { class: "emb-m-big" }, itens.map(function (it) {
+          return k.el("li", { class: "emb-m-big__item is-feita" }, [k.el("span", { class: "emb-m-big__ok", "aria-hidden": "true", text: "✓" }), k.el("span", { class: "emb-m-big__tit", text: it.titulo })]);
+        })),
+        k.el("div", { class: "emb-m-rodape" }, [
+          fechado ? botao(k, "reabrir o dia", "bm-btn--sm bm-btn--ghost", function () { grava(k, { diaFechado: null }); k.pintar(); })
+            : botao(k, "fechar o dia", "bm-btn--primario", function () { modalFecharDia(k); }),
+          !fechado ? botao(k, "puxar mais um (opcional)", "bm-btn--sm bm-btn--ghost", function () { grava(k, { puxarMais: hoje(), bigThreeIds: itens.length >= 3 ? [] : ws(k).bigThreeIds }); k.pintar(); }) : null
+        ].filter(Boolean))
+      ], "emb-m-foco is-fechado");
+    }
+
+    var agora = itens.filter(function (x) { return !x.feita; })[0];
     var lista = k.el("ol", { class: "emb-m-big" }, itens.map(function (it, i) {
-      var chk = k.el("input", { type: "checkbox", class: "bm-check", "aria-label": "feito: " + it.titulo });
+      var chk = k.el("input", { type: "checkbox", class: "bm-check emb-m-big__chk", "aria-label": "concluir: " + it.titulo });
       chk.checked = it.feita;
-      chk.addEventListener("change", async function () {
-        if (it.dem) await falha(k, async function () {
-          await k.BM.atualizarDemandaParcial(it.dem.id, { status: chk.checked ? "feita" : "em_andamento" });
-          await k.recarregar(chk.checked ? "Feito. Um a menos." : "");
-        });
-        else {
-          grava(k, { quickTasks: (ws(k).quickTasks || []).map(function (q) { return q.id === it.id ? Object.assign({}, q, { feita: chk.checked }) : q; }) });
-          k.pintar();
-        }
+      chk.addEventListener("change", function () {
+        chk.closest("li").classList.toggle("is-feita", chk.checked);
+        falha(k, function () { return marcaItem(k, it, chk.checked); });
       });
-      var tirar = botao(k, "×", "bm-btn--sm bm-btn--ghost", function () { alternaBig(k, it.id); k.pintar(); }, { "aria-label": "tirar do foco: " + it.titulo });
-      return k.el("li", { class: "emb-m-big__item" + (it.feita ? " is-feita" : "") }, [
-        k.el("span", { class: "emb-m-big__n bm-mono", text: String(i + 1) }),
-        chk,
-        it.dem ? k.el("button", { type: "button", class: "emb-m-big__tit emb-m-link", text: it.titulo }) : k.el("span", { class: "emb-m-big__tit", text: it.titulo }),
-        tirar
+      var ehAgora = it === agora, focando = pomo.tarefaId === it.id;
+      var tit = it.dem ? k.el("button", { type: "button", class: "emb-m-big__tit emb-m-link", text: it.titulo }) : k.el("span", { class: "emb-m-big__tit", text: it.titulo });
+      if (it.dem) tit.addEventListener("click", function () { k.modalDemanda(it.dem); });
+      var acoes = [];
+      if (!it.feita) {
+        acoes.push(botao(k, focando ? "focando" : ehAgora ? "▶ focar 25 min" : "▶", "bm-btn--sm" + (ehAgora && !focando ? " bm-btn--primario" : ""), function () { iniciaPomo(k, it); k.pintar(); }, { "aria-label": "focar 25 min em " + it.titulo, disabled: focando ? "" : null }));
+        acoes.push(botao(k, "amanhã →", "bm-btn--sm bm-btn--ghost", function () { if (focando) paraPomo(k, true); praAmanha(k, it.id); k.pintar(); }, { "aria-label": "amanhã: " + it.titulo }));
+      }
+      acoes.push(botao(k, "×", "bm-btn--sm bm-btn--ghost", function () { alternaBig(k, it.id); k.pintar(); }, { "aria-label": "tirar do foco: " + it.titulo }));
+      return k.el("li", { class: "emb-m-big__item" + (it.feita ? " is-feita" : "") + (ehAgora ? " is-agora" : "") }, [
+        k.el("label", { class: "emb-m-big__check" }, [chk, k.el("span", { class: "emb-m-sr", text: "concluir" })]),
+        k.el("div", { class: "emb-m-big__corpo" }, [
+          ehAgora ? k.el("span", { class: "bm-mono emb-m-acento emb-m-big__kicker", text: "agora" }) : k.el("span", { class: "bm-mono bm-faint emb-m-big__kicker", text: String(i + 1) }),
+          tit,
+          it.sub || porT[it.id] ? k.el("span", { class: "bm-mono bm-faint emb-m-big__sub", text: [it.sub ? "passo de: " + it.sub : "", porT[it.id] ? porT[it.id] + " foco" + (porT[it.id] > 1 ? "s" : "") : ""].filter(Boolean).join(" · ") }) : null
+        ]),
+        k.el("div", { class: "emb-m-big__acoes" }, acoes)
       ]);
     }));
-    lista.querySelectorAll("button.emb-m-big__tit").forEach(function (b, idx) {
-      var it = itens.filter(function (x) { return x.dem; })[idx];
-      if (it) b.addEventListener("click", function () { k.modalDemanda(it.dem); });
-    });
     var filhos = [];
-    if (!itens.length) filhos.push(k.el("p", { class: "bm-muted emb-m-vazio", text: "Nada escolhido pra hoje. Escreve acima ou marca ★ em até 3 demandas." }));
-    else filhos.push(lista);
-    var resto = demandasAbertas(k).length - itens.filter(function (x) { return x.dem && !x.feita; }).length;
+    if (itens.length) filhos.push(lista);
+    else filhos.push(k.el("p", { class: "bm-muted emb-m-vazio", text: "Nada no foco ainda. Escolhe até 3." }));
+    if (itens.length < 3) {
+      var sug = listaSugestoes(k, itens.length ? 3 - itens.length : 3);
+      if (sug) filhos.push(k.el("div", { class: "emb-m-sub" }, [k.el("span", { class: "bm-label", text: itens.length ? "cabe mais " + (3 - itens.length) : "sugestões" }), sug]));
+    }
     filhos.push(k.el("div", { class: "emb-m-rodape" }, [
-      k.el("span", { class: "bm-mono bm-faint", text: resto > 0 ? "+" + resto + " demandas guardadas em tarefas & demandas" : "nenhuma demanda aberta fora do foco" }),
-      k.el("a", { class: "bm-btn bm-btn--sm bm-btn--ghost", href: "#/bm/demandas", text: "escolher →" })
+      itens.length ? botao(k, "fechar o dia", "bm-btn--sm", function () { modalFecharDia(k); }) : k.el("span", {}),
+      k.el("a", { class: "bm-btn bm-btn--sm bm-btn--ghost", href: "#/bm/demandas", text: "ver todas →" })
     ]));
-    return painel(k, "Foco do dia · Big Three", k.el("span", { class: "bm-mono bm-faint", text: itens.filter(function (x) { return x.feita; }).length + " de " + itens.length + " feitos" }), filhos);
+    return painel(k, "Foco do dia", itens.length ? contador : null, filhos, "emb-m-foco");
+  }
+
+  /* ============================================================ Fechar o dia */
+  function modalFecharDia(k) {
+    var its = itensFoco(k), h = hoje(), w = ws(k);
+    var feitos = its.filter(function (x) { return x.feita; });
+    var soltas = (w.quickTasks || []).filter(function (q) { return q.feita && (q.feitaEm === h); }).filter(function (q) { return w.bigThreeIds.indexOf(q.id) < 0; });
+    var pend = its.filter(function (x) { return !x.feita; });
+    var destino = {};
+    pend.forEach(function (p) { destino[p.id] = "amanha"; });
+    var linhas = pend.map(function (p) {
+      var opts = [["amanha", "amanhã"], ["semana", "semana"], ["largar", "largar"]].filter(function (o) { return o[0] !== "semana" || p.dem; });
+      var grp = k.el("div", { class: "bm-tabs", role: "radiogroup", "aria-label": "destino de " + p.titulo }, opts.map(function (o) {
+        var b = k.el("button", { type: "button", role: "radio", class: "bm-tab" + (destino[p.id] === o[0] ? " is-ativa" : ""), "aria-checked": String(destino[p.id] === o[0]), text: o[1] });
+        b.addEventListener("click", function () {
+          destino[p.id] = o[0];
+          grp.querySelectorAll("button").forEach(function (x) { var on = x === b; x.classList.toggle("is-ativa", on); x.setAttribute("aria-checked", String(on)); });
+        });
+        return b;
+      }));
+      return k.el("div", { class: "emb-m-fecha__linha" }, [k.el("span", { text: p.titulo }), grp]);
+    });
+    var corpo = [
+      k.el("div", {}, [k.el("span", { class: "bm-label", text: "feito hoje" }),
+        feitos.length || soltas.length ? k.el("ul", { class: "emb-m-lista" }, feitos.concat(soltas).map(function (x) { return k.el("li", { text: x.titulo }); }))
+          : k.el("p", { class: "bm-muted", style: "margin:0;", text: "Nada marcado. Dia de apagar incêndio também conta." })])
+    ];
+    if (pend.length) corpo.push(k.el("div", { class: "emb-m-fecha" }, [k.el("span", { class: "bm-label", text: "o que ficou vai pra onde" })].concat(linhas)));
+    corpo.push(k.el("div", {}, [k.el("span", { class: "bm-label", text: "como você fecha o dia" }), blocoHumorGrupo(k, false)]));
+    k.abreModal("Fechar o dia", corpo, [
+      botao(k, "fechar o dia", "bm-btn--primario", function () {
+        falha(k, async function () {
+          var w2 = ws(k), am = soma(hoje(), 1), vt = Object.assign({}, w2.voltaEm || {}), qs = (w2.quickTasks || []).slice();
+          for (var i = 0; i < pend.length; i++) {
+            var p = pend[i], d = destino[p.id];
+            if (p.q) {
+              if (d === "largar") qs = qs.filter(function (x) { return x.id !== p.id; });
+              else qs = qs.map(function (x) { return x.id === p.id ? Object.assign({}, x, { dia: am }) : x; });
+            } else if (d === "amanha") vt[p.id] = am;
+            else if (d === "semana" && !p.dem.na_semana) await k.BM.atualizarDemandaParcial(p.id, { na_semana: true });
+          }
+          grava(k, { quickTasks: qs, voltaEm: vt, bigThreeIds: feitos.map(function (x) { return x.id; }), diaFechado: hoje() });
+          if (pomo.tarefaId) paraPomo(k, true);
+          k.fechaModal();
+          await k.recarregar("Dia fechado. Até amanhã.");
+        });
+      })
+    ]);
   }
 
   /* ============================================================ Termômetros */
@@ -420,31 +637,24 @@
     ]);
   }
 
-  /* ============================================================ Aguardando você */
+  /* ============================================================ Aguardando você (uma linha, sem placar) */
   function blocoAguardando(k) {
-    var pend = (k.m.pendencias || []).slice();
+    var pend = (k.m.pendencias || []).filter(function (p) { return !/teto/.test(p.badge || ""); });
     var st = tela.studio;
-    if (st && st.ajustes.length && pend.length < 3) {
-      pend.push({ urgencia: "aviso", badge: st.ajustes.length + " ajuste" + (st.ajustes.length > 1 ? "s" : "") + " de cliente", titulo: st.ajustes[0].projeto + " · " + st.ajustes[0].peca, detalhe: "A cliente pediu ajuste no Studio.", acao: "abrir studio →", href: k.studioHref() });
-    }
+    if (st && st.ajustes.length) pend.push({ titulo: st.ajustes[0].projeto + " · " + st.ajustes[0].peca, acao: "abrir studio →", href: k.studioHref() });
     if (!pend.length) return null;
-    return k.el("section", { class: "emb-m-aguardando", "aria-label": "aguardando você" }, [
-      k.el("div", { class: "bm-painel__head" }, [
-        k.el("h2", { class: "bm-painel__titulo", text: "Aguardando você" }),
-        k.el("span", { class: "bm-mono bm-faint", text: "no máximo 3" + (k.m.totalPendencias > 3 ? " · " + k.m.totalPendencias + " no total" : "") })
-      ]),
-      k.el("div", { class: "bm-grid-3" }, pend.slice(0, 3).map(function (pd) {
-        var tagCls = pd.urgencia === "acento" ? "bm-tag bm-tag--acento" : pd.urgencia === "aviso" ? "bm-tag bm-tag--aviso" : "bm-tag";
-        return k.el("a", { class: "bm-pend" + (pd.urgencia === "acento" ? " bm-pend--acento" : ""), href: pd.href }, [
-          k.el("div", { style: "display:grid;gap:8px;" }, [
-            k.el("div", {}, [k.el("span", { class: tagCls, text: pd.badge })]),
-            k.el("div", { class: "bm-pend__titulo", text: pd.titulo }),
-            k.el("div", { class: "bm-pend__det", text: pd.detalhe })
-          ]),
-          k.el("span", { class: "bm-pend__acao", text: pd.acao })
-        ]);
-      }))
+    var p0 = pend[0];
+    var linha = k.el("a", { class: "emb-m-espera__linha", href: p0.href }, [
+      k.el("span", { class: "bm-mono bm-faint", text: "te espera" }),
+      k.el("strong", { text: p0.titulo }),
+      k.el("span", { class: "emb-m-espera__acao", text: p0.acao || "abrir →" })
     ]);
+    var filhos = [linha];
+    if (pend.length > 1) filhos.push(k.el("details", { class: "emb-m-mais" }, [
+      k.el("summary", { text: "ver o resto" }),
+      k.el("ul", { class: "emb-m-lista" }, pend.slice(1).map(function (p) { return k.el("li", {}, [k.el("a", { href: p.href, text: p.titulo + " · " + (p.acao || "abrir →") })]); }))
+    ]));
+    return k.el("section", { class: "emb-m-espera", "aria-label": "te espera" }, filhos);
   }
 
   /* ============================================================ Tela: Início */
@@ -462,19 +672,25 @@
       k.el("div", {}, [
         k.el("div", { class: "bm-mono bm-muted", text: DIAS_CURTO[dt.getDay()] + ", " + dt.getDate() + " de " + MESES[dt.getMonth()] }),
         k.el("h1", { class: "bm-h1", tabindex: "-1" }, [saud + ", ", k.el("span", { class: "emb-m-acento", text: nome + "." })])
-      ]),
-      blocoPomodoro(k)
+      ])
     ]);
 
     var agenda = painel(k, sel === hoje() ? "Agenda de hoje" : "Agenda · " + diaCurto(sel),
       botao(k, "+ bloco", "bm-btn--sm bm-btn--ghost", function () { modalBloco(k, null, sel); }),
-      [agendaDia.length ? k.el("div", { class: "emb-m-ag" }, agendaDia.map(function (it) { return linhaAgenda(k, it); }))
+      [faixaSemana(k), agendaDia.length ? k.el("div", { class: "emb-m-ag" }, agendaDia.map(function (it) { return linhaAgenda(k, it); }))
         : k.el("p", { class: "bm-muted emb-m-vazio", text: "Dia livre na agenda." }),
        k.el("div", { class: "emb-m-rodape" }, [k.el("a", { class: "bm-btn bm-btn--sm bm-btn--ghost", href: "#/bm/agenda", text: "agenda completa →" })])]);
 
-    var esq = k.el("div", { class: "emb-m-col" }, [faixaSemana(k), blocoCaptura(k), blocoBigThree(k), agenda]);
-    var dir = k.el("div", { class: "emb-m-col" }, [blocoHumor(k), blocoTermometros(k), blocoHabitos(k)]);
-    return [head, blocoAguardando(k), k.el("div", { class: "emb-split-home emb-m-home" }, [esq, dir])].filter(Boolean);
+    var despejo = k.el("section", { class: "emb-m-despejo", "aria-label": "despejar" }, [blocoCaptura(k), bandeja(k)].filter(Boolean));
+    var mais = k.el("details", { class: "emb-m-mais emb-m-mais--bloco" }, [
+      k.el("summary", { text: "mais · humor, frentes e hábitos" }),
+      k.el("div", { class: "emb-m-col" }, [blocoHumor(k), blocoTermometros(k), blocoHabitos(k)])
+    ]);
+    if (tela.maisAberto) mais.setAttribute("open", "");
+    mais.addEventListener("toggle", function () { tela.maisAberto = mais.open; });
+    var esq = k.el("div", { class: "emb-m-col" }, [blocoBigThree(k), despejo, blocoAguardando(k)].filter(Boolean));
+    var dir = k.el("div", { class: "emb-m-col" }, [agenda, mais]);
+    return [head, k.el("div", { class: "emb-split-home emb-m-home" }, [esq, dir])];
   }
 
   /* ============================================================ Tela: Sua Semana */
@@ -524,18 +740,36 @@
     }));
     var blocos = [cabeca(k, "semana de " + diaCurto(seg) + " a " + diaCurto(soma(seg, 4)), "Sua semana", [modo])];
 
-    // triagem de segunda
-    var campos = PERGUNTAS.map(function (p) {
+    // triagem de segunda: uma pergunta por vez, termina escolhendo o Foco #1
+    var passo = tela.triPasso || 0;
+    var demsSem = (k.estado.demandas || []).filter(function (d) { return d.na_semana && d.status !== "feita"; });
+    var triCorpo;
+    if (passo < PERGUNTAS.length) {
+      var p = PERGUNTAS[passo];
       var ta = k.el("textarea", { class: "bm-textarea emb-m-tri__ta", placeholder: "escreve curto", "aria-label": p[1] });
       ta.value = s[p[0]] || "";
-      var t;
-      ta.addEventListener("input", function () {
-        clearTimeout(t);
-        t = setTimeout(function () { var o = {}; o[p[0]] = ta.value; grava(k, { semana: Object.assign({}, ws(k).semana, o) }); }, 350);
-      });
-      ta.addEventListener("blur", function () { var o = {}; o[p[0]] = ta.value; grava(k, { semana: Object.assign({}, ws(k).semana, o) }); });
-      return k.el("label", { class: "emb-m-tri__q" }, [k.el("span", { class: "bm-label", text: p[1] }), ta]);
-    });
+      var salva = function () { var o = {}; o[p[0]] = ta.value; grava(k, { semana: Object.assign({}, ws(k).semana, o) }); };
+      ta.addEventListener("blur", salva);
+      triCorpo = [
+        k.el("label", { class: "emb-m-tri__q" }, [k.el("span", { class: "bm-label", text: p[1] }), ta]),
+        k.el("div", { class: "emb-m-acoes" }, [
+          passo ? botao(k, "‹ voltar", "bm-btn--ghost", function () { salva(); tela.triPasso = passo - 1; k.pintar(); }) : null,
+          botao(k, "próxima", "bm-btn--primario", function () { salva(); tela.triPasso = passo + 1; k.pintar(); })
+        ].filter(Boolean))
+      ];
+    } else {
+      var cands = demsSem.length ? demsSem : sugestoes(k, 6);
+      triCorpo = [
+        k.el("span", { class: "bm-label", text: "se só uma coisa andar, qual é?" }),
+        cands.length ? k.el("div", { class: "emb-m-escolha" }, cands.map(function (d) {
+          var on = s.foco1Id === d.id;
+          var b = k.el("button", { type: "button", class: "emb-m-escolha__bt" + (on ? " is-on" : ""), "aria-pressed": String(on), text: d.titulo });
+          b.addEventListener("click", function () { grava(k, { semana: Object.assign({}, ws(k).semana, { foco1Id: d.id, q3: d.titulo }) }); tela.triPasso = 0; k.pintar(); });
+          return b;
+        })) : k.el("p", { class: "bm-muted emb-m-vazio", text: "Nenhuma demanda marcada pra semana. Marca em Tarefas & demandas." }),
+        k.el("div", { class: "emb-m-acoes" }, [botao(k, "‹ voltar", "bm-btn--ghost", function () { tela.triPasso = passo - 1; k.pintar(); })])
+      ];
+    }
     var inFoto = k.el("input", { type: "file", accept: "image/*", multiple: "", class: "emb-m-sr", id: "emb-semana-foto" });
     inFoto.addEventListener("change", function () { addFotos(k, Array.prototype.slice.call(inFoto.files || [])); });
     var drop = k.el("label", { class: "emb-m-drop", for: "emb-semana-foto" }, [
@@ -545,9 +779,7 @@
     ["dragenter", "dragover"].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add("drag-over"); }); });
     ["dragleave", "drop"].forEach(function (ev) { drop.addEventListener(ev, function () { drop.classList.remove("drag-over"); }); });
     drop.addEventListener("drop", function (e) { e.preventDefault(); addFotos(k, Array.prototype.slice.call((e.dataTransfer && e.dataTransfer.files) || [])); });
-    blocos.push(painel(k, "Triagem de segunda", k.el("span", { class: "bm-mono bm-faint", text: "salva sozinha" }), [
-      k.el("div", { class: "emb-m-tri" }, campos), inFoto, drop
-    ]));
+    var triagem = painel(k, "Triagem de segunda", k.el("span", { class: "bm-mono bm-faint", text: Math.min(passo + 1, PERGUNTAS.length + 1) + " de " + (PERGUNTAS.length + 1) }), triCorpo);
 
     function fotoCard(f, i) {
       var x = botao(k, "×", "bm-btn--sm bm-btn--ghost emb-m-polar__x", function () {
@@ -564,6 +796,7 @@
         ]);
       });
       var cards = notas.concat((s.photos || []).map(fotoCard));
+      blocos.push(triagem, inFoto, drop);
       blocos.push(cards.length ? k.el("div", { class: "emb-m-mural" }, cards) : k.el("div", { class: "bm-painel" }, [k.el("p", { class: "bm-muted", text: "Mural vazio. Responde a triagem ou sobe umas fotos." })]));
       return blocos;
     }
@@ -579,23 +812,27 @@
     });
     blocos.push(k.el("div", { class: "emb-m-semstrip" }, colunas));
 
-    var foco1 = (s.q3 || "").trim();
-    if (!foco1) { var big = ws(k).bigThreeIds, mp = demPorId(k); foco1 = big.length && mp[big[0]] ? mp[big[0]].titulo : ""; }
-    var m = k.m;
+    var mp = demPorId(k), foco1Dem = s.foco1Id ? mp[s.foco1Id] : null, foco1 = foco1Dem ? foco1Dem.titulo : (s.q3 || "").trim();
+    var m = k.m, bigW = ws(k).bigThreeIds;
     var conteudoSem = (k.estado.projetos || []).filter(function (p) { return p.status === "ativo" && (p.tipo === "conteudo" || p.studio_slug); });
-    var demsSem = (k.estado.demandas || []).filter(function (d) { return d.na_semana && d.status !== "feita"; });
+    var linhasSem = demsSem.map(function (d) {
+      var chk = k.el("input", { type: "checkbox", class: "bm-check", "aria-label": "concluir: " + d.titulo });
+      chk.addEventListener("change", function () { falha(k, async function () { await k.BM.atualizarDemandaParcial(d.id, { status: "feita" }); await k.recarregar("Feito: " + d.titulo + "."); }); });
+      var naBig = bigW.indexOf(d.id) >= 0, eh1 = s.foco1Id === d.id;
+      return k.el("li", { class: "emb-m-bandeja__item" }, [
+        k.el("label", { class: "emb-m-big__check" }, [chk]),
+        k.el("span", { class: "emb-m-bandeja__tit" + (eh1 ? " emb-m-acento" : ""), text: (eh1 ? "#1 · " : "") + d.titulo }),
+        eh1 ? null : botao(k, "#1", "bm-btn--sm bm-btn--ghost", function () { grava(k, { semana: Object.assign({}, ws(k).semana, { foco1Id: d.id, q3: d.titulo }) }); k.pintar(); }, { "aria-label": "foco #1 da semana: " + d.titulo }),
+        botao(k, naBig ? "★ no foco" : "★ hoje", "bm-btn--sm emb-m-star" + (naBig ? " is-on" : ""), function () { if (naBig) { alternaBig(k, d.id); k.pintar(); } else estrela(k, d); }, { "aria-pressed": String(naBig) })
+      ].filter(Boolean));
+    });
     blocos.push(k.el("div", { class: "emb-grid-2" }, [
-      painel(k, "Foco #1 da semana", null, [foco1 ? k.el("p", { class: "emb-m-foco1", text: foco1 }) : k.el("p", { class: "bm-muted emb-m-vazio", text: "Responde “se só uma coisa andar, qual é?” na triagem." }),
-        k.el("span", { class: "bm-mono bm-faint", text: demsSem.length + " demandas marcadas pra semana · " + m.horasTotal + "h / " + m.teto + "h" })]),
-      painel(k, "O negócio", k.el("a", { class: "bm-btn bm-btn--sm bm-btn--ghost", href: "#/bm/caixa", text: "caixa →" }), [
-        k.el("ul", { class: "emb-m-lista" }, [
-          k.el("li", { text: "recebido no mês: " + k.brl(m.recebidoMes) }),
-          k.el("li", { text: "a receber: " + k.brl(m.aReceberMes) }),
-          m.atrasadoTotal > 0 ? k.el("li", { class: "emb-m-acento", text: "em atraso: " + k.brl(m.atrasadoTotal) }) : null,
-          k.el("li", { text: (k.estado.negocios || []).filter(function (n) { return ["conversa", "diagnostico", "proposta", "contrato"].indexOf(n.etapa) >= 0; }).length + " conversas abertas no comercial" })
-        ].filter(Boolean))
+      painel(k, "Foco #1 da semana", null, [
+        foco1 ? k.el("p", { class: "emb-m-foco1", text: foco1 }) : k.el("p", { class: "bm-muted emb-m-vazio", text: "Ainda sem #1. Toca em #1 numa demanda abaixo ou termina a triagem." }),
+        linhasSem.length ? k.el("ul", { class: "emb-m-bandeja" }, linhasSem) : k.el("p", { class: "bm-muted emb-m-vazio", text: "Nenhuma demanda marcada pra semana." })
       ]),
-      painel(k, "Precisa de você", null, [(m.pendencias || []).length ? k.el("ul", { class: "emb-m-lista" }, m.pendencias.map(function (p) {
+      triagem,
+      painel(k, "Precisa de você", null, [(m.pendencias || []).filter(function (p) { return p.tipo !== "cobranca" && p.tipo !== "carga"; }).length ? k.el("ul", { class: "emb-m-lista" }, m.pendencias.filter(function (p) { return p.tipo !== "cobranca" && p.tipo !== "carga"; }).map(function (p) {
         return k.el("li", {}, [k.el("a", { href: p.href, text: p.titulo })]);
       })) : k.el("p", { class: "bm-muted emb-m-vazio", text: "Nada travado esperando você." })]),
       painel(k, "Conteúdo da semana", k.el("a", { class: "bm-btn bm-btn--sm bm-btn--ghost", href: k.studioHref(), target: "_blank", rel: "noopener noreferrer", text: "studio ↗" }), [
@@ -603,6 +840,7 @@
           : k.el("p", { class: "bm-muted emb-m-vazio", text: "Nenhum projeto de conteúdo ativo." })
       ])
     ]));
+    blocos.push(k.el("details", { class: "emb-m-mais" }, [k.el("summary", { text: "fotos da semana" }), inFoto, drop]));
     if ((s.photos || []).length) blocos.push(painel(k, "Fotos da semana", null, [k.el("div", { class: "emb-m-mural emb-m-mural--mini" }, s.photos.map(fotoCard))]));
     return blocos;
   }
@@ -610,59 +848,63 @@
   /* ============================================================ Tela: Tarefas & Demandas */
   function viewDemandas(k) {
     var m = k.m, w = ws(k), big = w.bigThreeIds, dems = k.estado.demandas || [], h = hoje();
-    var cargaCls = m.pctCarga > 100 ? "is-acento" : m.pctCarga > 80 ? "is-aviso" : "";
-    var blocos = [cabeca(k, "cuida.demandas · foco do dia e da semana", "Tarefas & demandas", [
+    var blocos = [cabeca(k, "agora, próximo e depois", "Tarefas & demandas", [
       botao(k, "+ Nova demanda", "bm-btn--primario", function () { k.modalDemanda(null); })
     ])];
-
-    blocos.push(k.el("div", { class: "bm-kpi" }, [
-      k.el("div", { class: "bm-kpi__rot" }, [k.el("span", { text: "esforço sustentável · projetos " + m.horasProjetos + "h + demandas da semana " + m.horasDemandas + "h" }), k.el("span", { text: m.horasTotal + "h / " + m.teto + "h" })]),
-      k.el("div", { class: "bm-barra" }, [k.el("div", { class: "bm-barra__fill " + cargaCls, style: "width:" + Math.min(100, m.pctCarga) + "%;" })]),
-      k.el("div", { class: "bm-kpi__sub", text: m.horasTotal > m.teto ? "acima do teto em " + Math.round((m.horasTotal - m.teto) * 10) / 10 + "h. tira algo da semana." : "P = 1h · M = 3h · G = 6h" })
-    ]));
+    var quickAbertas = (w.quickTasks || []).filter(function (q) { return !q.feita && (q.dia || h) <= h; });
+    var nAgora = big.length;
+    if (!tela.demFiltro || ["agora", "proximo", "depois", "feitas"].indexOf(tela.demFiltro) < 0) tela.demFiltro = nAgora ? "agora" : "proximo";
 
     var FILTROS = [
-      ["hoje", "Hoje · Big Three", function (d) { return big.indexOf(d.id) >= 0; }],
-      ["semana", "Esta semana", function (d) { return d.na_semana && d.status !== "feita"; }],
-      ["aguardando", "Aguardando você", function (d) { return d.status === "aguardando_mozi"; }],
-      ["andamento", "Em andamento", function (d) { return d.status === "em_andamento"; }],
-      ["atrasadas", "Atrasadas", atrasada],
-      ["backlog", "Sem data / backlog", function (d) { return d.status !== "feita" && (d.status === "backlog" || (!d.prazo && !d.na_semana)); }],
-      ["feitas", "Feitas", function (d) { return d.status === "feita"; }],
-      ["todas", "Todas", function () { return true; }]
+      ["agora", "Agora", function (d) { return big.indexOf(d.id) >= 0; }],
+      ["proximo", "Próximo", function (d) { return d.na_semana && d.status !== "feita" && big.indexOf(d.id) < 0; }],
+      ["depois", "Depois", function (d) { return d.status !== "feita" && !d.na_semana && big.indexOf(d.id) < 0; }],
+      ["feitas", "Feitas", function (d) { return d.status === "feita"; }]
     ];
+    var nProx = dems.filter(FILTROS[1][2]).length;
     var pills = k.el("div", { class: "emb-m-pills", role: "group", "aria-label": "filtro" }, FILTROS.map(function (f) {
-      var n = dems.filter(f[2]).length;
+      var n = f[0] === "agora" ? nAgora + "/3" : f[0] === "proximo" ? String(nProx) + (nProx > 5 ? " · muito" : "") : "";
       var b = k.el("button", { type: "button", class: "emb-m-pill" + (tela.demFiltro === f[0] ? " is-on" : ""), "aria-pressed": String(tela.demFiltro === f[0]) }, [
-        k.el("span", { text: f[1] }), k.el("span", { class: "emb-m-pill__n", text: String(n) })
+        k.el("span", { text: f[1] }), n ? k.el("span", { class: "emb-m-pill__n", text: n }) : null
       ]);
       b.addEventListener("click", function () { tela.demFiltro = f[0]; k.pintar(); });
       return b;
     }));
-    var projs = {};
-    dems.forEach(function (d) { if (d.projeto) projs[d.projeto] = 1; });
-    var selPrio = k.selectDe([["todas", "prioridade: todas"], ["alta", "alta"], ["media", "média"], ["baixa", "baixa"]], tela.demPrio);
-    selPrio.setAttribute("aria-label", "prioridade");
-    selPrio.addEventListener("change", function () { tela.demPrio = selPrio.value; k.pintar(); });
-    var selProj = k.selectDe([["todos", "projeto: todos"]].concat(Object.keys(projs).sort().map(function (p) { return [p, p]; })), tela.demProj);
-    selProj.setAttribute("aria-label", "projeto");
-    selProj.addEventListener("change", function () { tela.demProj = selProj.value; k.pintar(); });
-    var busca = k.el("input", { class: "bm-input", type: "search", value: tela.demBusca, placeholder: "buscar…", "aria-label": "buscar demanda" });
-    var tBusca;
-    busca.addEventListener("input", function () {
-      clearTimeout(tBusca);
-      tBusca = setTimeout(function () {
-        tela.demBusca = busca.value; k.pintar();
-        var nb = document.querySelector(".emb-m-filtros input[type=search]");
-        if (nb) { nb.focus(); nb.setSelectionRange(nb.value.length, nb.value.length); }
-      }, 220);
-    });
-    blocos.push(k.el("div", { class: "emb-m-filtros" }, [pills, k.el("div", { class: "emb-m-filtros__dir" }, [selPrio, selProj, busca])]));
+    var temFiltro = tela.demPrio !== "todas" || tela.demProj !== "todos" || tela.demBusca || (tela.demSt && tela.demSt !== "todos");
+    var btFiltrar = botao(k, temFiltro ? "filtrar ·" : "filtrar", "bm-btn--sm bm-btn--ghost", function () { tela.demFiltroAberto = !tela.demFiltroAberto; k.pintar(); }, { "aria-expanded": String(!!tela.demFiltroAberto) });
+    var topo = [k.el("div", { class: "emb-m-filtros" }, [pills, btFiltrar])];
+    if (tela.demFiltroAberto) {
+      var projs = {};
+      dems.forEach(function (d) { if (d.projeto) projs[d.projeto] = 1; });
+      var selSt = k.selectDe([["todos", "situação: todas"], ["aguardando_mozi", "aguardando você"], ["em_andamento", "em andamento"], ["atrasadas", "prazo passou"], ["pausada", "pausadas"]], tela.demSt || "todos");
+      selSt.setAttribute("aria-label", "situação");
+      selSt.addEventListener("change", function () { tela.demSt = selSt.value; k.pintar(); });
+      var selPrio = k.selectDe([["todas", "prioridade: todas"], ["alta", "alta"], ["media", "média"], ["baixa", "baixa"]], tela.demPrio);
+      selPrio.setAttribute("aria-label", "prioridade");
+      selPrio.addEventListener("change", function () { tela.demPrio = selPrio.value; k.pintar(); });
+      var selProj = k.selectDe([["todos", "projeto: todos"]].concat(Object.keys(projs).sort().map(function (p) { return [p, p]; })), tela.demProj);
+      selProj.setAttribute("aria-label", "projeto");
+      selProj.addEventListener("change", function () { tela.demProj = selProj.value; k.pintar(); });
+      var busca = k.el("input", { class: "bm-input", type: "search", value: tela.demBusca, placeholder: "buscar…", "aria-label": "buscar demanda" });
+      var tBusca;
+      busca.addEventListener("input", function () {
+        clearTimeout(tBusca);
+        tBusca = setTimeout(function () {
+          tela.demBusca = busca.value; k.pintar();
+          var nb = document.querySelector(".emb-m-filtros__dir input[type=search]");
+          if (nb) { nb.focus(); nb.setSelectionRange(nb.value.length, nb.value.length); }
+        }, 220);
+      });
+      topo.push(k.el("div", { class: "emb-m-filtros__dir" }, [selSt, selPrio, selProj, busca]));
+    }
+    blocos = blocos.concat(topo);
 
     var fn = (FILTROS.filter(function (f) { return f[0] === tela.demFiltro; })[0] || FILTROS[0])[2];
     var q = k.sem(tela.demBusca);
     var lista = dems.filter(function (d) {
       if (!fn(d)) return false;
+      var st = tela.demSt || "todos";
+      if (st === "atrasadas" ? !atrasada(d) : st !== "todos" && d.status !== st) return false;
       if (tela.demPrio !== "todas" && d.prioridade !== tela.demPrio) return false;
       if (tela.demProj !== "todos" && d.projeto !== tela.demProj) return false;
       if (q && k.sem(d.titulo + " " + (d.projeto || "") + " " + (d.situacao || "")).indexOf(q) < 0) return false;
@@ -677,31 +919,43 @@
       return String(a.prazo || "9999").localeCompare(String(b.prazo || "9999"));
     });
 
-    // tarefas rápidas do dia aparecem no filtro Hoje
-    var quicks = tela.demFiltro === "hoje" || tela.demFiltro === "todas" ? (w.quickTasks || []).filter(function (x) { return !x.feita || x.dia === h; }) : [];
+    // anotações rápidas: as do foco em Agora, as despejadas em Próximo
+    var quicks = tela.demFiltro === "agora" ? quickAbertas.filter(function (x) { return big.indexOf(x.id) >= 0; }).concat((w.quickTasks || []).filter(function (x) { return x.feita && big.indexOf(x.id) >= 0; }))
+      : tela.demFiltro === "proximo" ? quickAbertas.filter(function (x) { return big.indexOf(x.id) < 0; }) : [];
+    if (q) quicks = quicks.filter(function (x) { return k.sem(x.titulo).indexOf(q) >= 0; });
+
+    if (tela.demFiltro === "agora" && big.length < 3 && w.diaFechado !== h) blocos.push(k.el("p", { class: "emb-m-dica", text: big.length ? "cabe mais " + (3 - big.length) + " no foco. marca ★ em Próximo." : "marca ★ em até 3 pro foco de hoje." }));
+    if (tela.demFiltro === "proximo" && big.length < 3) blocos.push(k.el("p", { class: "emb-m-dica", text: "toca ★ pra pôr no foco de hoje (" + big.length + "/3)." }));
 
     if (!lista.length && !quicks.length) {
-      blocos.push(k.el("div", { class: "bm-painel" }, [k.el("p", { class: "bm-muted", style: "margin:0;", text: tela.demFiltro === "hoje" ? "Nada no foco de hoje. Marca ★ em até 3 demandas." : "Nada nesse filtro." })]));
+      blocos.push(k.el("div", { class: "bm-painel" }, [k.el("p", { class: "bm-muted", style: "margin:0;", text: tela.demFiltro === "proximo" ? "Nada marcado pra semana. Abre Depois e marca Semana no ⋯." : "Nada aqui." })]));
       return blocos;
     }
 
+    function chkConcluir(rotulo, marcado, fn) {
+      var chk = k.el("input", { type: "checkbox", class: "bm-check emb-m-big__chk", "aria-label": "concluir: " + rotulo });
+      chk.checked = marcado;
+      chk.addEventListener("change", function () { chk.closest(".emb-m-dem").classList.toggle("is-feita", chk.checked); fn(chk.checked); });
+      return k.el("label", { class: "emb-m-big__check", title: "concluir" }, [chk]);
+    }
     var linhas = lista.map(function (dm) {
       var feita = dm.status === "feita", naBig = big.indexOf(dm.id) >= 0;
-      var chk = k.el("input", { type: "checkbox", class: "bm-check", "aria-label": "feita: " + dm.titulo });
-      chk.checked = feita;
-      chk.addEventListener("change", function () {
+      var chk = chkConcluir(dm.titulo, feita, function (on) {
         falha(k, async function () {
-          await k.BM.atualizarDemandaParcial(dm.id, { status: chk.checked ? "feita" : "em_andamento" });
-          await k.recarregar(chk.checked ? "“" + dm.titulo + "” feita." : "");
+          if (naBig && on) { await marcaItem(k, itensFoco(k).filter(function (x) { return x.id === dm.id; })[0] || { id: dm.id, dem: dm }, true); return; }
+          await k.BM.atualizarDemandaParcial(dm.id, { status: on ? "feita" : "em_andamento" });
+          await k.recarregar(on ? "Feito: " + dm.titulo + "." : "");
         });
       });
-      var btBig = k.el("button", { type: "button", class: "emb-m-chip emb-m-chip--star" + (naBig ? " is-on" : ""), "aria-pressed": String(naBig), title: "foco de hoje (máx. 3)", text: "★ Hoje" });
-      btBig.addEventListener("click", function () { if (alternaBig(k, dm.id)) k.pintar(); });
+      var btBig = k.el("button", { type: "button", class: "emb-m-chip emb-m-chip--star" + (naBig ? " is-on" : ""), "aria-pressed": String(naBig), "aria-label": (naBig ? "tirar do foco: " : "pro foco de hoje: ") + dm.titulo, title: "foco de hoje (máx. 3)", text: naBig ? "★ no foco" : "★" });
+      btBig.addEventListener("click", function () { if (naBig) { alternaBig(k, dm.id); k.pintar(); } else estrela(k, dm); });
+      var btAm = naBig && !feita ? botao(k, "amanhã →", "bm-btn--sm bm-btn--ghost", function () { praAmanha(k, dm.id); k.pintar(); }, { "aria-label": "amanhã: " + dm.titulo }) : null;
+      // ⋯ com o resto
       var btSem = k.el("button", { type: "button", class: "emb-m-chip" + (dm.na_semana ? " is-on" : ""), "aria-pressed": String(!!dm.na_semana), text: "Semana" });
       btSem.addEventListener("click", function () {
         falha(k, async function () { await k.BM.atualizarDemandaParcial(dm.id, { na_semana: !dm.na_semana }); await k.recarregar(); });
       });
-      var peso = k.el("div", { class: "bm-peso-grp", role: "group", "aria-label": "esforço" }, ["P", "M", "G"].map(function (ps) {
+      var peso = k.el("div", { class: "bm-peso-grp", role: "group", "aria-label": "tamanho" }, ["P", "M", "G"].map(function (ps) {
         var on = (dm.peso || "M") === ps;
         var b = k.el("button", { type: "button", class: on ? "is-on" : "", "aria-pressed": String(on), text: ps, title: ps + " · " + k.BM.PESO_HORAS[ps] + "h" });
         b.addEventListener("click", function () {
@@ -716,37 +970,44 @@
       selSt.addEventListener("change", function () {
         falha(k, async function () { await k.BM.atualizarDemandaParcial(dm.id, { status: selSt.value }); await k.recarregar(); });
       });
-      var tit = k.el("button", { type: "button", class: "emb-m-dem__tit emb-m-link", text: dm.titulo });
-      tit.addEventListener("click", function () { k.modalDemanda(dm); });
-      var del = botao(k, "×", "bm-btn--sm bm-btn--ghost", function () {
+      var del = botao(k, "excluir", "bm-btn--sm bm-btn--ghost", function () {
         if (!window.confirm("Excluir a demanda “" + dm.titulo + "”?")) return;
         falha(k, async function () {
           if (naBig) alternaBig(k, dm.id);
           await k.BM.excluirDemanda(dm.id); await k.recarregar("Demanda excluída.");
         });
       }, { "aria-label": "excluir " + dm.titulo });
+      var menu = k.el("details", { class: "emb-m-menu" }, [
+        k.el("summary", { "aria-label": "mais ações: " + dm.titulo, text: "⋯" }),
+        k.el("div", { class: "emb-m-menu__caixa" }, [btSem, peso, selSt, del])
+      ]);
+      var tit = k.el("button", { type: "button", class: "emb-m-dem__tit emb-m-link", text: dm.titulo });
+      tit.addEventListener("click", function () { k.modalDemanda(dm); });
       return k.el("div", { class: "emb-m-dem" + (feita ? " is-feita" : "") + (naBig ? " is-big" : "") }, [
         chk,
         k.el("div", { class: "emb-m-dem__corpo" }, [
           tit,
           k.el("div", { class: "bm-item__meta" }, [
             dm.projeto ? k.el("span", { class: "bm-tag", text: dm.projeto }) : null,
-            dm.prioridade === "alta" ? k.el("span", { class: "bm-tag bm-tag--acento", text: "alta" }) : null,
-            dm.prazo ? k.el("span", { class: "bm-tag" + (atrasada(dm) ? " bm-tag--acento" : " bm-tag--aviso"), text: (atrasada(dm) ? "atrasada · " : "prazo ") + k.dataBr(dm.prazo) }) : null,
-            dm.situacao ? k.el("span", { class: "bm-muted emb-m-dem__sit", text: dm.situacao }) : null
+            dm.prioridade === "alta" ? k.el("span", { class: "bm-tag", text: "alta" }) : null,
+            dm.prazo ? k.el("span", { class: "bm-tag" + (atrasada(dm) ? " bm-tag--aviso" : ""), text: (atrasada(dm) ? "prazo passou · " : "prazo ") + k.dataBr(dm.prazo) }) : null,
+            dm.status === "aguardando_mozi" ? k.el("span", { class: "bm-tag", text: "espera você" }) : null
           ].filter(Boolean))
         ]),
-        k.el("div", { class: "emb-m-dem__acoes" }, [btBig, btSem, peso, selSt, del])
+        k.el("div", { class: "emb-m-dem__acoes" }, [btBig, btAm, menu].filter(Boolean))
       ]);
     });
     var linhasQ = quicks.map(function (qt) {
-      var chk = k.el("input", { type: "checkbox", class: "bm-check", "aria-label": "feita: " + qt.titulo });
-      chk.checked = !!qt.feita;
-      chk.addEventListener("change", function () {
-        grava(k, { quickTasks: (ws(k).quickTasks || []).map(function (x) { return x.id === qt.id ? Object.assign({}, x, { feita: chk.checked }) : x; }) });
+      var naBig = big.indexOf(qt.id) >= 0;
+      var chk = chkConcluir(qt.titulo, !!qt.feita, function (on) {
+        if (naBig) { falha(k, function () { return marcaItem(k, { id: qt.id, titulo: qt.titulo, q: qt }, on); }); return; }
+        grava(k, { quickTasks: (ws(k).quickTasks || []).map(function (x) { return x.id === qt.id ? Object.assign({}, x, { feita: on, feitaEm: on ? hoje() : null }) : x; }) });
         k.pintar();
       });
-      var vira = botao(k, "vira demanda", "bm-btn--sm", function () {
+      var btBig = k.el("button", { type: "button", class: "emb-m-chip emb-m-chip--star" + (naBig ? " is-on" : ""), "aria-pressed": String(naBig), "aria-label": (naBig ? "tirar do foco: " : "pro foco de hoje: ") + qt.titulo, text: naBig ? "★ no foco" : "★" });
+      btBig.addEventListener("click", function () { if (alternaBig(k, qt.id)) k.pintar(); });
+      var am = qt.feita ? null : botao(k, "amanhã →", "bm-btn--sm bm-btn--ghost", function () { praAmanha(k, qt.id); k.pintar(); }, { "aria-label": "amanhã: " + qt.titulo });
+      var vira = botao(k, "vira demanda", "bm-btn--sm bm-btn--ghost", function () {
         falha(k, async function () {
           var nova = await k.BM.salvarDemanda({ titulo: qt.titulo, status: "nova", origem: "captura rápida", peso: "M" });
           var w2 = ws(k), bigN = w2.bigThreeIds.map(function (id) { return id === qt.id ? nova.id : id; });
@@ -754,18 +1015,22 @@
           await k.recarregar("Virou demanda.");
         });
       });
-      var del = botao(k, "×", "bm-btn--sm bm-btn--ghost", function () {
+      var del = botao(k, "largar", "bm-btn--sm bm-btn--ghost", function () {
         var w2 = ws(k);
         grava(k, { quickTasks: (w2.quickTasks || []).filter(function (x) { return x.id !== qt.id; }), bigThreeIds: w2.bigThreeIds.filter(function (id) { return id !== qt.id; }) });
         k.pintar();
-      }, { "aria-label": "apagar " + qt.titulo });
-      var naBig = big.indexOf(qt.id) >= 0;
+      }, { "aria-label": "largar " + qt.titulo });
+      var menu = k.el("details", { class: "emb-m-menu" }, [
+        k.el("summary", { "aria-label": "mais ações: " + qt.titulo, text: "⋯" }),
+        k.el("div", { class: "emb-m-menu__caixa" }, [vira, del])
+      ]);
       return k.el("div", { class: "emb-m-dem emb-m-dem--rapida" + (qt.feita ? " is-feita" : "") + (naBig ? " is-big" : "") }, [
         chk,
-        k.el("div", { class: "emb-m-dem__corpo" }, [k.el("span", { class: "emb-m-dem__tit", text: qt.titulo }), k.el("div", { class: "bm-item__meta" }, [k.el("span", { class: "bm-tag", text: "anotação rápida" })])]),
-        k.el("div", { class: "emb-m-dem__acoes" }, [vira, del])
+        k.el("div", { class: "emb-m-dem__corpo" }, [k.el("span", { class: "emb-m-dem__tit", text: qt.titulo }), k.el("div", { class: "bm-item__meta" }, [k.el("span", { class: "bm-tag", text: "anotação" })])]),
+        k.el("div", { class: "emb-m-dem__acoes" }, [btBig, am, menu].filter(Boolean))
       ]);
     });
+    if (tela.demFiltro === "feitas") linhas = linhas.slice(0, 30);
     blocos.push(k.el("div", { class: "emb-m-dems" }, linhasQ.concat(linhas)));
     return blocos;
   }
@@ -818,8 +1083,7 @@
       corpo = k.el("div", { class: "emb-m-agsem" }, [0, 1, 2, 3, 4].map(function (n) {
         var dia = soma(seg, n), lista = itensDoDia(k, dia);
         var col = k.el("div", { class: "emb-m-agsem__col" + (dia === hoje() ? " is-hoje" : ""), "data-dia": dia }, [
-          k.el("div", { class: "emb-m-agsem__cab" }, [k.el("span", { class: "bm-mono", text: DIAS_CURTO[deIso(dia).getDay()].toUpperCase() + " " + deIso(dia).getDate() }),
-            botao(k, "+", "bm-btn--sm bm-btn--ghost", function () { modalBloco(k, null, dia); }, { "aria-label": "novo bloco em " + diaCurto(dia) })])
+          k.el("div", { class: "emb-m-agsem__cab" }, [k.el("span", { class: "bm-mono", text: DIAS_CURTO[deIso(dia).getDay()].toUpperCase() + " " + deIso(dia).getDate() })])
         ].concat(lista.map(function (it) {
           var card = linhaAgenda(k, it);
           card.classList.add("emb-m-agsem__card");
@@ -858,12 +1122,30 @@
     return blocos;
   }
 
+  /* ============================================================ Captura global (tecla n, Cmd/Ctrl+K, botão +) */
+  function capturaGlobal(k, abreMenu) {
+    var input = k.el("input", { class: "bm-input", placeholder: "começa com um verbo…", "aria-label": "anotar", autocomplete: "off" });
+    function salva() {
+      var t = input.value.trim(); if (!t) { input.focus(); return; }
+      guardaAnotacao(k, t, false);
+      k.fechaModal();
+      k.notifica("Guardado no despejado do Início.");
+      k.pintar();
+    }
+    input.addEventListener("keydown", function (ev) { if (ev.key === "Enter") { ev.preventDefault(); salva(); } });
+    var rodape = [];
+    if (abreMenu) rodape.push(botao(k, "criar outra coisa…", "bm-btn--ghost", function () { k.fechaModal(); abreMenu(); }));
+    rodape.push(botao(k, "guardar", "bm-btn--primario", salva, { title: "Enter" }));
+    k.abreModal("Anotar", [input, k.el("span", { class: "bm-mono bm-faint", text: "Enter guarda. Escolhe depois, no Início." })], rodape);
+  }
+
   /* ============================================================ API pública */
   var VIEWS = { inicio: viewInicio, mesa: viewInicio, semana: viewSemana, demandas: viewDemandas, agenda: viewAgenda };
   window.CUIDA_EMBALO = {
     NAV: NAV,
     TITULOS: TITULOS,
     temTela: function (sec) { return !!VIEWS[sec]; },
-    render: function (sec, kit) { return VIEWS[sec] ? VIEWS[sec](kit) : null; }
+    render: function (sec, kit) { kitPomo = kit; return VIEWS[sec] ? VIEWS[sec](kit) : null; },
+    captura: capturaGlobal
   };
 })();
