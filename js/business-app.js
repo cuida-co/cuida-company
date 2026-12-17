@@ -1524,7 +1524,21 @@
     drawerAberto = false;
 
     if (EMB && EMB.fab) { var fab = EMB.fab(kitEmbalo(m)); if (fab) shell.appendChild(fab); }
-    raizAtual.replaceChildren(shell);
+    // Troca de aba com o app já montado: troca só o miolo (e o menu/topo, que marcam a aba ativa),
+    // sem piscar a tela inteira nem perder a rolagem do menu.
+    var velho = raizAtual.querySelector(":scope > .bm-shell");
+    if (velho) {
+      var vRail = velho.querySelector(":scope > .bm-rail, :scope > nav, :scope > aside");
+      var rolagem = vRail ? vRail.scrollTop : 0;
+      velho.replaceWith(shell);
+      var nRail = shell.querySelector(":scope > .bm-rail, :scope > nav, :scope > aside");
+      if (nRail) nRail.scrollTop = rolagem;
+      var mainEl = shell.querySelector(".bm-main");
+      if (mainEl) mainEl.scrollTop = 0;
+      window.scrollTo(0, 0);
+    } else {
+      raizAtual.replaceChildren(shell);
+    }
     raizAtual.removeAttribute("aria-busy");
   }
 
@@ -1539,13 +1553,16 @@
       }
       document.body.classList.add("bm-ativo");
       aplicaTema(temaAtual());
-      raiz.replaceChildren(el("div", { class: "bm-body" }, [el("p", { class: "bm-mono bm-muted", text: "carregando Cuida Business Manager…" })]));
+      // Já montado e com dados: só repinta (troca de aba sem recarregar nem buscar tudo de novo).
+      if (estado && raiz.querySelector(":scope > .bm-shell")) { pintar(); return; }
+      raiz.replaceChildren(el("div", { class: "bm-body" }, [el("p", { class: "bm-mono bm-muted", text: "carregando…" })]));
       estado = await BM.carregarTudo();
       try { BM.sincronizarWorkspace(estado); } catch (e) { /* armazenamento indisponível: segue sem workspace */ }
       pintar();
     },
     desmontar() {
       fechaModal();
+      estado = null; // saiu do app (portal, login): na volta busca os dados de novo
       document.body.classList.remove("bm-ativo");
       document.body.removeAttribute("data-bm-tema");
       document.body.removeAttribute("data-emb-tema");
