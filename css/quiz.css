@@ -1,0 +1,37 @@
+/* cuida: /quiz/. Só tokens. Campo e opção vêm de style.css (.campo, .opcoes, .opcao). */
+.quiz-intro { padding-bottom: clamp(1.5rem, 4vw, 2.5rem); }
+.quiz__area { max-width: 60rem; }
+.quiz__form { max-width: 44rem; }
+.quiz__contagem { margin-bottom: .6rem; }
+.quiz__barra { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: .35rem; margin-bottom: clamp(1.5rem, 4vw, 2.25rem); }
+.quiz__barra span { height: .4rem; border: var(--traco-fino) solid var(--cor-texto); border-radius: var(--raio-pilula); }
+.quiz__barra span.is-feito { background: var(--cor-destaque); border-color: var(--cor-destaque); }
+.quiz__form { display: grid; gap: 1.5rem; }
+.quiz .res { padding-top: var(--espaco-secao); }
+.quiz__titulo { font-weight: 900; font-size: clamp(1.5rem, 1rem + 2vw, 2.25rem); line-height: 1.05; letter-spacing: -.03em; margin-bottom: .5rem; }
+.quiz__titulo:focus { outline: none; }
+.quiz__acoes { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
+.quiz__acoes .cta--cheio { margin-left: auto; }
+.opcao span { line-height: 1.3; }
+
+/* resultado */
+.res { display: grid; gap: clamp(2rem, 5vw, 3rem); max-width: 60rem; }
+.res__topo h2:focus, .res__topo .titulo-grande:focus { outline: none; }
+.res__grade { display: grid; gap: 1rem; grid-template-columns: 1fr; }
+.res__bloco { border: var(--traco) solid var(--cor-texto); border-radius: var(--raio); padding: 1.1rem 1.25rem; display: grid; gap: .5rem; align-content: start; }
+.res__texto { font-weight: 800; font-size: clamp(1.1rem, 1rem + .5vw, 1.4rem); line-height: 1.25; letter-spacing: -.015em; }
+.res__caminho { border-radius: var(--raio); padding: clamp(1.5rem, 4vw, 2.5rem); }
+.res__nome { font-size: clamp(2.25rem, 1.2rem + 4vw, 4rem); }
+.res__ficha { display: grid; gap: 0; border-top: var(--traco) solid var(--fg); width: 100%; }
+.res__ficha > div { display: grid; gap: .2rem; padding: .8rem 0; border-bottom: var(--traco-fino) solid var(--fg); }
+.res__ficha dd { margin: 0; font-weight: 800; }
+.res__avisos { display: grid; gap: .5rem; width: 100%; }
+.res__avisos li { padding: .8rem 1rem; border: var(--traco) dashed var(--fg); border-radius: var(--raio-campo); }
+.res__depois { max-width: 40rem; }
+.res__depois a { font-weight: 800; }
+.res__fim { display: grid; gap: 1rem; }
+@media (min-width: 760px) {
+  .res__grade { grid-template-columns: 1fr 1fr; }
+  .res__ficha { grid-template-columns: 1fr 2fr; border-bottom: 0; }
+  .res__ficha > div { border-bottom: var(--traco-fino) solid var(--fg); }
+}

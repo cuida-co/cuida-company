@@ -1,0 +1,9 @@
+/* cuida: /contato/. Só tokens. Os campos vêm de style.css (.campo). */
+.ctt__form { display: grid; gap: 1.5rem; max-width: 42rem; margin-top: clamp(2rem, 5vw, 3rem); }
+.ctt__canais { display: grid; gap: 0; max-width: 42rem; margin-top: clamp(2.5rem, 6vw, 4rem); border-top: var(--traco) solid var(--cor-texto); }
+.ctt__canais > div { display: grid; grid-template-columns: 8rem 1fr; gap: 1rem; padding: .9rem 0; border-bottom: var(--traco-fino) solid var(--cor-texto); align-items: baseline; }
+.ctt__canais dd { margin: 0; font-weight: 800; }
+.ctt__canais a { text-underline-offset: .2em; }
+.ctt__canais a:hover { color: var(--cor-destaque); }
+.ctt__nota { margin-top: 1rem; max-width: 36rem; }
+@media (max-width: 520px) { .ctt__canais > div { grid-template-columns: 1fr; gap: .15rem; } }

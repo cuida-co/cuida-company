@@ -5,6 +5,8 @@
 (function () {
   var EMAIL = "oi@cuidacompany.com.br";
   window.CUIDA_EMAIL = EMAIL;
+  // WhatsApp público (o mesmo do moziverso, confirmado pela Mozi em 10/11/2026). Só número, com DDI.
+  window.CUIDA_WHATS = { numero: "5571996551316", texto: "(71) 99655-1316" };
   function aplica(raiz) {
     raiz.querySelectorAll("a[data-mail]").forEach(function (a) {
       var s = a.getAttribute("data-assunto");

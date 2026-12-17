@@ -77,3 +77,9 @@ Marcadores `{{confirmar}}` e `{{link}}` do briefing que ainda estão abertos. **
 - [ ] **Redirect URLs** do login (acrescentar às do Akasa): domínio da Cuida (quando existir), `*.vercel.app` do projeto e `localhost:4321`.
 - [ ] **Aviso de privacidade** no site (a área de clientes já diz, no questionário, quem vê as respostas).
 - [ ] Login por link e Storage reais **ainda não testados**: ver "o que não foi testado" no LEIA-ME.
+
+## Quiz e contato (17/12/2026)
+
+- `/quiz/` (js/quiz-dados.js, js/quiz.js): conteúdo e regras de indicação. Preço e link de compra espelham `kits/index.html`; se mudar lá, mudar no quiz.
+- `/contato/` espelha o contato do moziverso: formulário que abre o WhatsApp com a mensagem pronta (sem backend). **Confirmar:** o número (71) 99655-1316 é o público da Mozi no moziverso; a Cuida pode querer outro (`js/contato.js`, `CUIDA_WHATS`). **Confirmar:** o prazo "até um dia útil" foi copiado do moziverso.
+- Fora do espelho de propósito: as seções de oferta por projeto, "como funciona" e "o que eu não faço" do contato do moziverso, porque a Cuida ainda não tem esse texto nem faixa de preço publicados.
