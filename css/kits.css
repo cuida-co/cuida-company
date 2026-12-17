@@ -1,17 +1,17 @@
-/* página de kits: fundo preto, carrossel */
+/* página de kits: fundo preto, galeria. Títulos em minúsculas, como no resto do site. */
 body.kits { background: #0A0A0A; color: #fff; }
 .kits .top { background: #0A0A0A; color: #fff; }
 .k-sec { padding: clamp(3rem, 8vw, 6rem) var(--pad); }
 .k-sec em { font-style: normal; color: #E0262B; }
-.k-h { font-weight: 900; text-transform: uppercase; letter-spacing: -.04em; line-height: .94; font-size: clamp(2rem, 6vw, 4.25rem); max-width: 18ch; }
-.k-h--grande { font-size: clamp(2.25rem, 7vw, 5.5rem); max-width: 17ch; }
-.k-rot { color: #a8a8a8; margin-bottom: 1rem; text-transform: uppercase; }
+.k-h { font-weight: 900; text-transform: lowercase; letter-spacing: -.04em; line-height: .96; font-size: clamp(1.9rem, 4.6vw, 3.5rem); max-width: 22ch; }
+.k-h--grande { font-size: clamp(2.1rem, 5.6vw, 4.5rem); max-width: 20ch; }
+.k-rot { color: #a8a8a8; margin-bottom: 1rem; }
 .k-txt { max-width: 46rem; margin-top: 1.25rem; color: #c9c9c9; font-size: 1.05rem; }
 .k-botoes { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2rem; }
 .k-btn { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 1.5rem; border-radius: 999px; border: 2px solid #A81616; background: #A81616; color: #fff; font-size: .9rem; font-weight: 700; text-decoration: none; }
 .k-btn:hover { background: #fff; border-color: #fff; color: #A81616; }
 .k-btn--linha { background: transparent; border-color: #444; }
-.k-faixa { overflow: hidden; background: #A81616; padding: .85rem 0; text-transform: uppercase; white-space: nowrap; }
+.k-faixa { overflow: hidden; background: #A81616; padding: .85rem 0; white-space: nowrap; }
 .k-faixa div { display: flex; width: max-content; animation: k-roda 30s linear infinite; }
 .k-faixa span { padding: 0 1.5rem; }
 .k-faixa span::after { content: "+"; margin-left: 3rem; }
@@ -21,11 +21,14 @@ body.kits { background: #0A0A0A; color: #fff; }
 .k-carrossel { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 1rem; list-style: none; margin-top: 2rem; padding: 0; }
 @media (min-width: 900px) { .k-carrossel { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .k-slide a { display: grid; gap: .5rem; text-decoration: none; color: inherit; }
-.k-slide video, .k-arte { width: 100%; aspect-ratio: 4 / 5; border-radius: 1.25rem; object-fit: cover; background: #161616; }
+.k-slide video, .k-slide img, .k-arte { width: 100%; aspect-ratio: 4 / 5; border-radius: 1.25rem; object-fit: cover; background: #161616; }
 .k-arte { list-style: none; margin: 0; padding: 1.5rem; display: flex; flex-direction: column; justify-content: flex-end; font-weight: 900; font-size: 2rem; letter-spacing: -.04em; line-height: 1.15; text-transform: uppercase; overflow: hidden; }
 .k-arte li:last-child { color: #E0262B; }
-.k-slide__nome { font-weight: 900; font-size: 1.35rem; text-transform: uppercase; margin-top: .5rem; }
-.k-slide__txt { color: #a8a8a8; }
+.k-slide__nome { font-weight: 900; font-size: 1.25rem; letter-spacing: -.02em; margin-top: .5rem; }
+.k-slide__txt { color: #c9c9c9; }
+.k-slide__preco { color: #fff; margin-top: .25rem; }
+.k-slide a:hover .k-slide__nome { color: #E0262B; }
+.k-txt--topo { margin-top: .75rem; }
 .k-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: .75rem; list-style: none; margin: 2.5rem 0 0; padding: 0; }
 .k-cards li { background: #151515; border-radius: 1rem; padding: 1.5rem; }
 .k-cards h3 { color: #E0262B; font-size: 1.15rem; margin-bottom: .5rem; }
@@ -40,3 +43,4 @@ body.kits { background: #0A0A0A; color: #fff; }
 .k-slide { container-type: inline-size; }
 .k-arte { font-size: 8.4cqw; padding: 8cqw; }
 @media (max-width: 560px) { .k-slide__nome { font-size: 1.05rem; } .k-slide__txt { font-size: .9rem; } }
+.k-slide img { height: auto; display: block; }

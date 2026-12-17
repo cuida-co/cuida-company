@@ -102,14 +102,14 @@
       porque: "Mostra onde o perfil perde gente e escreve o que falta: bio, destaques e 30 dias de posts.",
       pede: "Uma tarde pra instalar e aplicar. Depois o calendário guia a semana.",
       cta: { rotulo: "Comprar o Ajeita Meu Insta", href: "https://www.asaas.com/c/7yz0y3ibiqw4uys0", externo: true },
-      ver: { rotulo: "Ver o que vem", href: "../kits/#insta" }
+      ver: { rotulo: "Ver o que vem", href: "../ajeita-meu-insta/" }
     },
     core: {
       nome: "Kit Core", precoTxt: "R$ 37,90", preco: 37.9, kit: true, minTempo: 1,
       porque: "Seu Claude passa a escrever, desenhar e planejar com a voz e o gosto da sua marca, do roteiro ao carrossel.",
       pede: "Instala em dez minutos e responde a uma entrevista de 10 a 15 sobre voz, marca e gosto. Depois usa quando precisar.",
       cta: { rotulo: "Comprar o Kit Core", href: "https://www.asaas.com/c/fecavsge96hcbkv4", externo: true },
-      ver: { rotulo: "Ver o que vem", href: "../kits/#core" }
+      ver: { rotulo: "Ver o que vem", href: "../kit-core/" }
     },
     basic: {
       nome: "Edita Core Basic", precoTxt: "R$ 197", preco: 197, kit: true, minTempo: 1,

@@ -1,0 +1,25 @@
+<!doctype html><meta charset="utf-8">
+<!-- Fonte das capas da galeria de /kits/. Abrir com ?kit=ajeita ou ?kit=core e fotografar em 800x1000. Só marca, sem foto. -->
+<style>
+@font-face{font-family:"IT";font-weight:900;src:url(../assets/fonts/inter-tight-latin-900-normal.woff2)}
+@font-face{font-family:"JB";font-weight:400;src:url(../assets/fonts/jetbrains-mono-latin-400-normal.woff2)}
+@font-face{font-family:"JB";font-weight:600;src:url(../assets/fonts/jetbrains-mono-latin-600-normal.woff2)}
+html,body{margin:0}
+body{width:800px;height:1000px;box-sizing:border-box;padding:64px;display:flex;flex-direction:column;justify-content:space-between;font-family:"IT";font-weight:900;overflow:hidden}
+body[data-kit=ajeita]{background:#A81616;color:#fff}
+body[data-kit=core]{background:#fff;color:#0A0A0A}
+img{width:210px;height:auto;display:block}
+h1{margin:0;font-size:172px;line-height:.9;letter-spacing:-.05em;text-transform:lowercase}
+ul{list-style:none;margin:0 0 44px;padding:0;display:flex;flex-wrap:wrap;gap:14px;font-family:"JB";font-weight:600;font-size:30px;letter-spacing:0}
+li{border:3px solid currentColor;border-radius:999px;padding:8px 26px}
+body[data-kit=core] li.cheio{background:#A81616;border-color:#A81616;color:#fff}
+</style>
+<body>
+<img id="s" alt="">
+<div><ul id="l"></ul><h1 id="t"></h1></div>
+<script>
+const k=new URLSearchParams(location.search).get("kit");document.body.dataset.kit=k;
+const D={ajeita:{s:"../assets/simbolo-branco.svg",t:"ajeita<br>meu insta",l:["diagnóstico","bio nova","30 dias"]},
+core:{s:"../assets/simbolo.svg",t:"kit<br>core",l:["/dna","/social","/carrossel","/desdobrar","/image","/instalar"]}}[k];
+s.src=D.s;t.innerHTML=D.t;D.l.forEach((x,i)=>{const e=document.createElement("li");e.textContent=x;if(k==="core"&&i===D.l.length-1)e.className="cheio";l.appendChild(e)});
+</script>

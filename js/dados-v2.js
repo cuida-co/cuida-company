@@ -90,7 +90,7 @@ window.CUIDA_V2 = {
     { id: "kitcore", num: "05", nome: "kits e criando em paz", tom: "vermelho", funcao: "Produtos da Mozi. O Ajeita Meu Insta arruma o seu perfil. O Kit Core traz os sistemas que a casa usa no dia a dia, em comandos que rodam dentro do Claude Code.",
       status: "Ajeita Meu Insta R$ 19,90 · Kit Core R$ 37,90",
       ctas: [
-        { texto: "Ver o kit", destino: "../kits/#insta", nome: "Ajeita Meu Insta", nomeVisivel: true },
+        { texto: "Ver o kit", destino: "../ajeita-meu-insta/", nome: "Ajeita Meu Insta", nomeVisivel: true },
         { texto: "Comprar o Kit Core", destino: "https://www.asaas.com/c/fecavsge96hcbkv4", nome: "Kit Core", nomeVisivel: true },
         { texto: "Perguntar sobre o Criando em Paz", destino: "mailto:oi@cuidacompany.com.br?subject=Criando%20em%20Paz", nome: "Criando em Paz", nomeVisivel: true }
       ] }
@@ -147,7 +147,7 @@ window.CUIDA_V2 = {
       cta: { texto: "Ver o Pro", destino: "../edita-core-pro/", nome: "Edita Core Pro" } },
     { nome: "Ajeita Meu Insta", funcao: "Diagnóstico, posicionamento e 30 dias de posts para o seu perfil, R$ 19,90.", selo: "à venda",
       marcadores: ["diagnóstico, bio e calendário", "o Claude aplica no celular com a sua aprovação", "R$ 19,90"],
-      cta: { texto: "Ver o kit", destino: "../kits/#insta", nome: "Ajeita Meu Insta" } },
+      cta: { texto: "Ver o kit", destino: "../ajeita-meu-insta/", nome: "Ajeita Meu Insta" } },
     { nome: "Kit Core", funcao: "Os sistemas da casa em comandos que rodam dentro do Claude Code, R$ 37,90.", selo: "no ar",
       marcadores: ["comandos para imagem, campanha, marca e redes sociais", "pagamento único, garantia de 7 dias", "roda no computador, com conta paga do Claude"],
       cta: { texto: "Comprar", destino: "https://www.asaas.com/c/fecavsge96hcbkv4", nome: "Kit Core" } },
