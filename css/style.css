@@ -206,6 +206,8 @@ img { max-width: 100%; display: block; }
 }
 .foot__mail-row { margin-top: clamp(1.5rem, 4vw, 3rem); }
 .foot__zap { margin-top: 1.25rem; }
+.foot__acoes { margin-top: 1.25rem; display: flex; flex-wrap: wrap; gap: .75rem 1rem; }
+.foot__acoes .foot__zap { margin-top: 0; }
 .foot__mail {
   display: inline-block; max-width: 100%; font-weight: 800; letter-spacing: -.035em; line-height: 1.05;
   font-size: clamp(1.3rem, 3.6vw, 3rem); overflow-wrap: anywhere; text-decoration: none;
