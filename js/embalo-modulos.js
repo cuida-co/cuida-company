@@ -28,8 +28,7 @@
       { secao: "inicio", nome: "Início", icone: I.inicio, alias: ["mesa"] },
       { secao: "semana", nome: "Sua Semana", icone: I.semana },
       { secao: "demandas", nome: "Tarefas", icone: I.demandas },
-      { secao: "agenda", nome: "Agenda", icone: I.agenda },
-      { nome: "Embalo Pro", icone: I.casa, href: "/embalo/app/" } // o Embalo Pro: mesma aba, fora do #/bm
+      { secao: "agenda", nome: "Agenda", icone: I.agenda }
     ] },
     { id: "trabalho", rotulo: "embalo · trabalho", itens: [
       { secao: "projetos", nome: "Projetos", icone: I.projetos },
