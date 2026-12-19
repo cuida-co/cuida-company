@@ -341,6 +341,36 @@
   }
 
   /* ============================================================ Configurações */
+  /* ============================================================ Propósito (8 camadas, lidas de baixo pra cima) */
+  var CAMADAS = [
+    ["proposito", 8, "Propósito", "pra onde", "o que você quer da vida e o que você tá fazendo da vida"],
+    ["planos", 7, "Planos de vida", "o que você quer", "os objetivos e o sentimento que vem junto de cada um"],
+    ["corpo", 6, "Registro corporal", "o que o corpo guarda", "a sensação física que aparece junto do gatilho"],
+    ["mindset", 5, "Mindset", "o que você acredita", "a frase de escassez que você repete e a de abundância que entra no lugar"],
+    ["cla", 4, "Padrão herdado", "o que se repete", "o padrão que atravessa gerações e a narrativa reescrita"],
+    ["blindagens", 3, "Blindagens", "o que trava", "os mecanismos que aparecem quando a coisa aperta"],
+    ["ferida", 2, "Ferida primária", "a raiz", "a necessidade que foi mais negligenciada"],
+    ["crencas", 1, "Mapa de crenças", "de onde vem", "a frase que você ouviu, o que entendeu dela e a crença que ficou"]
+  ];
+  function viewProposito(k) {
+    var pr = Object.assign({}, ws(k).proposito || {});
+    var out = [cabeca(k, "ritmo & vida · sete camadas, lidas de baixo pra cima", "Propósito")];
+    var vazia = CAMADAS.slice().reverse().filter(function (c) { return !String(pr[c[0]] || "").trim(); })[0];
+    out.push(proxima(k, vazia ? "próxima camada · " + vazia[1] : "camadas", vazia ? vazia[2] + ": " + vazia[4] : "Todas preenchidas. Relê de baixo pra cima."));
+    out.push(k.el("div", { class: "emb-r-camadas" }, CAMADAS.map(function (c) {
+      var ta = k.el("textarea", { class: "bm-textarea", rows: "3", placeholder: c[4], "aria-label": c[2] });
+      ta.value = pr[c[0]] || "";
+      var tm = null;
+      ta.addEventListener("input", function () {
+        clearTimeout(tm);
+        tm = setTimeout(function () { var atual = Object.assign({}, ws(k).proposito || {}); atual[c[0]] = ta.value; grava(k, { proposito: atual }); }, 400);
+      });
+      return painel(k, c[1] + " · " + c[2], k.el("span", { class: "bm-mono bm-muted", text: c[3] }), [ta]);
+    })));
+    out.push(k.el("p", { class: "bm-mono bm-faint", text: "salva sozinho enquanto você escreve." }));
+    return out;
+  }
+
   function viewConfig(k) {
     var cfg = Object.assign({}, k.estado && k.estado.config || {});
     var tema = k.temaAtual ? k.temaAtual() : "claro";
@@ -355,6 +385,13 @@
         await k.recarregar("Salvo. O indicador da semana já usa o teto novo.");
       }).then(function () { btSalva.disabled = false; });
     });
+    var inNome = k.el("input", { class: "bm-input", value: ws(k).nome || "", placeholder: "como você quer ser chamada", autocomplete: "given-name" });
+    var btNome = botao(k, "Salvar nome", "bm-btn--primario", function () {
+      grava(k, { nome: inNome.value.trim() });
+      k.notifica("Nome salvo.");
+      k.pintar();
+    });
+    out.push(painel(k, "Seu nome", null, [k.campo("nome que aparece no Início", inNome), k.el("div", { class: "emb-r-acoes emb-r-acoes--fim" }, [btNome])]));
     out.push(proxima(k, "tema", tema === "escuro" ? "Escuro estúdio ligado" : "Claro editorial ligado", [
       pills(k, [["claro", "Claro editorial"], ["escuro", "Escuro estúdio"]], tema, function (t) { if (k.aplicaTema) { k.aplicaTema(t); k.pintar(); } }, "tema")
     ]));
@@ -443,6 +480,7 @@
     return b;
   }
 
+  EMB.registrar("proposito", viewProposito);
   EMB.registrar("rotina", viewRotina);
   EMB.registrar("visao", viewVisao);
   EMB.registrar("dados", viewDados);

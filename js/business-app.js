@@ -1518,9 +1518,6 @@
       el("div", { class: "bm-crumb" }, [
         btMenu,
         lockup,
-        el("span", { class: "bm-faint bm-crumb__opc", text: "/" }),
-        el("span", { class: "bm-mono bm-crumb__opc", text: "embalo" }),
-        el("span", { class: "bm-faint", text: "/" }),
         el("strong", { class: "bm-crumb__titulo", text: titulos[sec] || "Início" }),
         el("span", { class: "bm-tag bm-crumb__opc", text: API.modo === "local" ? "LOCAL" : "SUPABASE" })
       ]),

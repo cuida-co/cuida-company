@@ -705,7 +705,7 @@
         { id: "saude", nome: "Saúde & Energia", pct: 0, ideias: "", metas: [] }
       ],
       wb: { tool: "liso", color: "#0A0A0A", size: 4, noiseDensity: 30, bgMode: "pontilhado", boards: [], activeBoardId: null },
-      brainByClient: {}, scripts: [], carouselSlides: [], notes: [], atualizado_em: null
+      brainByClient: {}, scripts: [], carouselSlides: [], notes: [], nome: "", proposito: {}, atualizado_em: null
     };
   }
   function carregarWorkspace() {
