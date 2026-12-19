@@ -694,18 +694,18 @@
   var WS_KEY = "cuida-embalo-ws-v1";
   function wsPadrao() {
     return {
-      v: 1, moodByDay: {}, selectedDay: hojeIso(), pomodoro: { seconds: 1500, streakDays: 0 },
+      v: 1, moodByDay: {}, selectedDay: hojeIso(), pomodoro: { seconds: 1500, streakDays: 0 }, pomoMinimizado: false,
       bigThreeIds: [], quickTasks: [], agendaItems: [],
       bigThreeDia: null, diaFechado: null, puxarMais: null, voltaEm: {}, passos: {}, pomoPorTarefa: {},
       semana: { mode: "organizada", q1: "", q2: "", q3: "", photos: [] },
-      projectExtras: {}, routines: { manha: [], noite: [], semanal: [] }, habitRows: [],
+      projectExtras: {}, routines: { manha: [], noite: [], semanal: [] }, habitRows: [], rotinaDias: {},
       visionPhotos: [], lifeAreas: [
         { id: "negocios", nome: "Negócios & Cuida", pct: 0, ideias: "", metas: [] },
         { id: "criatividade", nome: "Criatividade & Marca", pct: 0, ideias: "", metas: [] },
         { id: "saude", nome: "Saúde & Energia", pct: 0, ideias: "", metas: [] }
       ],
       wb: { tool: "liso", color: "#0A0A0A", size: 4, noiseDensity: 30, bgMode: "pontilhado", boards: [], activeBoardId: null },
-      brainByClient: {}, scripts: [], carouselSlides: [], notes: [], atualizado_em: null
+      brainByClient: {}, scripts: [], carouselSlides: [], notes: [], nome: "", proposito: {}, atualizado_em: null
     };
   }
   function carregarWorkspace() {

@@ -17,6 +17,7 @@
     comercial: '<path d="M3 17 9 11l4 4 8-8"/><path d="M16 7h5v5"/>',
     caixa: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>',
     rotina: '<path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v4h4"/><path d="M12 8v4l3 2"/>',
+    proposito: '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/>',
     visao: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
     dados: '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
     config: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
@@ -28,10 +29,9 @@
       { secao: "inicio", nome: "Início", icone: I.inicio, alias: ["mesa"] },
       { secao: "semana", nome: "Sua Semana", icone: I.semana },
       { secao: "demandas", nome: "Tarefas", icone: I.demandas },
-      { secao: "agenda", nome: "Agenda", icone: I.agenda },
-      { nome: "Embalo Pro", icone: I.casa, href: "/embalo/app/" } // o Embalo Pro: mesma aba, fora do #/bm
+      { secao: "agenda", nome: "Agenda", icone: I.agenda }
     ] },
-    { id: "trabalho", rotulo: "embalo · trabalho", itens: [
+    { id: "trabalho", rotulo: "trabalho", itens: [
       { secao: "projetos", nome: "Projetos", icone: I.projetos },
       { secao: "conteudo", nome: "Conteúdo", icone: I.studio },
       { secao: "whiteboard", nome: "Whiteboard", icone: I.whiteboard },
@@ -39,6 +39,7 @@
       { secao: "caixa", nome: "Métricas", icone: I.caixa }
     ] },
     { id: "ritmo", rotulo: "ritmo & vida", itens: [
+      { secao: "proposito", nome: "Propósito", icone: I.proposito },
       { secao: "rotina", nome: "Rotina", icone: I.rotina },
       { secao: "visao", nome: "Visão 26/27", icone: I.visao }
     ] },
@@ -50,7 +51,7 @@
   var TITULOS = {
     inicio: "Início", mesa: "Início", semana: "Sua semana", demandas: "Tarefas & demandas", agenda: "Agenda",
     projetos: "Projetos & clientes", conteudo: "Conteúdo · Studio", whiteboard: "Whiteboard", comercial: "Comercial & cobranças", caixa: "Caixa & métricas",
-    rotina: "Rotina", visao: "Visão 26/27", dados: "Dados & roadmap", config: "Configurações"
+    proposito: "Propósito", rotina: "Rotina", visao: "Visão 26/27", dados: "Dados & roadmap", config: "Configurações"
   };
 
   /* ============================================================ Datas */
@@ -226,7 +227,13 @@
   function pintaPomo() {
     var k = kitPomo; if (!k) return;
     var bar = document.getElementById("emb-pomo-bar");
-    if (!pomo.tarefaId) { if (bar) bar.remove(); return; }
+    // na Home o pomodoro mora no cartão (ou no reloginho do topo), igual ao pessoal: sem barra flutuante
+    var naHome = document.getElementById("ehm");
+    if (naHome) {
+      ["ehm-pomo-tempo", "ehm-relogio-tempo"].forEach(function (id) { var t = document.getElementById(id); if (t) t.textContent = fmtPomo(pomo.restante); });
+      naHome.querySelectorAll(".ehm-anel__cor").forEach(function (c) { var tot = +c.parentNode.dataset.c; c.setAttribute("stroke-dashoffset", (tot * (1 - pomo.restante / 1500)).toFixed(2)); });
+    }
+    if (!pomo.tarefaId || naHome) { if (bar) bar.remove(); return; }
     if (!bar) {
       bar = k.el("div", { id: "emb-pomo-bar", class: "emb-pomo-bar", role: "group", "aria-label": "foco em andamento" }, [
         k.el("span", { class: "bm-mono bm-faint", text: "focando" }),
@@ -275,11 +282,11 @@
 
   /* ============================================================ Carinhas (Como você tá?) */
   var HUMORES = [
-    [1, "pesada", "M8 17c1.2-1.6 2.5-2.2 4-2.2s2.8.6 4 2.2", '<path d="M8 9.5l2 1M16 9.5l-2 1"/>'],
-    [2, "cansada", "M8.5 16.2c1-.6 2.2-.9 3.5-.9s2.5.3 3.5.9", '<path d="M8 10h2.4M13.6 10H16"/>'],
+    [1, "péssimo", "M8 17c1.2-1.6 2.5-2.2 4-2.2s2.8.6 4 2.2", '<path d="M8 9.5l2 1M16 9.5l-2 1"/>'],
+    [2, "ruim", "M8.5 16.2c1-.6 2.2-.9 3.5-.9s2.5.3 3.5.9", '<path d="M8 10h2.4M13.6 10H16"/>'],
     [3, "ok", "M8.5 15.5h7", ""],
     [4, "bem", "M8.5 14.5c1 1.3 2.2 1.9 3.5 1.9s2.5-.6 3.5-1.9", ""],
-    [5, "no embalo", "M7.8 13.8c1.1 2 2.5 3 4.2 3s3.1-1 4.2-3Z", '<path d="M8.6 9.2c.5-.7 1.3-.7 1.8 0M13.6 9.2c.5-.7 1.3-.7 1.8 0"/>']
+    [5, "ótimo", "M7.8 13.8c1.1 2 2.5 3 4.2 3s3.1-1 4.2-3Z", '<path d="M8.6 9.2c.5-.7 1.3-.7 1.8 0M13.6 9.2c.5-.7 1.3-.7 1.8 0"/>']
   ];
   function carinha(k, h) {
     var olhos = h[3] || '<circle cx="9.5" cy="10" r=".9" fill="currentColor"/><circle cx="14.5" cy="10" r=".9" fill="currentColor"/>';
@@ -621,7 +628,7 @@
   /* ============================================================ Hábitos compactos */
   function blocoHabitos(k) {
     var w = ws(k), seg = segunda(hoje()), dias = [0, 1, 2, 3, 4, 5, 6].map(function (n) { return soma(seg, n); });
-    var linhas = (w.habitRows || []).map(function (hb) {
+    var linhas = (w.habitRows || []).filter(function (hb) { return !hb.arquivado; }).map(function (hb) {
       return k.el("div", { class: "emb-m-hab__linha" }, [k.el("span", { class: "emb-m-hab__nome", text: hb.nome })].concat(dias.map(function (d) {
         var on = !!(hb.dias && hb.dias[d]);
         var b = k.el("button", { type: "button", class: "emb-m-hab__dia" + (on ? " is-on" : "") + (d === hoje() ? " is-hoje" : ""), "aria-pressed": String(on), "aria-label": hb.nome + ", " + diaCurto(d) });
@@ -676,89 +683,230 @@
   /* ---- Home no desenho do Embalo (cabeçalho, semana, captura, Big Three, agenda | humor, frentes, hábitos) ---- */
   var MESES_LONGO = MESES, DIAS_LONGO = ["domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"];
   function hCard(k, filhos, cls) { return k.el("section", { class: "emb-h-card " + (cls || "") }, filhos); }
+  /* ---- porta fiel da Home do app pessoal (Ether): mesma ordem, textos e estados; paleta Cuida em css/embalo-home.css ---- */
+  var DATA_LONGA_SEM = ["domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"];
+  var SEM_CURTO = ["seg", "ter", "qua", "qui", "sex", "sáb", "dom"];
+  // as mesmas carinhas de traço do pessoal (Humor.tsx), na ordem ótimo → péssimo; valor 1..5 é o mesmo moodByDay
+  var HM_PESSOAL = [[5, "ótimo"], [4, "bem"], [3, "ok"], [2, "ruim"], [1, "péssimo"]];
+  var HM_BOCA = { 5: "M7 13.5h10a5 5 0 0 1-10 0Z", 4: "M7.5 14c1.2 1.8 2.8 2.6 4.5 2.6s3.3-.8 4.5-2.6", 3: "M8 15h8", 2: "M8 16.4c1.1-1.4 2.5-2 4-2s2.9.6 4 2", 1: "M7.5 17.2c1.2-2.4 2.8-3.4 4.5-3.4s3.3 1 4.5 3.4" };
+  function hCarinha(k, v) {
+    var olhos = v === 1 ? '<path d="m7.4 8 2.6 2.6M10 8l-2.6 2.6M14 8l2.6 2.6M16.6 8 14 10.6"/>'
+      : v === 5 ? '<path d="M7.3 9.6c.8-1.1 2-1.1 2.8 0M13.9 9.6c.8-1.1 2-1.1 2.8 0"/>'
+      : '<path d="M8.7 9.3h.01M15.3 9.3h.01" stroke-width="2.4"/>';
+    var s = k.svg('<circle cx="12" cy="12" r="10.2"/>' + olhos + '<path d="' + HM_BOCA[v] + '"/>', 20);
+    s.setAttribute("stroke-width", "1.6"); s.setAttribute("stroke-linecap", "round"); s.setAttribute("stroke-linejoin", "round");
+    return s;
+  }
+  function hAnel(k, frac, size, sw) {
+    var r = (24 - sw) / 2, c = 2 * Math.PI * r, f = Math.max(0, Math.min(1, frac));
+    var s = k.svg('<circle class="ehm-anel__trilho" cx="12" cy="12" r="' + r + '" stroke-width="' + sw + '"/>' +
+      '<circle class="ehm-anel__cor" cx="12" cy="12" r="' + r + '" stroke-width="' + sw + '" stroke-linecap="round" stroke-dasharray="' + c.toFixed(2) + '" stroke-dashoffset="' + (c * (1 - f)).toFixed(2) + '" transform="rotate(-90 12 12)"/>', size);
+    s.setAttribute("class", "ehm-anel"); s.dataset.c = c.toFixed(2);
+    return s;
+  }
+  function hStreak(k) {
+    var p = Object.assign({ streakDays: 0 }, ws(k).pomodoro || {});
+    return (p.ultimoDia === hoje() || p.ultimoDia === soma(hoje(), -1)) ? (p.streakDays || 0) : 0;
+  }
+  function hMinimiza(k, v) { grava(k, { pomoMinimizado: v }); k.pintar(); }
+  function hAcaoPomo(k) {
+    if (pomo.tarefaId) { pomo.rodando ? pausaPomo() : rodaPomo(kitPomo || k); pintaPomo(); k.pintar(); return; }
+    var alvo = itensFoco(k).filter(function (x) { return !x.feita; })[0];
+    iniciaPomo(k, alvo || { id: "livre", titulo: "foco livre" });
+    k.pintar();
+  }
+  // PomodoroCard: anel + tempo + o que está em foco; setas recolhem no reloginho do topo
   function hPomo(k) {
-    var itens = itensFoco(k), alvo = itens.filter(function (x) { return !x.feita; })[0];
-    var b = k.el("button", { type: "button", class: "emb-h-pill" + (pomo.rodando ? " is-on" : ""), "aria-label": pomo.tarefaId ? (pomo.rodando ? "pausar foco" : "continuar foco") : "focar 25 minutos", title: alvo ? "focar 25 min em " + alvo.titulo : "escolhe um foco primeiro", text: fmtPomo(pomo.restante) });
-    b.addEventListener("click", function () {
-      if (pomo.tarefaId) { pomo.rodando ? pausaPomo() : rodaPomo(kitPomo || k); pintaPomo(); }
-      else if (alvo) iniciaPomo(k, alvo);
-      else { k.notifica("Põe uma tarefa no foco do dia primeiro."); return; }
-      k.pintar();
-    });
+    var detalhe = pomo.tarefaId ? (pomo.titulo || "foco livre") : ((itensFoco(k).filter(function (x) { return !x.feita; })[0] || {}).titulo || "foco livre");
+    var filhos = [
+      hAnel(k, pomo.restante / 1500, 40, 3.5),
+      k.el("div", { class: "ehm-pomo__txt" }, [
+        k.el("p", { class: "ehm-pomo__tempo", id: "ehm-pomo-tempo", "aria-live": "off", text: fmtPomo(pomo.restante) }),
+        k.el("p", { class: "ehm-pomo__det", text: detalhe })
+      ]),
+      botao(k, "", "ehm-pomo__min", function () { hMinimiza(k, true); }, { "aria-label": "minimizar pomodoro" })
+    ];
+    filhos[2].appendChild(k.svg('<path d="m6 17 5-5-5-5M13 17l5-5-5-5"/>', 16));
+    if (pomo.tarefaId) {
+      var st = botao(k, "", "ehm-pomo__parar", function () { paraPomo(k, true); k.pintar(); }, { "aria-label": "parar pomodoro" });
+      st.appendChild(k.svg('<rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor" stroke="none"/>', 13));
+      filhos.push(st);
+    }
+    var pl = botao(k, "", "ehm-pomo__play", function () { hAcaoPomo(k); }, { "aria-label": pomo.rodando ? "pausar pomodoro" : pomo.tarefaId ? "retomar pomodoro" : "começar pomodoro" });
+    pl.appendChild(k.svg(pomo.rodando ? '<rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor" stroke="none"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor" stroke="none"/>' : '<path d="M8 5.5v13l10-6.5z" fill="currentColor" stroke="none"/>', 14));
+    filhos.push(pl);
+    var card = k.el("div", { class: "ehm-pomo", id: "ehm-pomo" }, filhos);
+    // arrastar pro lado recolhe, igual ao pessoal
+    var x0 = null;
+    card.addEventListener("pointerdown", function (e) { if (e.target.closest("button")) return; x0 = e.clientX; });
+    card.addEventListener("pointermove", function (e) { if (x0 === null) return; var dx = Math.max(0, e.clientX - x0); card.style.transform = "translateX(" + dx + "px)"; card.style.opacity = String(1 - Math.min(dx / 240, .6)); });
+    function solta(e) { if (x0 === null) return; var dx = e.clientX - x0; x0 = null; card.style.transform = ""; card.style.opacity = ""; if (dx > 90) hMinimiza(k, true); }
+    card.addEventListener("pointerup", solta); card.addEventListener("pointercancel", function () { x0 = null; card.style.transform = ""; card.style.opacity = ""; });
+    return card;
+  }
+  function hReloginho(k) {
+    var b = k.el("button", { type: "button", class: "ehm-relogio", "aria-label": "pomodoro: foco, " + fmtPomo(pomo.restante) + (pomo.rodando ? "" : ", parado") + " — abrir" }, [
+      hAnel(k, pomo.restante / 1500, 18, 2.5), k.el("span", { id: "ehm-relogio-tempo", text: fmtPomo(pomo.restante) })
+    ]);
+    b.addEventListener("click", function () { hMinimiza(k, false); });
     return b;
   }
+  // CaptureBox: textarea que cresce, microfone, seta; Enter guarda no foco do dia (o Pro não tem a etapa de classificar)
   function hCaptura(k) {
-    var input = k.el("input", { class: "emb-h-cap__in", id: "emb-captura", placeholder: "o que tá na sua cabeça? (Enter salva nas prioridades de hoje)", "aria-label": "captura rápida", autocomplete: "off" });
+    var caixa = k.el("div", { class: "ehm-cap" });
+    var input = k.el("textarea", { class: "ehm-cap__in", id: "emb-captura", rows: "1", placeholder: "o que tá na sua cabeça?", "aria-label": "o que tá na sua cabeça?" });
+    var env = k.el("button", { type: "submit", class: "ehm-cap__env", "aria-label": "continuar", disabled: "" }, [k.svg('<path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/>', 18)]);
+    function cresce() { input.style.height = "auto"; input.style.height = Math.min(input.scrollHeight, 160) + "px"; env.disabled = !input.value.trim(); }
     function guardar() {
       var t = input.value.trim(); if (!t) { input.focus(); return; }
-      if (!guardaAnotacao(k, t, true)) k.notifica("O foco já tem 3. Ficou guardado em Tarefas.");
-      k.pintar(); var n = document.getElementById("emb-captura"); if (n) n.focus();
+      var foi = guardaAnotacao(k, t, true);
+      caixa.className = "ehm-cap is-ok"; caixa.innerHTML = "";
+      caixa.appendChild(k.el("div", { class: "ehm-cap__ok" }, [
+        k.el("span", { class: "ehm-cap__okico" }, [k.svg('<path d="m5 12.5 4.5 4.5L19 7.5"/>', 22)]),
+        k.el("p", { text: foi ? "guardado em hoje · foco do dia" : "o foco já tem 3 · guardado em tarefas" })
+      ]));
+      setTimeout(function () { k.pintar(); var n = document.getElementById("emb-captura"); if (n) n.focus(); }, 900);
     }
-    input.addEventListener("keydown", function (ev) { if (ev.key === "Enter") { ev.preventDefault(); guardar(); } });
-    var filhos = [input];
+    input.addEventListener("input", cresce);
+    input.addEventListener("keydown", function (ev) { if (ev.key === "Enter" && !ev.shiftKey) { ev.preventDefault(); guardar(); } });
+    var form = k.el("form", { class: "ehm-cap__form" }, [input]);
+    form.addEventListener("submit", function (ev) { ev.preventDefault(); guardar(); });
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (SR) {
-      var mic = k.el("button", { type: "button", class: "emb-h-cap__mic", "aria-label": "falar em vez de digitar" }, [k.svg('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>', 20)]);
+      var mic = k.el("button", { type: "button", class: "ehm-cap__mic", "aria-label": "falar as tarefas" }, [k.svg('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>', 19)]);
       mic.addEventListener("click", function () {
         var r = new SR(); r.lang = "pt-BR"; r.interimResults = false;
         mic.classList.add("is-on");
-        r.onresult = function (e) { input.value = (input.value ? input.value + " " : "") + e.results[0][0].transcript; input.focus(); };
+        r.onresult = function (e) { input.value = (input.value ? input.value + " " : "") + e.results[0][0].transcript; cresce(); input.focus(); };
         r.onend = function () { mic.classList.remove("is-on"); };
         try { r.start(); } catch (e) { mic.classList.remove("is-on"); }
       });
-      filhos.push(mic);
+      form.appendChild(mic);
     }
-    var env = k.el("button", { type: "button", class: "emb-h-cap__env", "aria-label": "salvar nas prioridades de hoje" }, [k.svg('<path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/>', 20)]);
-    env.addEventListener("click", guardar);
-    filhos.push(env);
-    return k.el("div", { class: "emb-h-cap" }, filhos);
+    form.appendChild(env);
+    caixa.appendChild(form);
+    return caixa;
   }
-  function hBig(k) {
-    var w = ws(k), itens = itensFoco(k), projs = {};
+  // FaixaNumeros: três números do dia
+  function hNumeros(k) {
+    var its = itensFoco(k), feitos = its.filter(function (x) { return x.feita; }).length;
+    var ativos = (k.estado.projetos || []).filter(function (p) { return p.status === "ativo"; }).length;
+    var nums = [[its.length ? feitos + "/" + its.length : "—", "feitos hoje"], [String(hStreak(k)), "sequência"], [String(ativos), "projetos ativos"]];
+    return k.el("section", { class: "ehm-nums", "aria-label": "Números do dia" }, nums.map(function (n) {
+      return k.el("div", { class: "ehm-bloco ehm-num" }, [k.el("p", { class: "ehm-num__v", text: n[0] }), k.el("p", { class: "ehm-num__r", text: n[1] })]);
+    }));
+  }
+  // ChecagemDoDia: o card escuro, até três coisas atrasadas ou de hoje
+  function hChecagem(k) {
+    var h = hoje();
+    var foco = demandasAbertas(k).filter(function (d) { return d.prazo && d.prazo <= h; })
+      .sort(function (a, b) { return String(a.prazo).localeCompare(String(b.prazo)); }).slice(0, 3).map(function (d) { return d.titulo; });
+    var ico = k.svg('<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>', 13);
+    return k.el("section", { class: "ehm-checa", "aria-label": "Checagem do dia" }, [
+      k.el("p", { class: "ehm-kicker ehm-kicker--claro" }, [ico, k.el("span", { text: "foco do dia" })]),
+      foco.length ? k.el("ul", { class: "ehm-checa__lista" }, foco.map(function (f) { return k.el("li", {}, [k.el("i", { "aria-hidden": "true" }), k.el("span", { text: f })]); }))
+        : k.el("p", { class: "ehm-checa__vazio", text: "nada atrasado e nada marcado pra hoje. escreve na captura o que importa e ele entra aqui." })
+    ]);
+  }
+  // TaskRow
+  function hLinha(k, it, sub) {
+    var chk = k.el("button", { type: "button", class: "ehm-row__chk" + (it.feita ? " is-on" : ""), "aria-label": (it.feita ? "desmarcar " : "concluir ") + it.titulo }, [k.el("span", {}, [k.svg('<path d="m5 12.5 4.5 4.5L19 7.5"/>', 13)])]);
+    chk.addEventListener("click", function () { falha(k, function () { return marcaItem(k, it, !it.feita); }); });
+    var corpo = k.el("button", { type: "button", class: "ehm-row__corpo", disabled: it.dem ? null : "" }, [
+      k.el("p", { class: "ehm-row__tit", text: it.titulo }), sub ? k.el("p", { class: "ehm-row__sub", text: sub }) : null
+    ]);
+    if (it.dem) corpo.addEventListener("click", function () { k.modalDemanda(it.dem); });
+    var tira = botao(k, "", "ehm-row__x", function () { alternaBig(k, it.id); k.pintar(); }, { "aria-label": "tirar do foco: " + it.titulo, title: "tirar do foco" });
+    tira.appendChild(k.svg('<path d="M7 7l10 10M17 7 7 17"/>', 14));
+    return k.el("div", { class: "ehm-row" + (it.feita ? " is-feita" : "") + (pomo.tarefaId === it.id ? " is-focando" : "") }, [chk, corpo, tira]);
+  }
+  // seção "Hoje": o foco do dia (Big Three) com o mesmo cabeçalho, vazio e "dia fechado" do pessoal
+  function hHoje(k) {
+    var itens = itensFoco(k), projs = {};
     (k.estado.projetos || []).forEach(function (p) { projs[p.id] = p.titulo || p.nome; });
-    var feitos = itens.filter(function (x) { return x.feita; }).length;
-    var rows = itens.map(function (it) {
-      var sub = it.sub || (it.dem && (projs[it.dem.projeto_id] || it.dem.area || it.dem.projeto)) || (it.q ? "anotado hoje" : "");
-      var chk = k.el("button", { type: "button", class: "emb-h-chk" + (it.feita ? " is-on" : ""), role: "checkbox", "aria-checked": String(it.feita), "aria-label": "concluir: " + it.titulo });
-      chk.addEventListener("click", function () { falha(k, function () { return marcaItem(k, it, !it.feita); }); });
-      var tit = it.dem ? k.el("button", { type: "button", class: "emb-h-big__tit", text: it.titulo }) : k.el("span", { class: "emb-h-big__tit", text: it.titulo });
-      if (it.dem) tit.addEventListener("click", function () { k.modalDemanda(it.dem); });
-      var tira = botao(k, "×", "emb-h-big__x", function () { alternaBig(k, it.id); k.pintar(); }, { "aria-label": "tirar do foco: " + it.titulo, title: "tirar do foco" });
-      return k.el("li", { class: "emb-h-big__item" + (it.feita ? " is-feita" : "") + (pomo.tarefaId === it.id ? " is-focando" : "") }, [
-        chk, k.el("div", { class: "emb-h-big__corpo" }, [tit, sub ? k.el("span", { class: "emb-h-big__sub", text: sub }) : null]), tira
-      ]);
-    });
-    var corpo = [k.el("div", { class: "emb-h-big__cab" }, [
-      k.el("div", {}, [k.el("span", { class: "emb-h-kicker", text: "foco do dia · big three" }), k.el("h2", { class: "emb-h-tit", text: "o que move o dia hoje." })]),
-      k.el("span", { class: "emb-h-cont", text: feitos + "/" + Math.max(itens.length, 3) })
-    ])];
-    if (rows.length) corpo.push(k.el("ul", { class: "emb-h-big" }, rows));
+    var feitos = itens.filter(function (x) { return x.feita; }).length, fechado = itens.length > 0 && feitos === itens.length;
+    var filhos = [k.el("div", { class: "ehm-sec__cab" }, [k.el("h2", { class: "ehm-h2", text: "Hoje" }), itens.length ? k.el("span", { class: "ehm-cont", text: feitos + " de " + itens.length }) : null])];
+    if (!itens.length) filhos.push(k.el("div", { class: "ehm-vazio", text: "nada marcado pra hoje. escreve ali em cima o que tá ocupando sua cabeça." }));
+    else {
+      var pilha = k.el("div", { class: "ehm-pilha" });
+      if (fechado) pilha.appendChild(k.el("div", { class: "ehm-fechado" }, [
+        k.el("span", { class: "ehm-fechado__ico" }, [k.svg('<path d="m5 12.5 4.5 4.5L19 7.5"/>', 18)]),
+        k.el("p", { text: "dia fechado: " + feitos + " de " + itens.length + " feitos." })
+      ]));
+      pilha.appendChild(k.el("div", { class: "ehm-lista" }, itens.map(function (it) {
+        return hLinha(k, it, it.sub || (it.dem && (projs[it.dem.projeto_id] || it.dem.area || it.dem.projeto)) || (it.q ? "anotado hoje" : ""));
+      })));
+      filhos.push(pilha);
+    }
+    // o Pro sugere o que pôr no foco enquanto tem vaga (puxado das demandas)
     if (itens.length < 3) {
       var sug = sugestoes(k, 3 - itens.length);
-      if (sug.length) corpo.push(k.el("ul", { class: "emb-h-big emb-h-big--sug" }, sug.map(function (d) {
-        var add = k.el("button", { type: "button", class: "emb-h-chk emb-h-chk--add", "aria-label": "pôr no foco: " + d.titulo, text: "+" });
-        add.addEventListener("click", function () { if (alternaBig(k, d.id)) k.pintar(); });
-        return k.el("li", { class: "emb-h-big__item is-sug" }, [add, k.el("div", { class: "emb-h-big__corpo" }, [k.el("span", { class: "emb-h-big__tit", text: d.titulo }), k.el("span", { class: "emb-h-big__sub", text: "sugestão · toca no + pra pôr no foco" })])]);
+      if (sug.length) filhos.push(k.el("div", { class: "ehm-lista ehm-lista--sug", "aria-label": "sugestões pro foco" }, sug.map(function (d) {
+        var add = botao(k, "", "ehm-row__chk ehm-row__chk--add", function () { if (alternaBig(k, d.id)) k.pintar(); }, { "aria-label": "pôr no foco: " + d.titulo });
+        add.appendChild(k.el("span", {}, [k.svg('<path d="M12 6v12M6 12h12"/>', 13)]));
+        return k.el("div", { class: "ehm-row is-sug" }, [add, k.el("div", { class: "ehm-row__corpo" }, [k.el("p", { class: "ehm-row__tit", text: d.titulo }), k.el("p", { class: "ehm-row__sub", text: "sugestão · toca no + pra pôr no foco" })])]);
       })));
     }
-    var dem = demandasAbertas(k), atr = dem.filter(atrasada).length, sem = dem.filter(function (d) { return !d.prazo; }).length;
-    corpo.push(k.el("div", { class: "emb-h-big__pe" }, [
-      k.el("span", { text: (atr || sem) ? [atr ? atr + " atrasadas" : "", sem ? sem + " sem data" : ""].filter(Boolean).join(" e ") + " ficaram na aba Tarefas pra manter a Home leve." : "Nada esperando em Tarefas." }),
-      k.el("a", { class: "emb-h-link", href: "#/bm/demandas", text: "Abrir Tarefas →" })
-    ]));
-    return hCard(k, corpo, "emb-h-foco");
+    var atr = demandasAbertas(k).filter(atrasada).filter(function (d) { return ws(k).bigThreeIds.indexOf(d.id) < 0; }).length;
+    if (atr) filhos.push(k.el("p", { class: "ehm-nota" }, [k.el("span", { text: atr + (atr === 1 ? " tarefa atrasada ficou" : " tarefas atrasadas ficaram") + " fora daqui. elas estão na aba " }), k.el("a", { href: "#/bm/demandas", text: "Tarefas" }), k.el("span", { text: "." })]));
+    return k.el("section", { class: "ehm-sec" }, filhos);
   }
+  // AgendaHoje: lista simples; os blocos locais do Pro continuam editáveis
   function hAgenda(k, sel) {
-    var its = itensDoDia(k, sel);
-    return hCard(k, [
-      k.el("div", { class: "emb-h-cardcab" }, [k.el("h2", { class: "emb-h-tit", text: sel === hoje() ? "agenda de hoje." : "agenda · " + diaCurto(sel) + "." }), k.el("a", { class: "emb-h-link", href: "#/bm/agenda", text: "Ver semana →" })]),
-      its.length ? k.el("div", { class: "emb-h-ag" }, its.map(function (it) { return linhaAgenda(k, it); }))
-        : k.el("div", { class: "emb-h-vazio" }, [k.el("span", { text: "Dia livre na agenda." }), botao(k, "+ bloco", "emb-h-btn", function () { modalBloco(k, null, sel); })])
-    ], "emb-h-agenda");
+    var its = itensDoDia(k, sel), agora = new Date(), hm = pad(agora.getHours()) + ":" + pad(agora.getMinutes());
+    var novo = botao(k, "+ bloco", "ehm-link", function () { modalBloco(k, null, sel); });
+    var lista = its.length ? k.el("ul", { class: "ehm-lista ehm-ag" }, its.map(function (it) {
+      var passou = sel < hoje() || (sel === hoje() && it.hora && it.hora < hm);
+      var li = k.el("li", { class: "ehm-ag__li" + (passou ? " is-passou" : "") }, [
+        k.el("span", { class: "ehm-ag__hora", text: it.hora || (it.tipo === "prazo" ? "prazo" : it.tipo === "marco" ? "marco" : "dia todo") }),
+        k.el("span", { class: "ehm-ag__tit", text: it.titulo })
+      ]);
+      if (it.tipo === "bloco" || it.dem) {
+        li.classList.add("is-clicavel"); li.tabIndex = 0; li.setAttribute("role", "button");
+        var abre = function () { if (it.dem) k.modalDemanda(it.dem); else modalBloco(k, it.ref); };
+        li.addEventListener("click", abre);
+        li.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); abre(); } });
+      }
+      return li;
+    })) : k.el("div", { class: "ehm-vazio", text: "nenhum evento " + (sel === hoje() ? "hoje" : "neste dia") + "." });
+    return k.el("section", { class: "ehm-sec" }, [
+      k.el("div", { class: "ehm-sec__cab" }, [k.el("h2", { class: "ehm-h2", text: sel === hoje() ? "Agenda de hoje" : "Agenda · " + diaCurto(sel) }), novo]),
+      lista
+    ]);
   }
+  // SemanaStrip: seg a dom; dia futuro não abre
+  function hSemana(k, sel) {
+    var w = ws(k), h = hoje(), seg = segunda(h), marc = {};
+    (w.agendaItems || []).forEach(function (a) { marc[a.dia] = 1; });
+    Object.keys(w.moodByDay || {}).forEach(function (d) { marc[d] = 1; });
+    (w.quickTasks || []).forEach(function (q) { if (q.feita && q.feitaEm) marc[q.feitaEm] = 1; });
+    return k.el("div", { class: "ehm-semana", role: "group", "aria-label": "dias desta semana" }, [0, 1, 2, 3, 4, 5, 6].map(function (n) {
+      var d = soma(seg, n), dt = deIso(d), ativo = d === sel;
+      var b = k.el("button", { type: "button", class: "ehm-dia" + (ativo ? " is-sel" : "") + (d === h ? " is-hoje" : ""), "aria-pressed": String(ativo),
+        "aria-label": DATA_LONGA_SEM[dt.getDay()] + ", " + dt.getDate() + " de " + MESES[dt.getMonth()] + (marc[d] ? ", com registro" : ""), disabled: d > h ? "" : null }, [
+        k.el("span", { class: "ehm-dia__sem", text: SEM_CURTO[n] }),
+        k.el("span", { class: "ehm-dia__num", text: String(dt.getDate()) }),
+        k.el("span", { class: "ehm-dia__ponto" + (marc[d] ? " is-on" : "") })
+      ]);
+      b.addEventListener("click", function () { grava(k, { selectedDay: d }); k.pintar(); });
+      return b;
+    }));
+  }
+  // "Como você tá?" compacto, uma linha
   function hHumor(k) {
-    var g = blocoHumorGrupo(k, false); g.classList.add("emb-h-humor");
-    return hCard(k, [k.el("span", { class: "emb-h-humor__q", text: "Como você tá?" }), g, k.el("a", { class: "emb-h-link emb-h-link--ink", href: "#/bm/rotina", text: "Rotina ›" })], "emb-h-humorcard");
+    var h = hoje(), atual = (ws(k).moodByDay || {})[h] || 0;
+    var grupo = k.el("div", { class: "ehm-humor", role: "group", "aria-label": "humor" }, HM_PESSOAL.map(function (hm) {
+      var b = k.el("button", { type: "button", class: "ehm-humor__bt" + (atual === hm[0] ? " is-on" : ""), "aria-pressed": String(atual === hm[0]), "aria-label": hm[1], title: hm[1] }, [hCarinha(k, hm[0])]);
+      b.addEventListener("click", function () {
+        var mb = Object.assign({}, ws(k).moodByDay || {});
+        if (mb[h] === hm[0]) delete mb[h]; else mb[h] = hm[0];
+        grava(k, { moodByDay: mb });
+        grupo.querySelectorAll("button").forEach(function (x) { var on = x === b && mb[h] === hm[0]; x.classList.toggle("is-on", on); x.setAttribute("aria-pressed", String(on)); });
+      });
+      return b;
+    }));
+    var rot = k.el("a", { class: "ehm-humor__rot", href: "#/bm/rotina" }, [k.el("span", { text: "Rotina" }), k.svg('<path d="m9 6 6 6-6 6"/>', 14)]);
+    return k.el("section", { class: "ehm-bloco ehm-humorcard" }, [k.el("div", { class: "ehm-humor__esq" }, [k.el("span", { class: "ehm-humor__q", text: "Como você tá?" }), grupo]), rot]);
   }
   function hFrentes(k) {
     var ativos = (k.estado.projetos || []).filter(function (p) { return p.status === "ativo"; }).length;
@@ -780,18 +928,24 @@
       linha("Studio de Conteúdo", stSub, st && st.ok && st.pendentes ? "em andamento" : "em dia", "is-andamento", "#/bm/conteudo")
     ], "emb-h-frentes");
   }
+  function EMB_ROT() { return window.CUIDA_EMBALO && window.CUIDA_EMBALO.rotina; }
   function hHabitos(k) {
     var w = ws(k), h = hoje(), dias = [5, 4, 3, 2, 1, 0].map(function (n) { return soma(h, -n); });
-    var rows = (w.habitRows || []).map(function (hb) {
+    // mesma lista e mesmo toque da Rotina (js/embalo-rotina.js): arquivado não aparece
+    var R = EMB_ROT();
+    var lista = R ? R.habitos(w) : (w.habitRows || []).filter(function (x) { return !x.arquivado; });
+    var rows = lista.map(function (hb) {
       var feito = !!(hb.dias && hb.dias[h]);
       var chk = k.el("button", { type: "button", class: "emb-h-chk emb-h-chk--p" + (feito ? " is-on is-ink" : ""), role: "checkbox", "aria-checked": String(feito), "aria-label": hb.nome + " hoje" });
       chk.addEventListener("click", function () {
-        grava(k, { habitRows: (ws(k).habitRows || []).map(function (x) {
-          if (x.id !== hb.id) return x; var nd = Object.assign({}, x.dias || {}); if (nd[h]) delete nd[h]; else nd[h] = true; return Object.assign({}, x, { dias: nd });
+        if (R) R.toggleHabito(k, hb.id, h);
+        else grava(k, { habitRows: (ws(k).habitRows || []).map(function (x) {
+          if (x.id !== hb.id) return x; var nd = Object.assign({}, x.dias || {}); if (nd[h]) delete nd[h]; else nd[h] = 1; return Object.assign({}, x, { dias: nd });
         }) });
         k.pintar();
       });
-      return k.el("li", { class: "emb-h-hab" + (feito ? " is-feita" : "") }, [chk, k.el("span", { class: "emb-h-hab__nome", text: hb.nome }),
+      var nomeHab = k.el("span", { class: "emb-h-hab__nome" }, [R ? R.iconeHabito(k, hb.nome, 15) : null, k.el("span", { text: hb.nome })].filter(Boolean));
+      return k.el("li", { class: "emb-h-hab" + (feito ? " is-feita" : "") }, [chk, nomeHab,
         k.el("span", { class: "emb-h-dots", "aria-label": "últimos 6 dias" }, dias.map(function (d) { return k.el("i", { class: hb.dias && hb.dias[d] ? "is-on" : "", title: diaCurto(d) }); }))]);
     });
     return hCard(k, [
@@ -799,25 +953,46 @@
       rows.length ? k.el("ul", { class: "emb-h-habs" }, rows) : k.el("div", { class: "emb-h-vazio" }, [k.el("span", { text: "Nenhum hábito ainda. Sem punição: põe um que você já faz." }), k.el("a", { class: "emb-h-btn", href: "#/bm/rotina", text: "+ hábito" })])
     ], "emb-h-habitos");
   }
+  var ehmMq = null;
   function viewInicio(k) {
     carregaStudio(k); kitPomo = kitPomo || k;
-    var hr = new Date().getHours(), saud = hr < 12 ? "bom dia" : hr < 18 ? "boa tarde" : "boa noite";
-    var nome = String((k.perfil && (k.perfil.nome || k.perfil.email)) || "mozi").split(/[@\s.]/)[0].toLowerCase() || "mozi";
-    if (nome === "admin" || nome === "local") nome = "mozi";
-    var dt = new Date(), w = ws(k), sel = w.selectedDay || hoje();
-    var p = Object.assign({ streakDays: 0 }, w.pomodoro || {});
-    var streak = (p.ultimoDia === hoje() || p.ultimoDia === soma(hoje(), -1)) ? (p.streakDays || 0) : 0;
-    var head = k.el("header", { class: "emb-h-head" }, [
-      k.el("div", {}, [
-        k.el("h1", { class: "emb-h-h1", tabindex: "-1" }, [saud + ", ", k.el("span", { class: "emb-m-acento", text: nome + "." })]),
-        k.el("p", { class: "emb-h-data", text: DIAS_LONGO[dt.getDay()] + ", " + dt.getDate() + " de " + MESES_LONGO[dt.getMonth()] + " · foco de decisão do dia" })
+    if (!ehmMq && window.matchMedia) {
+      ehmMq = window.matchMedia("(min-width: 1024px)");
+      var muda = function () { if (/^#\/bm\/inicio/.test(location.hash) && kitPomo) kitPomo.pintar(); };
+      if (ehmMq.addEventListener) ehmMq.addEventListener("change", muda); else if (ehmMq.addListener) ehmMq.addListener(muda);
+    }
+    var hr = new Date().getHours(), saud = hr < 12 ? "Bom dia" : hr < 18 ? "Boa tarde" : "Boa noite";
+    var w = ws(k), nome = String(w.nome || "").trim();
+    if (!nome) {
+      nome = String((k.perfil && (k.perfil.nome || k.perfil.email)) || "").split(/[@\s.]/)[0];
+      if (nome === "admin" || nome === "local") nome = "mozi";
+      nome = nome ? nome.charAt(0).toUpperCase() + nome.slice(1) : "";
+    }
+    var dt = new Date(), sel = w.selectedDay || hoje();
+    if (sel > hoje()) sel = hoje();
+    var minim = !!w.pomoMinimizado, streak = hStreak(k);
+    var direita = [];
+    if (minim) direita.push(hReloginho(k));
+    if (streak > 0) direita.push(k.el("span", { class: "ehm-streak", title: "dias seguidos com pelo menos um foco de 25 min", "aria-label": "sequência de " + streak + (streak === 1 ? " dia" : " dias") }, [
+      k.svg('<path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.6 1.2 2.5 2 2.5-.5-3 0-5.5 1-8Z" fill="currentColor"/>', 13), k.el("span", { text: String(streak) })
+    ]));
+    var head = k.el("header", { class: "ehm-head" }, [
+      k.el("div", { class: "ehm-head__txt" }, [
+        k.el("h1", { class: "ehm-h1", tabindex: "-1", text: saud + (nome ? ", " + nome : "") }),
+        k.el("p", { class: "ehm-data", text: DATA_LONGA_SEM[dt.getDay()].replace("-feira", "-feira") + ", " + dt.getDate() + " de " + MESES[dt.getMonth()] })
       ]),
-      k.el("div", { class: "emb-h-pills" }, [hPomo(k), k.el("span", { class: "emb-h-pill emb-h-pill--red", title: "dias seguidos com pelo menos um foco de 25 min", text: streak + "d" })])
+      direita.length ? k.el("div", { class: "ehm-head__dir" }, direita) : null
     ]);
-    var faixa = faixaSemana(k); faixa.classList.add("emb-h-faixa");
-    var esq = k.el("div", { class: "emb-h-col" }, [faixa, hCaptura(k), blocoVirada(k) || hBig(k), hAgenda(k, sel)]);
-    var dir = k.el("div", { class: "emb-h-col" }, [hHumor(k), hFrentes(k), hHabitos(k)]);
-    return [k.el("div", { class: "emb-h" }, [head, k.el("div", { class: "emb-h-grid" }, [esq, dir])])];
+    var captura = k.el("div", { class: "ehm-pilha" }, [hCaptura(k), minim ? null : hPomo(k)]);
+    var b = {
+      captura: captura, numeros: hNumeros(k), checagem: hChecagem(k), virada: blocoVirada(k), hoje: hHoje(k),
+      agenda: hAgenda(k, sel), semana: hSemana(k, sel), humor: hHumor(k), frentes: hFrentes(k), habitos: hHabitos(k)
+    };
+    function col(ids) { return ids.map(function (id) { return b[id]; }).filter(Boolean); }
+    var corpo = ehmMq && ehmMq.matches
+      ? [k.el("div", { class: "ehm-grid" }, [k.el("div", { class: "ehm-col" }, col(["captura", "numeros", "checagem", "virada", "hoje", "agenda", "semana"])), k.el("div", { class: "ehm-col" }, col(["humor", "frentes", "habitos"]))])]
+      : col(["captura", "numeros", "checagem", "semana", "agenda", "humor", "virada", "hoje", "frentes", "habitos"]);
+    return [k.el("div", { class: "ehm", id: "ehm" }, [head].concat(corpo))];
   }
 
   /* ============================================================ Tela: Sua Semana */
