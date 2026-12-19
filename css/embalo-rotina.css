@@ -1,0 +1,154 @@
+/* cuida: Rotina do Embalo Pro — mesma hierarquia da Rotina do Ether, paleta Cuida (branco, vermelho, preto). */
+.emb-ro {
+  --ro-marca: #C91C1C; --ro-tinta: #0A0A0A; --ro-pastel: rgba(201, 28, 28, .08); --ro-pastel-forte: rgba(201, 28, 28, .16);
+  max-width: 672px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; padding-bottom: 32px; color: var(--bm-txt);
+}
+body[data-bm-tema="escuro"] .emb-ro, body[data-emb-tema="escuro"] .emb-ro { --ro-tinta: var(--bm-txt); --ro-pastel: rgba(201, 28, 28, .14); --ro-pastel-forte: rgba(201, 28, 28, .28); }
+.emb-ro button { font: inherit; color: inherit; cursor: pointer; background: none; border: 0; padding: 0; }
+.emb-ro button:disabled { cursor: default; }
+.emb-ro :focus-visible { outline: 2px solid var(--ro-marca); outline-offset: 2px; }
+.emb-ro svg { flex: none; }
+
+.emb-ro-head { padding-top: 4px; }
+.emb-ro-h1 { margin: 0; font: 800 30px/1.1 var(--bm-sans); letter-spacing: -.02em; color: var(--ro-tinta); }
+.emb-ro-sub { margin: 4px 0 0; font-size: 13px; color: var(--bm-txt-2); }
+
+.emb-ro-visao { display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--ro-pastel); }
+.emb-ro-visao__bt { flex: 1; height: 36px; border-radius: 999px; font-size: 13.5px !important; color: var(--bm-txt-2) !important; }
+.emb-ro-visao__bt.is-on { background: var(--bm-card) !important; font-weight: 700 !important; color: var(--ro-marca) !important; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+
+.emb-ro-bloco { background: var(--bm-card); border: 1px solid var(--bm-borda); border-radius: 20px; padding: 16px; }
+.emb-ro-bloco--medidas { padding: 0 16px; }
+.emb-ro-bloco--mes { padding: 12px; }
+.emb-ro-bloco--abre { padding: 0; }
+.emb-ro-tit { margin: 0; font: 700 17px/1.25 var(--bm-sans); color: var(--ro-tinta); }
+.emb-ro-mb { margin-bottom: 8px; }
+.emb-ro-mt { margin-top: 12px !important; }
+
+/* semana */
+.emb-ro-semana { display: flex; align-items: center; }
+.emb-ro-semana__dias { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.emb-ro-seta { display: flex; align-items: center; justify-content: center; height: 44px; width: 28px; border-radius: 8px; color: var(--bm-txt-2) !important; }
+.emb-ro-seta--mes { width: 44px; border-radius: 12px; }
+.emb-ro-seta:disabled { opacity: .3; }
+.emb-ro-dia { display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 64px; padding: 4px 0; border-radius: 12px; }
+.emb-ro-dia:disabled { opacity: .4; }
+.emb-ro-dia__nome { font: 9.5px/1 var(--bm-mono); text-transform: uppercase; letter-spacing: .1em; color: var(--bm-txt-2); }
+.emb-ro-dia__num { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 999px; font-size: 15px; color: var(--bm-txt); }
+.emb-ro-dia__num.is-hoje { font-weight: 700; color: var(--ro-marca); }
+.emb-ro-dia__num.is-ativo { font-weight: 700; background: var(--ro-marca); color: #fff; }
+.emb-ro-ponto { width: 5px; height: 5px; border-radius: 999px; background: transparent; }
+.emb-ro-ponto.is-on { background: var(--ro-marca); }
+
+/* humor */
+.emb-ro-humor { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+.emb-ro-humor__bt { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 64px; border-radius: 16px; }
+.emb-ro-humor__bt:active { transform: scale(.95); }
+.emb-ro-humor__cara { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 999px; color: var(--bm-txt-3); transition: background-color .15s, color .15s; }
+.emb-ro-humor__bt.is-on .emb-ro-humor__cara { background: var(--ro-pastel-forte); color: var(--ro-marca); }
+.emb-ro-humor__lbl { font-size: 11.5px; color: var(--bm-txt-2); }
+.emb-ro-humor__bt.is-on .emb-ro-humor__lbl { font-weight: 700; color: var(--ro-marca); }
+
+/* medidas */
+.emb-ro-medida { display: flex; align-items: center; gap: 12px; padding: 10px 0; color: var(--ro-marca); }
+.emb-ro-medida + .emb-ro-medida { border-top: 1px solid var(--bm-borda); }
+.emb-ro-medida__lbl { flex: 1; min-width: 0; font-size: 14.5px; color: var(--bm-txt); }
+.emb-ro-cont { display: flex; align-items: center; gap: 4px; }
+.emb-ro-cont__bt, .emb-ro-mais { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; flex: none; border-radius: 999px; background: var(--ro-pastel) !important; color: var(--ro-marca) !important; }
+.emb-ro-cont__bt:disabled, .emb-ro-mais:disabled { opacity: .4; }
+.emb-ro-cont__bt:active, .emb-ro-mais:active { transform: scale(.95); }
+.emb-ro-cont__val { width: 5.5rem; text-align: center; font-size: 14px; font-weight: 700; color: var(--bm-txt); }
+.emb-ro-cont__vazio { font-weight: 400; color: var(--bm-txt-2); }
+
+/* campos */
+.emb-ro-campo { min-height: 44px; min-width: 0; width: 100%; box-sizing: border-box; border: 0; border-radius: 16px; background: var(--bm-elev); padding: 0 12px; font: 16px var(--bm-sans); color: var(--bm-txt); }
+.emb-ro-campo::placeholder { color: var(--bm-txt-3); }
+.emb-ro-campo:focus-visible { outline: 2px solid var(--ro-marca); outline-offset: 0; }
+.emb-ro-campo--flex { flex: 1; width: auto; }
+.emb-ro-campo--hora { width: 9rem; text-align: center; }
+.emb-ro-campo--top { margin-top: 6px; }
+.emb-ro-select { appearance: auto; }
+.emb-ro-select--area { width: 7.5rem; flex: none; }
+.emb-ro-label { display: block; }
+.emb-ro-rotulo { margin: 0; display: block; font: 10px/1.3 var(--bm-mono); text-transform: uppercase; letter-spacing: .16em; color: var(--ro-marca); }
+.emb-ro-apoio { margin: 2px 0 0; font-size: 12.5px; color: var(--bm-txt-2); }
+.emb-ro-linha { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.emb-ro-col { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.emb-ro-col .emb-ro-linha { margin-top: 0; }
+.emb-ro-vazio { margin: 6px 0 0; font-size: 13px; color: var(--bm-txt-2); }
+.emb-ro-nota { margin: 0; font-size: 12px; color: var(--bm-txt-2); }
+.emb-ro-x { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; flex: none; border-radius: 999px; color: var(--bm-txt-3) !important; }
+
+/* blocos que abrem */
+.emb-ro-bloco__toggle { display: flex; width: 100%; align-items: center; gap: 8px; padding: 14px 16px !important; border-radius: 20px; text-align: left; }
+.emb-ro-conta { padding: 2px 8px; border-radius: 999px; background: var(--ro-pastel); font-size: 11px; font-weight: 700; color: var(--ro-marca); }
+.emb-ro-chev { margin-left: auto; display: flex; color: var(--bm-txt-2); transition: transform .2s; }
+.emb-ro-chev.is-aberto { transform: rotate(180deg); }
+.emb-ro-bloco__corpo { display: flex; flex-direction: column; gap: 20px; border-top: 1px solid var(--bm-borda); padding: 16px; }
+
+/* listas curtas */
+.emb-ro-lista { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.emb-ro-lista__it { display: flex; align-items: center; gap: 8px; border-radius: 16px; background: var(--bm-elev); padding: 8px 12px; }
+.emb-ro-lista__it p { flex: 1; min-width: 0; margin: 0; overflow-wrap: anywhere; font-size: 15px; color: var(--bm-txt); }
+.emb-ro-lista__it .emb-ro-x { margin: -8px; }
+
+/* 3 do dia e decisões */
+.emb-ro-tres { margin-top: 6px; border-radius: 16px; background: var(--bm-elev); }
+.emb-ro-tarefa { display: flex; align-items: center; gap: 10px; padding: 8px 4px 8px 12px; }
+.emb-ro-tarefa + .emb-ro-tarefa { border-top: 1px solid var(--bm-borda); }
+.emb-ro-tarefa__chk { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; flex: none; }
+.emb-ro-tarefa__tit { flex: 1; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14.5px; color: var(--bm-txt); }
+.emb-ro-tarefa__tit.is-feita, .emb-ro-decisao__txt.is-feita { color: var(--bm-txt-3); text-decoration: line-through; }
+.emb-ro-rd, .emb-ro-qd { display: flex; align-items: center; justify-content: center; width: 22px; height: 22px; flex: none; border: 1.6px solid var(--bm-borda-forte); color: transparent; transition: background-color .12s, border-color .12s; }
+.emb-ro-rd { border-radius: 999px; }
+.emb-ro-qd { border-radius: 6px; }
+.emb-ro-rd.is-on, .emb-ro-qd.is-on { border-color: var(--ro-marca); background: var(--ro-marca); color: #fff; }
+.emb-ro-decisoes { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.emb-ro-decisao { display: flex; align-items: center; gap: 4px; }
+.emb-ro-decisao__bt { display: flex; flex: 1; min-width: 0; min-height: 44px; align-items: center; gap: 10px; text-align: left; }
+.emb-ro-decisao__txt { overflow-wrap: anywhere; font-size: 14.5px; color: var(--bm-txt); }
+
+/* hábitos */
+.emb-ro-hab__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.emb-ro-hab__dir { display: flex; align-items: center; gap: 8px; }
+.emb-ro-conta-txt { flex: none; font-size: 12px; color: var(--ro-marca); }
+.emb-ro-editar { height: 44px; margin: -8px 0 !important; padding: 0 8px !important; border-radius: 8px; font-size: 13px !important; font-weight: 500; color: var(--bm-txt-2) !important; }
+.emb-ro-hab__grade { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 4px; }
+@media (min-width: 1024px) { .emb-ro-hab__grade { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.emb-ro-hab__bt { display: flex; width: 100%; flex-direction: column; align-items: center; gap: 6px; border-radius: 12px; }
+.emb-ro-hab__bt:active { transform: scale(.95); }
+.emb-ro-hab__circ { position: relative; display: flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 999px; border: 1.6px solid var(--bm-borda-forte); color: var(--ro-marca); transition: background-color .15s, border-color .15s, color .15s; }
+.emb-ro-hab__circ.is-on { border-color: var(--ro-marca); background: var(--ro-marca); color: #fff; }
+.emb-ro-hab__arq { position: absolute; top: -4px; right: -4px; display: flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 999px; background: var(--ro-tinta); color: var(--bm-card); }
+.emb-ro-hab__nome { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; width: 100%; overflow-wrap: anywhere; text-align: center; font-size: 11.5px; line-height: 1.2; color: var(--bm-txt); }
+.emb-ro-hab__monta { margin-top: 12px; border-top: 1px solid var(--bm-borda); padding-top: 12px; }
+.emb-ro-hab__monta .emb-ro-linha { margin-top: 0; }
+.emb-ro-sugs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.emb-ro-sug { display: flex; align-items: center; gap: 4px; height: 36px; padding: 0 12px !important; border: 1px solid var(--bm-borda-forte) !important; border-radius: 999px; font-size: 13px !important; color: var(--ro-tinta) !important; }
+.emb-ro-sug:active { background: var(--ro-pastel) !important; }
+
+/* mês */
+.emb-ro-mes__head { display: flex; align-items: center; justify-content: space-between; }
+.emb-ro-mes__grade { margin-top: 4px; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.emb-ro-mes__sem { text-align: center; font: 9.5px var(--bm-mono); color: var(--bm-txt-2); }
+.emb-ro-mes__dia { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 44px; padding: 4px 0 !important; border-radius: 12px; color: var(--bm-txt-2) !important; }
+.emb-ro-mes__dia:disabled { opacity: .3; }
+.emb-ro-mes__dia.is-hoje { box-shadow: inset 0 0 0 1px var(--ro-marca); }
+/* uma matiz só: quanto melhor o dia, mais cheio o vermelho; dia pesado fica cinza */
+.emb-ro-mes__dia.is-h5 { background: rgba(201, 28, 28, .30) !important; color: var(--ro-tinta) !important; }
+.emb-ro-mes__dia.is-h4 { background: rgba(201, 28, 28, .18) !important; color: var(--ro-tinta) !important; }
+.emb-ro-mes__dia.is-h3 { background: rgba(201, 28, 28, .08) !important; color: var(--ro-tinta) !important; }
+.emb-ro-mes__dia.is-h2 { background: rgba(10, 10, 10, .08) !important; color: var(--ro-tinta) !important; }
+.emb-ro-mes__dia.is-h1 { background: rgba(10, 10, 10, .14) !important; color: var(--ro-tinta) !important; }
+.emb-ro-mes__num { font-size: 12px; line-height: 1; }
+.emb-ro-mes__marca { display: flex; align-items: center; height: 18px; margin-top: 4px; }
+.emb-ro-mhab__head { display: flex; align-items: center; gap: 10px; color: var(--ro-marca); }
+.emb-ro-mhab__nome { flex: 1; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14.5px; font-weight: 400; color: var(--bm-txt); }
+.emb-ro-mhab__barra { display: flex; gap: 2px; margin-top: 10px; }
+.emb-ro-mhab__barra span { flex: 1; min-width: 0; height: 16px; border-radius: 3px; background: var(--bm-elev); }
+.emb-ro-mhab__barra span.is-on { background: var(--ro-marca); }
+
+.emb-ro-rodape { margin: 0; text-align: center; font-size: 12px; color: var(--bm-txt-2); }
+
+/* card do Início: ícone do hábito ao lado do nome, igual à Rotina */
+.emb-h-hab__nome svg { vertical-align: -2px; margin-right: 6px; color: #C91C1C; }

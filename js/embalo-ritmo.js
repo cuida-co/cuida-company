@@ -448,7 +448,7 @@
     return b;
   }
 
-  EMB.registrar("rotina", viewRotina);
+  // a tela Rotina agora mora em js/embalo-rotina.js (porta do Ether)
   EMB.registrar("visao", viewVisao);
   EMB.registrar("dados", viewDados);
   EMB.registrar("config", viewConfig);
