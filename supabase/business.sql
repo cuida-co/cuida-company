@@ -1,7 +1,7 @@
 -- cuida: Business Manager (gestão interna de projetos, demandas da semana, comercial, cobranças, custos e metas).
 -- Rodar DEPOIS de supabase/clientes.sql e supabase/demandas.sql (usa cuida.eh_admin(), cuida.clientes e cuida.demandas).
 -- Idempotente: pode rodar de novo sem perder dados nem duplicar políticas.
--- REGRA DE OURO: 100% admin-only. Anon, cliente logado, membro de conta ou usuário do Ether/Akasa: zero acesso.
+-- REGRA DE OURO: 100% admin-only. Anon, cliente logado, membro de conta ou usuário do Embalo/Akasa: zero acesso.
 
 -- ============================================================
 -- 1. função de carimbo compartilhada

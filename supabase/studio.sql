@@ -1,5 +1,5 @@
 -- cuida: módulo Cuida Studio (fábrica de conteúdo + portal unificado da cliente)
--- Schema `cuida` (mesmo projeto do Akasa/Ether e da Área de Clientes — nada em public).
+-- Schema `cuida` (mesmo projeto do Akasa/Embalo e da Área de Clientes — nada em public).
 -- Pré-requisito: já ter rodado `supabase/clientes.sql`. Idempotente: pode rodar de novo.
 
 create table if not exists cuida.studio_brand_kits (

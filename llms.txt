@@ -10,7 +10,7 @@ A Cuida vende do degrau mais barato ao mais fundo: kits de R$ 19,90 e R$ 37,90, 
 - [Kits](https://cuidacompany.com.br/kits/): Ajeita Meu Insta (R$ 19,90) e Kit Core (R$ 37,90), pastas que você conecta ao Claude ou ao Codex
 - [Edita Core Basic](https://cuidacompany.com.br/edita-core-basic/): o Claude corta, legenda e enquadra vídeo, R$ 197
 - [Edita Core Pro](https://cuidacompany.com.br/edita-core-pro/): o mesmo com motion, 82 efeitos e estúdio no navegador, R$ 497
-- [Sistemas e plataformas](https://cuidacompany.com.br/plataformas/): exemplos de painel por segmento, criação de agentes, WhatsApp, e as plataformas Ether, Órbitas e LARÔ.IA
+- [Sistemas e plataformas](https://cuidacompany.com.br/plataformas/): exemplos de painel por segmento, criação de agentes, WhatsApp, e as plataformas Embalo Pro, Órbitas e LARÔ.IA
 
 ## Contato
 

@@ -11,7 +11,7 @@
 --      admin   = e-mail em cuida.admins (acesso total; a lista de clientes vem vazia, o admin já lê todos pela RLS).
 --      empresa = e-mail em cuida.membros_cliente. Acesso "total" se ao menos um cliente ligado está 'ativo'; senão "leitura"
 --                e `encerrado_em` = distrato mais recente (dados travados nessa data).
---      pessoa  = nenhum dos dois: acesso "total" (as regras de assinatura do Ether valem lá), clientes [].
+--      pessoa  = nenhum dos dois: acesso "total" (as regras de assinatura do Embalo valem lá), clientes [].
 --   4. Escrita de cliente encerrado fica bloqueada no banco: resposta de questionário e mudança de status do questionário
 --      exigem cliente ativo para membro. Admin continua podendo tudo.
 
