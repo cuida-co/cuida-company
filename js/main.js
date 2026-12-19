@@ -151,7 +151,7 @@
     if (accordionMQ.addEventListener) accordionMQ.addEventListener("change", sync);
     else if (accordionMQ.addListener) accordionMQ.addListener(sync);
 
-    // links do rodapé para uma faixa (#ether etc.) abrem a faixa
+    // links do rodapé para uma faixa (#embalo-pro etc.) abrem a faixa
     window.addEventListener("hashchange", function () {
       if (!bands.classList.contains("is-accordion")) return;
       var target = items.filter(function (b) { return "#" + b.id === window.location.hash; })[0];

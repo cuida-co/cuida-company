@@ -824,7 +824,7 @@
 
     blocos.push(el("div", { class: "bm-head" }, [
       el("div", {}, [
-        el("div", { class: "bm-mono bm-muted", text: "cuida.demandas · separado do Ether (rotina pessoal)" }),
+        el("div", { class: "bm-mono bm-muted", text: "cuida.demandas · separado do Embalo Pro (rotina pessoal)" }),
         el("h1", { class: "bm-h1", tabindex: "-1", text: "Demandas & Foco da Semana" })
       ]),
       el("div", { class: "bm-head__acoes" }, [btNova])

@@ -6,7 +6,7 @@
 
 # cuida — site da casa
 
-> **Entrada única do Embalo.** `/embalo/` é a landing e o login (Google ou código). O perfil vem do banco (`cuida.meu_perfil()`, `supabase/perfil.sql`): admin cai no BM em `/clientes/#/bm/inicio`, empresa cliente no portal `/clientes/`, pessoa no Ether em `/embalo/casa/` (rewrite no `vercel.json` para `ether-origem.vercel.app`, alias provisório). Cliente encerrado só visualiza. Detalhes em `clientes/LEIA-ME.md`.
+> **Entrada única do Embalo.** `/embalo/` é a landing e o login (Google ou código). O perfil vem do banco (`cuida.meu_perfil()`, `supabase/perfil.sql`): admin cai no BM em `/clientes/#/bm/inicio`, empresa cliente no portal `/clientes/`, pessoa no Embalo Pro em `/embalo/app/` (rewrite no `vercel.json` para `ether-origem.vercel.app`, alias provisório). Cliente encerrado só visualiza. Detalhes em `clientes/LEIA-ME.md`.
 
 Fase 1: uma página com abertura, iniciativas (acordeão de faixas) e rodapé-conversão.
 HTML, CSS e JS puros, sem build, sem dependência, sem rastreador. Abre direto em qualquer hospedagem estática.
@@ -87,4 +87,4 @@ Rótulos e dados usam JetBrains Mono (SIL OFL), como no brandbook.
 
 ## Área de clientes (`/clientes/`)
 
-Conta por cliente, com questionários e apps salvos dentro dela. Supabase, no mesmo projeto do Akasa/Ether mas em schema próprio `cuida` (login por link, banco com RLS, Storage privado). Site continua estático e `noindex`; fora do `sitemap.xml` e do `llms.txt`. Passo a passo, testes e decisões em `clientes/LEIA-ME.md`; SQL em `supabase/clientes.sql`. O mesmo schema `cuida` é o banco da Cuida inteira: `supabase/demandas.sql` + `tools/importar-demandas.mjs` trazem as demandas do vault (só admin). Sem as chaves no `js/clientes-config.js`, funciona em modo local (`/clientes/?local=1`), só neste navegador.
+Conta por cliente, com questionários e apps salvos dentro dela. Supabase, no mesmo projeto do Akasa/Embalo mas em schema próprio `cuida` (login por link, banco com RLS, Storage privado). Site continua estático e `noindex`; fora do `sitemap.xml` e do `llms.txt`. Passo a passo, testes e decisões em `clientes/LEIA-ME.md`; SQL em `supabase/clientes.sql`. O mesmo schema `cuida` é o banco da Cuida inteira: `supabase/demandas.sql` + `tools/importar-demandas.mjs` trazem as demandas do vault (só admin). Sem as chaves no `js/clientes-config.js`, funciona em modo local (`/clientes/?local=1`), só neste navegador.

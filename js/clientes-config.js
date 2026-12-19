@@ -1,5 +1,5 @@
 // cuida: configuração da área de clientes. Aqui só entram valores PÚBLICOS.
-// Projeto: o mesmo do Akasa/Ether (URL e chave anon públicas, as mesmas que o app do Akasa já entrega no navegador). Passo a passo: clientes/LEIA-ME.md.
+// Projeto: o mesmo do Akasa/Embalo (URL e chave anon públicas, as mesmas que o app do Akasa já entrega no navegador). Passo a passo: clientes/LEIA-ME.md.
 // NUNCA colar aqui a chave service_role (secreta). Ela dá acesso a tudo, ignora a RLS e não pode ir para o navegador nem para o repositório.
 (function () {
   window.CUIDA_CLIENTES = {
@@ -13,7 +13,7 @@
     // e-mails que entram como admin no modo local (no Supabase o admin vem da tabela public.admins)
     ADMINS_LOCAIS: ["mozi@local.teste"],
 
-    SCHEMA: "cuida",         // schema próprio: o projeto é compartilhado com o Akasa/Ether, as tabelas da Cuida não ficam em public
+    SCHEMA: "cuida",         // schema próprio: o projeto é compartilhado com o Akasa/Embalo, as tabelas da Cuida não ficam em public
     BUCKET: "cuida-clientes",
     LINK_SEGUNDOS: 60        // vida do link assinado de um app
   };

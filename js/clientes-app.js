@@ -7,7 +7,7 @@
   var raiz = document.getElementById("clientes-app");
   if (!raiz) return;
 
-  var ENTRADA = "/embalo/", CASA = "/embalo/casa/";
+  var ENTRADA = "/embalo/", APP = "/embalo/app/";
   var perfil = null, saida = null, rodada = 0, linkComErro = false, recado = "";
   var HORA = new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit" });
   var DATA = new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" });
@@ -17,7 +17,7 @@
   var MODOS_SISTEMA = { nova_aba: "Nova aba", mesma_aba: "Mesma aba", embutido: "Embutido aqui" };
   var PRESETS_SISTEMA = {
     embalo: { nome: "Embalo · Sistema Cuida", descricao: "Semana, projetos, conteúdo e caixa num lugar só.", url: "/embalo/", icone: "painel", modo_abertura: "nova_aba", status: "ativo" },
-    ether: { nome: "Ether", descricao: "Painel de organização diária e tarefas. Pra quem já usa; quem começa agora vai de Embalo.", url: "/embalo/casa/", icone: "painel", modo_abertura: "mesma_aba", status: "ativo" },
+    embalo_pro: { nome: "Embalo Pro", descricao: "Tarefas, hábitos, metas e projetos. A versão do Embalo para clientes Cuida.", url: "/embalo/app/", icone: "painel", modo_abertura: "mesma_aba", status: "ativo" },
     orbitas: { nome: "Órbitas", descricao: "Leitura e acompanhamento de mapa astral.", url: "https://orbitas.app.br", icone: "estrela", modo_abertura: "nova_aba", status: "ativo" },
     laroia: { nome: "LARÔ.IA", descricao: "Agentes de IA para arquitetura, engenharia e interiores.", url: "https://cuidacompany.com.br/plataformas/#laroia", icone: "agentes", modo_abertura: "nova_aba", status: "ativo" }
   };
@@ -80,9 +80,9 @@
     var d = perfil.encerrado_em ? String(perfil.encerrado_em).slice(0, 10).split("-").reverse().join("/") : "";
     return el("p", { class: "cl__nota cl__encerrado", role: "status", text: (d ? "Contrato encerrado em " + d + ". " : "Contrato encerrado. ") + "Você só pode visualizar os dados." });
   }
-  // pessoa sem conta de cliente não tem o que fazer aqui: vai para o Ether (a "casa"). No modo local não redireciona.
+  // pessoa sem conta de cliente não tem o que fazer aqui: vai para o Embalo Pro. No modo local não redireciona.
   function desvia() {
-    if (perfil && perfil.tipo === "pessoa" && API.modo === "supabase") { location.replace(CASA); return true; }
+    if (perfil && perfil.tipo === "pessoa" && API.modo === "supabase") { location.replace(APP); return true; }
     return false;
   }
 
@@ -129,7 +129,7 @@
     if (perfil && perfil.admin && /^#\/(c|q|s|a|clientes-lista)(\/|$)/.test(location.hash)) dir.push(el("a", { class: "emb-btn emb-btn--ghost emb-btn--sm", href: "#/bm/inicio", text: "← voltar ao Embalo" }));
     else if (voltar) dir.push(el("a", { class: "emb-btn emb-btn--ghost emb-btn--sm", href: voltar.href, text: "← " + voltar.texto }));
     if (perfil) {
-      dir.push(el("a", { class: "emb-btn emb-btn--ghost emb-btn--sm", href: CASA, text: "Casa" }));
+      dir.push(el("a", { class: "emb-btn emb-btn--ghost emb-btn--sm", href: APP, text: "Embalo Pro" }));
       dir.push(el("span", { class: "emb-conta", title: perfil.email }, [el("span", { class: "sr", text: "entrou como " }), perfil.email]));
       var bs = el("button", { type: "button", class: "emb-btn emb-btn--sm", text: "Sair" });
       bs.addEventListener("click", sair);
@@ -394,7 +394,7 @@
     var pfx = ed ? "ed-sis-" + inicial.id.slice(0, 8) + "-" : "add-sis-";
     var m = msg();
 
-    var n = campo(pfx + "nome", "Nome do app", { required: true, autocomplete: "off", dica: "Painel de conteúdo, Ether, Órbitas…" });
+    var n = campo(pfx + "nome", "Nome do app", { required: true, autocomplete: "off", dica: "Painel de conteúdo, Embalo Pro, Órbitas…" });
     var u = campo(pfx + "url", "Endereço (URL ou rota)", { tipo: "url", required: true, autocomplete: "off", dica: "https://… ou /plataformas/", ajuda: "Começa com https:// ou uma rota interna (/caminho)." });
     var d = campo(pfx + "desc", "Descrição (opcional)", { autocomplete: "off", ajuda: "Uma linha: o que esse app resolve." });
 

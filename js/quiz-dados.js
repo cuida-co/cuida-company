@@ -131,11 +131,11 @@
       ver: { rotulo: "Ver exemplos", href: "../edita-core-pro/" }
     },
     ether: {
-      nome: "Ether", precoTxt: "grátis no beta, até 07/01/2027", preco: 0, kit: false, minTempo: 1,
+      nome: "Embalo Pro", precoTxt: "grátis no beta, até 07/01/2027", preco: 0, kit: false, minTempo: 1,
       porque: "Tarefa, rotina e metas num lugar só, pra quem cria sem equipe. Dia em branco fica em branco.",
       pede: "Alguns minutos por dia pra capturar e organizar.",
-      cta: { rotulo: "Testar o Ether grátis", href: "https://akasa-v1-app.vercel.app/", externo: true },
-      ver: { rotulo: "Ver o Ether", href: "../plataformas/#ether" }
+      cta: { rotulo: "Testar o Embalo Pro grátis", href: "/embalo/", externo: false },
+      ver: { rotulo: "Ver o Embalo Pro", href: "../plataformas/#embalo-pro" }
     },
     orbitas: {
       nome: "Órbitas", precoTxt: "7 dias grátis, até 10 leituras", preco: 0, kit: false, minTempo: 0,
