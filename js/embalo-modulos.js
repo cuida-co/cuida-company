@@ -282,11 +282,11 @@
 
   /* ============================================================ Carinhas (Como você tá?) */
   var HUMORES = [
-    [1, "pesada", "M8 17c1.2-1.6 2.5-2.2 4-2.2s2.8.6 4 2.2", '<path d="M8 9.5l2 1M16 9.5l-2 1"/>'],
-    [2, "cansada", "M8.5 16.2c1-.6 2.2-.9 3.5-.9s2.5.3 3.5.9", '<path d="M8 10h2.4M13.6 10H16"/>'],
+    [1, "péssimo", "M8 17c1.2-1.6 2.5-2.2 4-2.2s2.8.6 4 2.2", '<path d="M8 9.5l2 1M16 9.5l-2 1"/>'],
+    [2, "ruim", "M8.5 16.2c1-.6 2.2-.9 3.5-.9s2.5.3 3.5.9", '<path d="M8 10h2.4M13.6 10H16"/>'],
     [3, "ok", "M8.5 15.5h7", ""],
     [4, "bem", "M8.5 14.5c1 1.3 2.2 1.9 3.5 1.9s2.5-.6 3.5-1.9", ""],
-    [5, "no embalo", "M7.8 13.8c1.1 2 2.5 3 4.2 3s3.1-1 4.2-3Z", '<path d="M8.6 9.2c.5-.7 1.3-.7 1.8 0M13.6 9.2c.5-.7 1.3-.7 1.8 0"/>']
+    [5, "ótimo", "M7.8 13.8c1.1 2 2.5 3 4.2 3s3.1-1 4.2-3Z", '<path d="M8.6 9.2c.5-.7 1.3-.7 1.8 0M13.6 9.2c.5-.7 1.3-.7 1.8 0"/>']
   ];
   function carinha(k, h) {
     var olhos = h[3] || '<circle cx="9.5" cy="10" r=".9" fill="currentColor"/><circle cx="14.5" cy="10" r=".9" fill="currentColor"/>';
@@ -628,7 +628,7 @@
   /* ============================================================ Hábitos compactos */
   function blocoHabitos(k) {
     var w = ws(k), seg = segunda(hoje()), dias = [0, 1, 2, 3, 4, 5, 6].map(function (n) { return soma(seg, n); });
-    var linhas = (w.habitRows || []).map(function (hb) {
+    var linhas = (w.habitRows || []).filter(function (hb) { return !hb.arquivado; }).map(function (hb) {
       return k.el("div", { class: "emb-m-hab__linha" }, [k.el("span", { class: "emb-m-hab__nome", text: hb.nome })].concat(dias.map(function (d) {
         var on = !!(hb.dias && hb.dias[d]);
         var b = k.el("button", { type: "button", class: "emb-m-hab__dia" + (on ? " is-on" : "") + (d === hoje() ? " is-hoje" : ""), "aria-pressed": String(on), "aria-label": hb.nome + ", " + diaCurto(d) });
