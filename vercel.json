@@ -10,8 +10,12 @@
   ],
   "rewrites": [
     {
-      "source": "/embalo/casa/:path*",
-      "destination": "https://ether-origem.vercel.app/:path*"
+      "source": "/embalo/casa/app/",
+      "destination": "https://ether-origem.vercel.app/"
+    },
+    {
+      "source": "/embalo/casa/(.*)",
+      "destination": "https://ether-origem.vercel.app/$1"
     }
   ],
   "headers": [
