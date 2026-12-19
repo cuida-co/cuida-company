@@ -344,7 +344,7 @@
   function viewConfig(k) {
     var cfg = Object.assign({}, k.estado && k.estado.config || {});
     var tema = k.temaAtual ? k.temaAtual() : "claro";
-    var out = [cabeca(k, "sistema · ajustes que mudam o resto", "Configurações")];
+    var out = [cabeca(k, "nome, tema, ritmo da semana e conexões", "Configurações")];
     var inTeto = k.el("input", { class: "bm-input", type: "number", min: "1", max: "80", step: "1", value: String(cfg.teto_horas_semana != null ? cfg.teto_horas_semana : 25) });
     var inCiclo = k.el("input", { class: "bm-input", type: "number", min: "0", step: "1000", value: String(cfg.meta_ciclo != null ? cfg.meta_ciclo : 150000) });
     var inSitio = k.el("input", { class: "bm-input", type: "number", min: "0", step: "1000", value: String(cfg.meta_sitio != null ? cfg.meta_sitio : 70000) });
@@ -355,13 +355,11 @@
         await k.recarregar("Salvo. O indicador da semana já usa o teto novo.");
       }).then(function () { btSalva.disabled = false; });
     });
-    var inNome = k.el("input", { class: "bm-input", value: ws(k).nome || "", placeholder: "como você quer ser chamada", autocomplete: "given-name" });
-    var btNome = botao(k, "Salvar nome", "bm-btn--primario", function () {
-      grava(k, { nome: inNome.value.trim() });
-      k.notifica("Nome salvo.");
-      k.pintar();
-    });
-    out.push(painel(k, "Seu nome", null, [k.campo("nome que aparece no Início", inNome), k.el("div", { class: "emb-r-acoes emb-r-acoes--fim" }, [btNome])]));
+    // igual ao pessoal: primeiro bloco, salva enquanto digita, sem botão
+    var inNome = k.el("input", { class: "bm-input emb-r-nome__in", id: "emb-nome", value: ws(k).nome || "", placeholder: "como eu te chamo", autocomplete: "given-name" });
+    var tmNome = null;
+    inNome.addEventListener("input", function () { clearTimeout(tmNome); tmNome = setTimeout(function () { grava(k, { nome: inNome.value.trim() }); }, 300); });
+    out.push(k.el("section", { class: "bm-painel emb-m-painel emb-r-nome" }, [k.el("label", { class: "emb-p-kicker", for: "emb-nome", text: "seu nome" }), inNome]));
     out.push(proxima(k, "tema", tema === "escuro" ? "Escuro estúdio ligado" : "Claro editorial ligado", [
       pills(k, [["claro", "Claro editorial"], ["escuro", "Escuro estúdio"]], tema, function (t) { if (k.aplicaTema) { k.aplicaTema(t); k.pintar(); } }, "tema")
     ]));

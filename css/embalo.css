@@ -1075,3 +1075,4 @@ body.emb-app .cl__encerrado { color: var(--emb-ink); font-weight: 700; backgroun
 .emb-p-chip.is-on { border-color: var(--bm-acento, #C91C1C); background: var(--bm-acento-suave, #fbeaea); }
 .emb-p-linha { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)) auto; gap: 8px; align-items: end; }
 .emb-p-card .emb-p-cta { background: #C91C1C; border-color: #C91C1C; color: #fff; font-weight: 700; }
+.emb-r-nome { display: grid; gap: 8px; } .emb-r-nome__in { font-size: 16px; }
