@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Roda supabase/clientes.sql, supabase/demandas.sql e supabase/testes/rls.sql num Postgres descartável (Docker). Não toca em nenhum Supabase.
+# Roda clientes.sql, demandas.sql, business.sql, perfil.sql, testes/rls.sql e testes/perfil-teste.sql num Postgres descartável (Docker). Não toca em nenhum Supabase.
 # Uso, na raiz do site: bash supabase/testes/rodar-local.sh
 set -euo pipefail
 cd "$(dirname "$0")/../.."
@@ -17,5 +17,8 @@ $P < supabase/demandas.sql
 $P < supabase/demandas.sql
 $P < supabase/business.sql
 $P < supabase/business.sql
+$P < supabase/perfil.sql
+$P < supabase/perfil.sql
 $P < supabase/testes/rls.sql
+$P < supabase/testes/perfil-teste.sql
 echo "RLS: todos os testes passaram."
