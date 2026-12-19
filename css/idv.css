@@ -96,13 +96,13 @@ h2.titulo-grande, .k-h { font-size: clamp(1.875rem, 4vw, 3.5rem); max-width: 22c
 .abre__ver:hover { opacity: .75; }
 .abre.is-sobre-coracao { cursor: pointer; }
 
-.abre__palco { grid-column: 7 / span 6; position: relative; min-height: clamp(24rem, 46vw, 40rem); align-self: end; }
+.abre__palco { grid-column: 7 / span 6; position: relative; min-height: clamp(26rem, 48vw, 42rem); align-self: end; }
 .abre__sim { position: absolute; left: 50%; top: 2%; width: 62%; height: auto; transform: translateX(-50%) rotate(-8deg); opacity: .16; z-index: 0; }
 .abre__f { position: absolute; bottom: 0; display: block; z-index: 1; }
 .abre__f img { display: block; width: 100%; height: auto; filter: drop-shadow(0 .5rem 2rem rgb(0 0 0 / .28)); }
-.abre__f--centro { left: 50%; width: 58%; transform: translateX(-50%); z-index: 3; }
-.abre__f--esq { left: -4%; width: 46%; z-index: 2; }
-.abre__f--dir { right: -5%; width: 48%; z-index: 2; }
+.abre__f--centro { left: 50%; width: 52%; transform: translateX(-50%); z-index: 3; }
+.abre__f--esq { left: -9%; width: 50%; z-index: 2; }
+.abre__f--dir { right: -9%; width: 42%; z-index: 2; }
 
 /* faixa de prova logo abaixo do banner */
 .prova { display: grid; grid-template-columns: repeat(4, 1fr); padding-inline: var(--lateral); border-bottom: var(--traco) solid var(--linha); }
