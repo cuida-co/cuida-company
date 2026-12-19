@@ -1023,3 +1023,55 @@ body.emb-app .emb-cb-resp__in:focus, body.emb-app .emb-cb-resp__in:focus-visible
 
 /* contrato encerrado: faixa de aviso no topo do portal (só visualização) */
 body.emb-app .cl__encerrado { color: var(--emb-ink); font-weight: 700; background: var(--emb-red-soft); border: 1px solid var(--emb-red); border-left-width: 4px; border-radius: var(--emb-radius-sm); padding: .75rem 1rem; max-width: none; }
+
+/* Propósito: a espiral da alavancagem (mesma composição do app pessoal, na paleta da Cuida) */
+.emb-p-card { background: #0A0A0A; color: #fff; border-radius: 28px; padding: 20px 12px 16px; max-width: 720px; }
+.emb-p-card__topo { padding: 0 8px; display: grid; gap: 6px; }
+.emb-p-card__tit { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
+.emb-p-card__sub { margin: 0; font-size: 13px; color: rgba(255,255,255,.62); }
+.emb-p-cta { margin-top: 8px; width: 100%; min-height: 44px; justify-content: center; border-radius: 999px; }
+.emb-p-espiral { position: relative; }
+.emb-p-svg { position: absolute; left: 0; top: 0; pointer-events: none; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.emb-p-eixo { stroke: rgba(255,255,255,.45); }
+.emb-p-volta { stroke: rgba(255,255,255,.14); }
+.emb-p-volta--feita { stroke: rgba(255,255,255,.8); transition: stroke-dashoffset .7s ease-out; }
+.emb-p-volta--aqui { stroke: #C91C1C; transition: stroke-dashoffset .7s ease-out; }
+.emb-p-ol { list-style: none; margin: 0; padding-left: 0; display: flex; flex-direction: column; }
+.emb-p-li { display: flex; align-items: center; }
+.emb-p-degrau { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 64px; padding: 8px 12px; border-radius: 16px; border: 1px solid rgba(255,255,255,.12); background: transparent; color: #fff; text-align: left; cursor: pointer; font: inherit; }
+.emb-p-degrau:hover, .emb-p-degrau.is-aqui { background: rgba(255,255,255,.06); }
+.emb-p-degrau.is-aqui { border-color: #C91C1C; }
+.emb-p-degrau:focus-visible, .emb-p-extra:focus-visible { outline: 2px solid #C91C1C; outline-offset: 2px; }
+.emb-p-degrau__txt { display: grid; gap: 2px; min-width: 0; }
+.emb-p-degrau__txt strong { font-size: 14px; line-height: 1.2; }
+.emb-p-degrau__txt span { font-size: 12px; line-height: 1.25; color: rgba(255,255,255,.6); }
+.emb-p-num { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font: 700 11px var(--bm-mono, monospace); border: 1px solid rgba(255,255,255,.35); color: rgba(255,255,255,.8); }
+.emb-p-num.is-aqui { background: #C91C1C; border-color: #C91C1C; color: #fff; }
+.emb-p-num.is-cheio { background: #fff; border-color: #fff; color: #0A0A0A; }
+.emb-p-extra { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; margin: 4px 0; padding: 8px 12px; border-radius: 16px; border: 1px dashed rgba(255,255,255,.3); background: transparent; color: rgba(255,255,255,.6); text-align: left; cursor: pointer; font: inherit; }
+.emb-p-extra__txt { flex: 1; display: grid; gap: 2px; }
+.emb-p-extra__txt strong { color: #fff; font-size: 12px; text-transform: uppercase; letter-spacing: .2em; }
+.emb-p-extra__txt span { font-size: 13px; }
+/* a camada aberta */
+.emb-p-modal { max-width: 560px; }
+.emb-p-barra { display: flex; gap: 4px; }
+.emb-p-barra span { flex: 1; height: 6px; border-radius: 999px; background: var(--bm-hover, #eee); }
+.emb-p-barra span.is-aqui { background: var(--bm-acento-suave, #f3d2d2); }
+.emb-p-barra span.is-ok { background: var(--bm-acento, #C91C1C); }
+.emb-p-kicker { font: 600 9px var(--bm-mono, monospace); text-transform: uppercase; letter-spacing: .18em; color: var(--bm-acento, #C91C1C); }
+.emb-p-grande { margin: 6px 0 0; font-size: 19px; font-weight: 800; line-height: 1.3; letter-spacing: -.01em; }
+.emb-p-pergunta { margin: 0; font-size: 21px; font-weight: 800; line-height: 1.3; letter-spacing: -.01em; }
+.emb-p-feita { margin: 0; font-size: 13px; }
+.emb-p-caixa { background: var(--bm-hover, #f4f4f4); border-radius: 16px; padding: 14px; }
+.emb-p-caixa p { margin: 4px 0 0; font-size: 15px; line-height: 1.4; }
+.emb-p-reler { display: flex; gap: 12px; align-items: flex-start; text-align: left; background: var(--bm-hover, #f4f4f4); border: 0; border-radius: 16px; padding: 12px; cursor: pointer; font: inherit; color: inherit; }
+.emb-p-reler small { display: block; font-size: 12px; color: var(--bm-txt-2, #666); }
+.emb-p-reler > span:last-child > span { display: block; margin-top: 2px; font-size: 15px; white-space: pre-line; }
+.emb-p-check { flex: none; width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--bm-borda-forte, #bbb); display: grid; place-items: center; font-size: 11px; font-weight: 800; }
+.emb-p-check.is-ok { background: var(--bm-acento, #C91C1C); border-color: var(--bm-acento, #C91C1C); color: #fff; }
+.emb-p-chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+.emb-p-chip { display: grid; gap: 2px; text-align: left; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--bm-borda, #ddd); background: transparent; cursor: pointer; font: inherit; color: inherit; }
+.emb-p-chip span { font-size: 12px; color: var(--bm-txt-2, #666); }
+.emb-p-chip.is-on { border-color: var(--bm-acento, #C91C1C); background: var(--bm-acento-suave, #fbeaea); }
+.emb-p-linha { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)) auto; gap: 8px; align-items: end; }
+.emb-p-card .emb-p-cta { background: #C91C1C; border-color: #C91C1C; color: #fff; font-weight: 700; }
