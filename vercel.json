@@ -6,15 +6,25 @@
       "source": "/implantacao/",
       "destination": "/plataformas/#sob-medida",
       "permanent": false
+    },
+    {
+      "source": "/embalo/casa/app/",
+      "destination": "/embalo/app/",
+      "permanent": false
+    },
+    {
+      "source": "/embalo/casa/",
+      "destination": "/embalo/app/",
+      "permanent": false
     }
   ],
   "rewrites": [
     {
-      "source": "/embalo/casa/app/",
+      "source": "/embalo/app/",
       "destination": "https://ether-origem.vercel.app/"
     },
     {
-      "source": "/embalo/casa/(.*)",
+      "source": "/embalo/app/(.*)",
       "destination": "https://ether-origem.vercel.app/$1"
     }
   ],
@@ -70,7 +80,7 @@
       ]
     },
     {
-      "source": "/embalo/((?!casa/).*)",
+      "source": "/embalo/((?!app/).*)",
       "headers": [
         {
           "key": "X-Robots-Tag",
@@ -95,7 +105,7 @@
       ]
     },
     {
-      "source": "/embalo/casa/(.*)",
+      "source": "/embalo/app/(.*)",
       "headers": [
         {
           "key": "X-Robots-Tag",
@@ -116,7 +126,7 @@
       ]
     },
     {
-      "source": "/embalo/casa/assets/(.*)",
+      "source": "/embalo/app/assets/(.*)",
       "headers": [
         {
           "key": "Cache-Control",

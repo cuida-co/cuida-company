@@ -29,7 +29,7 @@
       { secao: "semana", nome: "Sua Semana", icone: I.semana },
       { secao: "demandas", nome: "Tarefas", icone: I.demandas },
       { secao: "agenda", nome: "Agenda", icone: I.agenda },
-      { nome: "Casa", icone: I.casa, href: "/embalo/casa/" } // o Ether: mesma aba, fora do #/bm
+      { nome: "Embalo Pro", icone: I.casa, href: "/embalo/app/" } // o Embalo Pro: mesma aba, fora do #/bm
     ] },
     { id: "trabalho", rotulo: "embalo · trabalho", itens: [
       { secao: "projetos", nome: "Projetos", icone: I.projetos },

@@ -1,6 +1,6 @@
-// cuida: entrada única do Embalo (/embalo/). Login com Google ou código por e-mail (Supabase, mesmo projeto e mesma sessão de /clientes/ e do Ether).
+// cuida: entrada única do Embalo (/embalo/). Login com Google ou código por e-mail (Supabase, mesmo projeto e mesma sessão de /clientes/ e do Embalo Pro).
 // Depois de logada a pessoa é roteada pelo PERFIL que vem do banco (cuida.meu_perfil), nunca pelo cartão que ela escolheu:
-//   admin -> /clientes/#/bm/inicio · empresa -> /clientes/ · pessoa -> /embalo/casa/
+//   admin -> /clientes/#/bm/inicio · empresa -> /clientes/ · pessoa -> /embalo/app/
 // O cartão escolhido só serve para avisar quem marcou "cliente" mas não está cadastrado.
 (function () {
   "use strict";
@@ -18,7 +18,7 @@
   };
   var AVISO_PESSOA = "Esse e-mail ainda não está cadastrado como cliente. Você entra com o uso pessoal.";
 
-  var ENTRADA = "/embalo/", CASA = "/embalo/casa/", PORTAL = "/clientes/", BM = "/clientes/#/bm/inicio";
+  var ENTRADA = "/embalo/", APP = "/embalo/app/", PORTAL = "/clientes/", BM = "/clientes/#/bm/inicio";
   var CHAVE_ESCOLHA = "embalo-perfil-escolhido"; // só lembra o cartão marcado entre o clique e a volta do Google/link; não decide acesso
   var ESPERA_REENVIO = 60;
   var EMAIL_OK = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -135,12 +135,12 @@
     if (perfil.tipo === "empresa") return vai(PORTAL);
     if (quis === "cliente") {
       // marcou "cliente", mas o e-mail não está cadastrado: entra como pessoa, com o motivo na tela
-      mostraAviso(AVISO_PESSOA, [botao("Continuar", "ent__botao", function () { clearTimeout(timerSegue); vai(CASA); })]);
-      timerSegue = setTimeout(function () { vai(CASA); }, 4000);
+      mostraAviso(AVISO_PESSOA, [botao("Continuar", "ent__botao", function () { clearTimeout(timerSegue); vai(APP); })]);
+      timerSegue = setTimeout(function () { vai(APP); }, 4000);
       var b = avisoAcoes.querySelector("button"); if (b) b.focus();
       return;
     }
-    vai(CASA);
+    vai(APP);
   }
 
   /* ---------- entrada com Google ---------- */

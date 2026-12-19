@@ -8,7 +8,7 @@ Marcadores `{{confirmar}}` e `{{link}}` do briefing que ainda estão abertos. **
 - E-mail do rodapé: `oi@cuidacompany.com.br`, provisório da fase 1, destino de todo botão de contato. **Trocar pelo institucional quando existir.**
 - CNPJ: já está no rodapé (37.162.375/0001-68).
 - Órbitas: texto da correção ("a plataforma não interpreta o mapa por ela", teste de 7 dias, até 10 leituras grátis, sem cartão) e botão "vê se é sua cara" para https://orbitas.app.br. **Conflito a decidir:** a página do Moziverso diz "interpretação assistida por modelo, com a astróloga no controle". Qual descrição vale?
-- Ether: botão para https://akasa-v1-app.vercel.app/ (o Moziverso aponta para ether-v1.vercel.app). Data do beta mantida em 07/01/2027.
+- Embalo Pro: botão para https://cuidacompany.com.br/embalo/ (o Moziverso aponta para ether-v1.vercel.app). Data do beta mantida em 07/01/2027.
 - Kits: vendidos só aqui, pelo Asaas (links em `kits/`, `kit-core/`, `ajeita-meu-insta/`). Saíram do moziverso em 17/12/2026.
 
 ## Links de próximo passo (hoje apontam para o contato do rodapé, `#contato`)
@@ -31,7 +31,7 @@ Marcadores `{{confirmar}}` e `{{link}}` do briefing que ainda estão abertos. **
 - [ ] **Texto da nota: aprovar.** Está usando a sugestão de trabalho do briefing, "passa o mouse, eu tô olhando", que dizia "só usar se aprovada". Para trocar: `python3 tools/build-nota.py Biro_Script_reduced.ttf "novo texto" assets/nota-abertura.svg` e atualizar o `alt` no `index.html`.
 
 ## Imagens
-- [ ] **Foto de cada faixa** (6), em duotone: Ether, Órbitas (sem dado de consulente nem tela com dado real), LARÔ.IA, Embalo, Edit AI, Kit Core/Criando em Paz. Sem foto, a faixa é um bloco de cor.
+- [ ] **Foto de cada faixa** (6), em duotone: Embalo Pro, Órbitas (sem dado de consulente nem tela com dado real), LARÔ.IA, Embalo, Edit AI, Kit Core/Criando em Paz. Sem foto, a faixa é um bloco de cor.
 - [ ] Foto da abertura — não usei nenhuma; a abertura funciona sem foto.
 - [ ] Cores próprias das iniciativas. Seguindo a identidade da Mozi, as faixas só alternam vermelho e branco; se alguma iniciativa tiver cor decidida, entra só na faixa dela.
 
@@ -43,7 +43,7 @@ Marcadores `{{confirmar}}` e `{{link}}` do briefing que ainda estão abertos. **
 ## Decisões minhas, para revisar
 - Menu da fase 1 só tem iniciativas e contato; método e sobre entram na fase 2.
 - "uma iniciativa Cuida" não aparece neste site, conforme a seção 4.6. A mesma seção 4.2 pede assinatura de endosso discreta na LARÔ.IA; entendi que vale para o site dela, não para a faixa aqui.
-- CTAs: Ether "Entra"; LARÔ.IA, Órbitas e Embalo "Vê se é sua cara"; Edit AI e Editzinho "Pega o seu"; Kit Core e Criando em Paz "Pega o seu" com o nome do produto visível no botão (dois botões no mesmo painel).
+- CTAs: Embalo Pro "Entra"; LARÔ.IA, Órbitas e Embalo "Vê se é sua cara"; Edit AI e Editzinho "Pega o seu"; Kit Core e Criando em Paz "Pega o seu" com o nome do produto visível no botão (dois botões no mesmo painel).
 - Rodapé: "Cuida Company · Salvador/BA · desde 2016" (a correção pede "Cuida Company" no texto institucional e a linha trazia só "Cuida").
 - Nota manuscrita "passa o mouse, eu tô olhando": só aparece onde há mouse e largura (≥1000px); no celular some, porque o texto fala de mouse. No toque o coração reage ao toque e ao entrar na tela, uma vez.
 - Links do rodapé para as iniciativas apontam para as faixas da própria página.
@@ -54,7 +54,7 @@ Marcadores `{{confirmar}}` e `{{link}}` do briefing que ainda estão abertos. **
 - Troquei os travessões que eu tinha posto (título da página e texto para leitor de tela), porque a voz da Mozi não usa travessão.
 
 ## Área de clientes
-- [ ] **Rodar `supabase/clientes.sql` no projeto do Akasa/Ether** (schema `cuida`), expor o schema na API e criar o primeiro admin. URL e chave pública já estão em `js/clientes-config.js`. Passo a passo em `clientes/LEIA-ME.md`.
+- [ ] **Rodar `supabase/clientes.sql` no projeto do Akasa/Embalo** (schema `cuida`), expor o schema na API e criar o primeiro admin. URL e chave pública já estão em `js/clientes-config.js`. Passo a passo em `clientes/LEIA-ME.md`.
 - [ ] **SMTP e template do e-mail do link** são do projeto inteiro (compartilhado com o Akasa): só acrescentar a linha do código, sem trocar o texto.
 - [ ] **E-mail da Maria Clara** (KIRA) para a semente; decidir se `mensagem-marcar-reuniao.md` fica visível para ela.
 - [ ] **Redirect URLs** do login (acrescentar às do Akasa): domínio da Cuida (quando existir), `*.vercel.app` do projeto e `localhost:4321`.

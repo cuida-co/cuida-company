@@ -4,9 +4,9 @@ Cada cliente tem uma conta. O que a Cuida faz com ele (questionários de diagnó
 
 Este arquivo e `supabase/` não vão para o ar (`.vercelignore`).
 
-## Projeto compartilhado com o Akasa/Ether
+## Projeto compartilhado com o Akasa/Embalo
 
-A área de clientes usa o **mesmo projeto Supabase do Akasa/Ether** (a URL e a chave pública já estão em `js/clientes-config.js`, copiadas do `.env.local` do app do Akasa; é a mesma chave que o app dele já entrega no navegador). Para não misturar nada:
+A área de clientes usa o **mesmo projeto Supabase do Akasa/Embalo** (a URL e a chave pública já estão em `js/clientes-config.js`, copiadas do `.env.local` do app do Akasa; é a mesma chave que o app dele já entrega no navegador). Para não misturar nada:
 
 - **Tabelas e funções da Cuida moram no schema `cuida`.** O `public` (profiles, projetos, items, diagnostico, etc., do Akasa) não é tocado. Testei o `supabase/clientes.sql` no mesmo banco depois dos `schema.sql` e `schema-eu.sql` do Akasa: roda sem conflito e reaplica sem erro.
 - **Bucket próprio:** `cuida-clientes` (privado). As políticas em `storage.objects` têm nome próprio e só valem para esse bucket.
@@ -49,10 +49,10 @@ A área de clientes usa o **mesmo projeto Supabase do Akasa/Ether** (a URL e a c
 ## Entrada única do Embalo (`/embalo/`)
 
 - `/embalo/` é a landing e o login (Google ou código por e-mail). Cartões "Uso pessoal" e "Sou cliente da Cuida" (rótulos e tooltips em `js/embalo-entrada.js`, constante `PERFIS`). O cartão só orienta o aviso; quem decide o destino é o perfil do banco, `cuida.meu_perfil()` (`supabase/perfil.sql`, rodar depois do `clientes.sql`).
-- Destino: admin em `/clientes/#/bm/inicio`; empresa cliente em `/clientes/` (portal, nunca o BM); pessoa em `/embalo/casa/` (o Ether). Quem marca "cliente" mas não está em `membros_cliente` entra como pessoa, com aviso.
+- Destino: admin em `/clientes/#/bm/inicio`; empresa cliente em `/clientes/` (portal, nunca o BM); pessoa em `/embalo/app/` (o Embalo Pro). Quem marca "cliente" mas não está em `membros_cliente` entra como pessoa, com aviso.
 - Cliente com `status = 'ativo'` tem acesso total. Com `status = 'encerrado'` e `encerrado_em` preenchido, o portal vira só leitura (faixa "Contrato encerrado em...") e o banco barra a escrita. Para encerrar: `update cuida.clientes set status = 'encerrado', encerrado_em = '2026-12-31' where slug = '...';`
-- O Ether roda em `/embalo/casa/` por rewrite do `vercel.json` para `https://ether-origem.vercel.app` (provisório: criar esse alias no projeto Vercel do Ether, ou trocar o destino). Sessão compartilhada: mesma chave `sb-<ref>-auth-token`, PKCE nos dois. Redirect URLs do Supabase: acrescentar `https://DOMINIO/embalo/` e `https://DOMINIO/embalo/casa/`. O login com Google precisa estar ligado em Authentication → Providers.
-- Sair (no portal, no BM ou no Ether) volta para `/embalo/`.
+- O Embalo Pro roda em `/embalo/app/` por rewrite do `vercel.json` para `https://ether-origem.vercel.app` (provisório: criar esse alias no projeto Vercel do Embalo Pro, ou trocar o destino). Sessão compartilhada: mesma chave `sb-<ref>-auth-token`, PKCE nos dois. Redirect URLs do Supabase: acrescentar `https://DOMINIO/embalo/` e `https://DOMINIO/embalo/app/`. O login com Google precisa estar ligado em Authentication → Providers.
+- Sair (no portal, no BM ou no Embalo Pro) volta para `/embalo/`.
 
 ## Banco da Cuida inteira: demandas
 
@@ -70,8 +70,8 @@ O schema `cuida` é o banco da Cuida, não só da área de clientes. Primeira pe
   unset SUPABASE_SERVICE_ROLE_KEY
   ```
   Lê `demandas/tarefas ativas/*.md` e o `demandas/Índice.md` (projeto, prioridade e andamento vêm do Índice; o frontmatter é o plano B; as seções "Em pausa" e "Concluídas" mandam no status). Hoje: 49 demandas (a cópia "versao do worktree" fica de fora). Roda de novo sem duplicar, **mas sobrescreve** título, texto, status e andamento com o que está no vault.
-- **Enquanto não houver tela:** o vault continua sendo onde se escreve, e o banco é o espelho consultável. Quando a Mozi quiser mexer pelo banco (tela de demandas no `/clientes/` para admin, ou o Ether lendo `cuida.demandas`), o sentido da importação precisa ser invertido ou desligado, senão a reimportação desfaz edição feita lá.
-- **Não duplicar o Ether.** O Ether já guarda tarefas em `public.items` (296, conferidas em 14/12). `cuida.demandas` é outra coisa: demandas da Cuida com texto completo, vindas do vault. Decidir se uma das duas vira a fonte única antes de a Mozi passar a editar nas duas.
+- **Enquanto não houver tela:** o vault continua sendo onde se escreve, e o banco é o espelho consultável. Quando a Mozi quiser mexer pelo banco (tela de demandas no `/clientes/` para admin, ou o Embalo Pro lendo `cuida.demandas`), o sentido da importação precisa ser invertido ou desligado, senão a reimportação desfaz edição feita lá.
+- **Não duplicar o Embalo Pro.** O Embalo Pro já guarda tarefas em `public.items` (296, conferidas em 14/12). `cuida.demandas` é outra coisa: demandas da Cuida com texto completo, vindas do vault. Decidir se uma das duas vira a fonte única antes de a Mozi passar a editar nas duas.
 - **Dados pessoais.** As demandas incluem assuntos financeiros e de casa (`pagar-luz-area-casa`, `financeiro-metas-alocacao-entrada-sitio`, `cnae-cnpj-nebu-bloqueio-editais`). Ficam num projeto que já guarda dados pessoais do Akasa, só legíveis por admin. Se algo não deve sair do vault, tire do `tarefas ativas/` ou aceite pular: o script importa tudo que está lá.
 
 ## Como usar no dia a dia
@@ -79,7 +79,7 @@ O schema `cuida` é o banco da Cuida, não só da área de clientes. Primeira pe
 - **Entrar como Mozi:** `/clientes/` → e-mail da Mozi → link (ou código) no e-mail. A tela inicial lista todos os clientes.
 - **Novo cliente:** botão *Novo cliente*. O e-mail informado é a chave da conta: quem entra com ele vê aquela conta e só ela. Mais gente na mesma conta: seção *só a Cuida vê esta parte* → *Adicionar e-mail à conta*.
 - **Questionário na call:** abrir a conta → *Adicionar questionário* → abrir e preencher. Fica gravado com o e-mail da Mozi como autor. *Marcar como enviado* trava a edição para o cliente (a Mozi continua editando); o cliente pode reabrir.
-- **Apps (sistemas, tabela `cuida.sistemas`):** ficam no topo da conta em grade de cards, com ícone, status (`ativo`, `em_implantacao`, `manutencao`, `pausado`), descrição e endereço (`https://...` ou `/rota`). Padrão abre em nova aba; sistemas próprios também podem abrir embutidos em `#/s/<id>`. Status fora de `ativo` (incluindo `pausado`) aparecem bloqueados para o cliente; o admin continua vendo preview, edição inline e exclusão. Para cadastrar rápido: *Vincular app (sistema)* no bloco *só a Cuida vê esta parte* (com presets de Ether, Órbitas e LARÔ.IA) ou no campo `sistemas` do manifesto `clientes/<slug>.json` via `tools/semear-cliente.mjs`.
+- **Apps (sistemas, tabela `cuida.sistemas`):** ficam no topo da conta em grade de cards, com ícone, status (`ativo`, `em_implantacao`, `manutencao`, `pausado`), descrição e endereço (`https://...` ou `/rota`). Padrão abre em nova aba; sistemas próprios também podem abrir embutidos em `#/s/<id>`. Status fora de `ativo` (incluindo `pausado`) aparecem bloqueados para o cliente; o admin continua vendo preview, edição inline e exclusão. Para cadastrar rápido: *Vincular app (sistema)* no bloco *só a Cuida vê esta parte* (com presets de Embalo Pro, Órbitas e LARÔ.IA) ou no campo `sistemas` do manifesto `clientes/<slug>.json` via `tools/semear-cliente.mjs`.
 - **Docs e docs internos** (a rota `#/a/` e a tabela `cuida.apps` seguem com o nome antigo no banco; o tipo vem da extensão): na conta, *Subir doc* (md, html ou pdf, até 20 MB). `.html` vira **doc** e coexiste com os questionários na visão do cliente. `.md` e `.pdf` viram **doc interno**: só o admin vê na tela e no banco (`apps_ler` + `pode_ler_objeto`). **Quem já tem o `clientes.sql` rodado precisa rodá-lo de novo** (é idempotente) pra criar `cuida.sistemas` e aplicar as políticas. Quem abre vê o arquivo por link assinado de 60 segundos; o HTML roda em `iframe sandbox="allow-scripts"` **sem** `allow-same-origin`.
 - **Novo questionário (tipo):** copiar um bloco de `js/clientes-questionarios.js` com outro `codigo` e deploy. O banco guarda só o código; as perguntas moram no site. Não renomear o `id` de um campo já usado.
 - **Apagar um cliente (LGPD):** SQL Editor: `delete from cuida.clientes where slug = 'kira';` (leva junto membros, questionários, respostas e linhas de app). Depois, Storage → bucket `cuida-clientes` → apagar a pasta com o id do cliente (as linhas somem, os arquivos precisam ser apagados à mão). A pedido do cliente, ver ou corrigir respostas: o admin vê tudo pelo painel.
