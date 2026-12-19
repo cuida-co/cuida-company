@@ -3,19 +3,127 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Embalo · Sistema Cuida</title>
+  <title>Embalo · Entrar · Cuida</title>
+  <meta name="description" content="Embalo, o sistema da Cuida para organizar a vida e o trabalho. Entre com Google ou com um código no e-mail.">
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="no-referrer">
-  <script>
-    (function () {
-      var logado = false;
-      try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (/^sb-.*-auth-token$/.test(k) && localStorage.getItem(k)) { logado = true; break; } } } catch (e) {}
-      var hash = location.hash || "#/bm/inicio";
-      location.replace(logado ? "../clientes/" + hash : "../clientes/?local=1&auto=1" + hash);
-    })();
-  </script>
+  <meta name="theme-color" content="#A81616">
+  <link rel="icon" href="/assets/favicon.svg?v=2" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=2">
+  <link rel="stylesheet" href="/css/fontes.css">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/embalo-entrada.css">
 </head>
-<body>
-  <p><a href="../clientes/#/bm/inicio">Abrir o Embalo</a></p>
+<body class="ent">
+  <a class="ent__pular" href="#entrar">pular para o login</a>
+
+  <header class="ent__topo">
+    <a class="ent__marca" href="/embalo/" aria-label="Embalo, Cuida Company">
+      <img src="/assets/simbolo.svg" alt="" width="32" height="32">
+      <span class="ent__marca-nome">embalo</span>
+      <span class="ent__marca-sub">cuida company</span>
+    </a>
+  </header>
+
+  <main class="ent__miolo">
+    <section class="ent__intro" aria-labelledby="ent-titulo">
+      <p class="ent__rotulo">sistema cuida</p>
+      <h1 id="ent-titulo" class="ent__titulo">sua casa pra organizar a vida e o trabalho.</h1>
+      <p class="ent__lead">Tarefas, foco, hábitos e metas num lugar só. Quem é cliente da Cuida entra com o portal, os projetos e as entregas juntos.</p>
+      <ul class="ent__lista">
+        <li>Tarefas e foco do dia</li>
+        <li>Hábitos e metas</li>
+        <li>Para clientes: portal, projetos e entregas</li>
+      </ul>
+    </section>
+
+    <section class="ent__cartao" id="entrar" aria-labelledby="ent-entrar-titulo">
+      <h2 id="ent-entrar-titulo" class="ent__h2">entrar</h2>
+
+      <!-- carregando: confere se já existe sessão e, na volta do Google, troca o código -->
+      <div id="ent-carregando" class="ent__estado" role="status" aria-live="polite">
+        <span class="ent__roda" aria-hidden="true"></span>
+        <span id="ent-carregando-txt">abrindo…</span>
+      </div>
+
+      <!-- o que o JS não conseguiu fazer: erro de carregamento, perfil que falhou, aviso de pessoa -->
+      <div id="ent-aviso" class="ent__aviso" role="status" aria-live="polite" hidden>
+        <p id="ent-aviso-txt"></p>
+        <div class="ent__acoes" id="ent-aviso-acoes"></div>
+      </div>
+
+      <div id="ent-entrada" hidden>
+        <fieldset class="ent__perfis">
+          <legend class="ent__rotulo">como você vai usar?</legend>
+
+          <div class="ent__perfil">
+            <input type="radio" name="perfil" id="perfil-pessoa" value="pessoa" class="ent__radio" checked>
+            <label for="perfil-pessoa" class="ent__perfil-caixa">
+              <span class="ent__perfil-nome" data-rotulo="pessoa"></span>
+            </label>
+            <button type="button" class="ent__dica-bt" data-dica="pessoa" aria-expanded="false" aria-controls="dica-pessoa" aria-describedby="dica-pessoa">
+              <span aria-hidden="true">?</span><span class="ent__sr" data-dica-nome="pessoa"></span>
+            </button>
+            <p class="ent__dica" id="dica-pessoa" role="tooltip" hidden></p>
+          </div>
+
+          <div class="ent__perfil">
+            <input type="radio" name="perfil" id="perfil-cliente" value="cliente" class="ent__radio">
+            <label for="perfil-cliente" class="ent__perfil-caixa">
+              <span class="ent__perfil-nome" data-rotulo="cliente"></span>
+              <span class="ent__perfil-nota">Só entra quem a Cuida cadastrou.</span>
+            </label>
+            <button type="button" class="ent__dica-bt" data-dica="cliente" aria-expanded="false" aria-controls="dica-cliente" aria-describedby="dica-cliente">
+              <span aria-hidden="true">?</span><span class="ent__sr" data-dica-nome="cliente"></span>
+            </button>
+            <p class="ent__dica" id="dica-cliente" role="tooltip" hidden></p>
+          </div>
+        </fieldset>
+
+        <button type="button" id="ent-google" class="ent__google">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.7v3h3.9c2.3-2.1 3.5-5.2 3.5-8.9Z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3a7.2 7.2 0 0 1-10.7-3.8H1.4v3.1A12 12 0 0 0 12 24Z"/><path fill="#FBBC05" d="M5.4 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.4a12 12 0 0 0 0 10.8l4-3.1Z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.4.6 4.7 1.8l3.5-3.5A12 12 0 0 0 1.4 6.6l4 3.1A7.2 7.2 0 0 1 12 4.8Z"/></svg>
+          <span>Entrar com Google</span>
+        </button>
+
+        <p class="ent__ou" aria-hidden="true"><span>ou</span></p>
+
+        <form id="ent-form-email" class="ent__form" novalidate>
+          <label for="ent-email" class="ent__campo-rotulo">Seu e-mail</label>
+          <input id="ent-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" aria-describedby="ent-email-ajuda ent-email-msg" required>
+          <p id="ent-email-ajuda" class="ent__ajuda">Sem senha: a gente manda um link e um código pro seu e-mail.</p>
+          <p id="ent-email-msg" class="ent__msg" role="alert"></p>
+          <button type="submit" class="ent__botao" id="ent-enviar">Receber link e código</button>
+        </form>
+
+        <!-- segunda etapa do e-mail: digitar o código (o link do e-mail também funciona) -->
+        <div id="ent-codigo-bloco" hidden>
+          <p class="ent__ajuda" id="ent-codigo-lead"></p>
+          <form id="ent-form-codigo" class="ent__form" novalidate>
+            <label for="ent-codigo" class="ent__campo-rotulo">Código do e-mail</label>
+            <input id="ent-codigo" name="codigo" type="text" inputmode="numeric" pattern="[0-9 ]{6,12}" autocomplete="one-time-code" placeholder="123456" aria-describedby="ent-codigo-msg" required>
+            <p id="ent-codigo-msg" class="ent__msg" role="alert"></p>
+            <button type="submit" class="ent__botao" id="ent-confirmar">Entrar</button>
+          </form>
+          <div class="ent__acoes">
+            <button type="button" class="ent__link" id="ent-reenviar">Mandar de novo</button>
+            <button type="button" class="ent__link" id="ent-outro">Usar outro e-mail</button>
+          </div>
+          <p class="ent__ajuda">Não chegou? Olha o spam e a aba de promoções.</p>
+        </div>
+
+        <p id="ent-geral-msg" class="ent__msg" role="alert"></p>
+      </div>
+
+      <noscript><p class="ent__aviso">O login precisa de JavaScript ligado. Liga e recarrega a página.</p></noscript>
+    </section>
+  </main>
+
+  <footer class="ent__rodape">
+    <p>Cuida Company · <a href="/">cuidacompany.com.br</a></p>
+  </footer>
+
+  <script src="/js/vendor/supabase.js" defer></script>
+  <script src="/js/clientes-config.js" defer></script>
+  <script src="/js/embalo-entrada.js" defer></script>
 </body>
 </html>

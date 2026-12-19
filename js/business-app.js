@@ -1410,8 +1410,9 @@
       ["caixa", "Caixa & Metas", '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>']
     ];
     var studioAtivo = false;
+    // href próprio abre na mesma aba; só `externo` força nova aba. Item sem secId (ex.: Casa) nunca fica "ativo".
     function navItem(secId, nome, icone, href, externo) {
-      var ativo = sec === secId;
+      var ativo = !!secId && sec === secId;
       var at = { class: "bm-rail__btn" + (ativo ? " is-ativo" : ""), href: href || "#/bm/" + secId, "aria-current": ativo ? "page" : null };
       if (externo) { at.target = "_blank"; at.rel = "noopener noreferrer"; }
       var a = itemRail("a", at, svg(icone), nome);
@@ -1422,7 +1423,7 @@
     if (EMB) {
       EMB.NAV.forEach(function (bl) {
         var itens = bl.itens.map(function (it) {
-          return navItem(it.secao, it.nome, it.icone, it.externo ? studioUrl : null, it.externo);
+          return navItem(it.secao, it.nome, it.icone, it.href || (it.externo ? studioUrl : null), it.externo);
         });
         if (bl.id === "sistema") { navSistema = itens; return; }
         if (!itens.length) return;

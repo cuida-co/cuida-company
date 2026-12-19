@@ -79,6 +79,11 @@
     return "desligado";
   })();
 
+  // formato único do perfil nos dois adaptadores. `admin` continua existindo porque as telas antigas usam.
+  function montaPerfil(email, b) {
+    return { email: email, admin: b.tipo === "admin", tipo: b.tipo, acesso: b.acesso || "total", encerrado_em: b.encerrado_em || null, clientes: b.clientes || [] };
+  }
+
   /* ============================================================ Supabase */
   function criaSupabase() {
     var sb = null;
@@ -114,8 +119,15 @@
         if (!s || !s.session || !s.session.user || !s.session.user.email) { perfilCache = null; return null; }
         var email = s.session.user.email.toLowerCase();
         if (!perfilCache || perfilCache.email !== email) {
-          var r = await cliente().rpc("eh_admin");
-          perfilCache = { email: email, admin: r.error ? false : r.data === true };
+          // o perfil vem do banco (cuida.meu_perfil), calculado pelo e-mail do token; nunca de campo editável
+          var base = null, r = await cliente().rpc("meu_perfil");
+          if (!r.error && r.data && r.data.tipo) base = r.data;
+          else {
+            // banco ainda sem supabase/perfil.sql: cai no comportamento antigo (admin ou cliente, sem encerramento)
+            var a = await cliente().rpc("eh_admin");
+            base = { tipo: !a.error && a.data === true ? "admin" : "empresa", acesso: "total", encerrado_em: null, clientes: [] };
+          }
+          perfilCache = montaPerfil(email, base);
         }
         return perfilCache;
       },
@@ -264,13 +276,25 @@
     function souAdmin(d) { return !!d.sessao && admins().indexOf(d.sessao) >= 0; }
     function souMembro(d, cid) { return !!d.sessao && d.membros.some(function (m) { return m.cliente_id === cid && m.email === d.sessao; }); }
     function veCliente(d, cid) { return souAdmin(d) || souMembro(d, cid); }
+    function encerrado(d, cid) { var c = d.clientes.filter(function (x) { return x.id === cid; })[0]; return !!c && c.status === "encerrado"; }
     function exigeAdmin(d) { if (!souAdmin(d)) throw erro(MSG_PERMISSAO); }
     function exigeVer(d, cid) { if (!veCliente(d, cid)) throw erro(MSG_PERMISSAO); }
     var ouvintes = [];
 
     var api = {
       modo: "local",
-      async sessao() { var d = carrega(); return d.sessao ? { email: d.sessao, admin: souAdmin(d) } : null; },
+      async sessao() {
+        var d = carrega(); if (!d.sessao) return null;
+        if (souAdmin(d)) return montaPerfil(d.sessao, { tipo: "admin" });
+        var meus = d.clientes.filter(function (c) { return souMembro(d, c.id); });
+        if (!meus.length) return montaPerfil(d.sessao, { tipo: "pessoa" });
+        var ativos = meus.filter(function (c) { return c.status !== "encerrado"; });
+        var fim = meus.map(function (c) { return c.encerrado_em || ""; }).sort().pop() || null;
+        return montaPerfil(d.sessao, {
+          tipo: "empresa", acesso: ativos.length ? "total" : "leitura", encerrado_em: ativos.length ? null : fim,
+          clientes: meus.map(function (c) { return { id: c.id, slug: c.slug, nome: c.nome, status: c.status || "ativo" }; })
+        });
+      },
       async entrar(email) {
         email = String(email || "").trim().toLowerCase();
         if (!emailOk(email)) throw erro(MSG_EMAIL);
@@ -326,7 +350,7 @@
       async salvarResposta(qid, campo, valor) {
         var d = carrega(); var q = d.questionarios.filter(function (z) { return z.id === qid; })[0];
         if (!q || !veCliente(d, q.cliente_id)) throw erro(MSG_PERMISSAO);
-        if (!souAdmin(d) && q.status === "enviado") throw erro(MSG_PERMISSAO);
+        if (!souAdmin(d) && (q.status === "enviado" || encerrado(d, q.cliente_id))) throw erro(MSG_PERMISSAO);
         if (valor.length > 20000) throw erro("Texto grande demais.");
         var t = agora(), r = d.respostas.filter(function (z) { return z.questionario_id === qid && z.campo === campo; })[0];
         if (r) { r.valor = valor; r.atualizado_em = t; r.atualizado_por = eu(d); }
@@ -337,7 +361,7 @@
       },
       async definirStatus(qid, status) {
         var d = carrega(); var q = d.questionarios.filter(function (z) { return z.id === qid; })[0];
-        if (!q || !veCliente(d, q.cliente_id)) throw erro(MSG_PERMISSAO);
+        if (!q || !veCliente(d, q.cliente_id) || (!souAdmin(d) && encerrado(d, q.cliente_id))) throw erro(MSG_PERMISSAO);
         if (["nao_iniciado", "em_andamento", "enviado"].indexOf(status) < 0) throw erro("Status inválido.");
         q.status = status; q.atualizado_em = agora(); q.enviado_em = status === "enviado" ? agora() : null; grava(d); return q;
       },

@@ -6,6 +6,8 @@
 
 # cuida — site da casa
 
+> **Entrada única do Embalo.** `/embalo/` é a landing e o login (Google ou código). O perfil vem do banco (`cuida.meu_perfil()`, `supabase/perfil.sql`): admin cai no BM em `/clientes/#/bm/inicio`, empresa cliente no portal `/clientes/`, pessoa no Ether em `/embalo/casa/` (rewrite no `vercel.json` para `ether-origem.vercel.app`, alias provisório). Cliente encerrado só visualiza. Detalhes em `clientes/LEIA-ME.md`.
+
 Fase 1: uma página com abertura, iniciativas (acordeão de faixas) e rodapé-conversão.
 HTML, CSS e JS puros, sem build, sem dependência, sem rastreador. Abre direto em qualquer hospedagem estática.
 

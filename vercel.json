@@ -8,6 +8,12 @@
       "permanent": false
     }
   ],
+  "rewrites": [
+    {
+      "source": "/embalo/casa/:path*",
+      "destination": "https://ether-origem.vercel.app/:path*"
+    }
+  ],
   "headers": [
     {
       "source": "/clientes/(.*)",
@@ -60,7 +66,7 @@
       ]
     },
     {
-      "source": "/embalo/(.*)",
+      "source": "/embalo/((?!casa/).*)",
       "headers": [
         {
           "key": "X-Robots-Tag",
@@ -81,6 +87,36 @@
         {
           "key": "Content-Security-Policy",
           "value": "frame-ancestors 'none'"
+        }
+      ]
+    },
+    {
+      "source": "/embalo/casa/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "frame-ancestors 'none'"
+        }
+      ]
+    },
+    {
+      "source": "/embalo/casa/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
         }
       ]
     }

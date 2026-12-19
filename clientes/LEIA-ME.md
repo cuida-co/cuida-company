@@ -19,7 +19,7 @@ A área de clientes usa o **mesmo projeto Supabase do Akasa/Ether** (a URL e a c
 
 ## O que a Mozi faz, em ordem
 
-1. **Rodar o SQL.** No projeto do Akasa: SQL Editor → New query → colar `supabase/clientes.sql` inteiro → Run; depois, em outra query, `supabase/demandas.sql` inteiro → Run; por fim, `supabase/business.sql` inteiro → Run (tabelas 100% admin-only do **Cuida Business Manager**: `projetos`, `negocios`, `cobrancas`, `custos_fixos`, `config_negocio` + colunas leves `na_semana`, `peso`, `projeto_id` em `cuida.demandas`). Tudo idempotente.
+1. **Rodar o SQL.** No projeto do Akasa: SQL Editor → New query → colar `supabase/clientes.sql` inteiro → Run; depois, em outra query, `supabase/demandas.sql` inteiro → Run; depois `supabase/perfil.sql` inteiro → Run (perfil de quem entra e cliente encerrado só lê; rodar de novo sempre que rodar o `clientes.sql`); por fim, `supabase/business.sql` inteiro → Run (tabelas 100% admin-only do **Cuida Business Manager**: `projetos`, `negocios`, `cobrancas`, `custos_fixos`, `config_negocio` + colunas leves `na_semana`, `peso`, `projeto_id` em `cuida.demandas`). Tudo idempotente.
 2. **Expor o schema.** Project Settings → API → *Exposed schemas* (ou Data API Settings): adicionar `cuida` ao lado de `public` → Save. Sem isso o site recebe erro de schema. Se o painel pedir, conferir que `authenticated` e `service_role` têm uso no schema (o SQL já concede).
 3. **Criar o primeiro admin.** Em outra query, com o e-mail da Mozi (o mesmo com que ela entra, por link ou por Google):
    ```sql
@@ -45,6 +45,14 @@ A área de clientes usa o **mesmo projeto Supabase do Akasa/Ether** (a URL e a c
    Cria a conta da KIRA (Maria Clara Teles, @kira.registrodemarca), o questionário `diagnostico-kira-2026-12` e sobe a apresentação mais os quatro `.md` de `projetos/kira-registro-de-marca/`. Roda de novo sem duplicar. **Antes de rodar com o e-mail real**, decida se `mensagem-marcar-reuniao.md` (rascunho da Mozi) deve ficar visível para a cliente; se não, tire da lista `ARQUIVOS` no topo do script. `KIRA.md` (nota interna com link do Notion) está fora de propósito.
 9. **Conferir a RLS** (roteiro abaixo) e só então avisar a cliente.
 10. **Publicar.** Rodar os passos 1 a 3 **antes** do deploy: com as chaves no código e o schema ainda inexistente, quem entrar em `/clientes/` veria erro. Antes de qualquer `vercel deploy`, conferir a lista de arquivos (o `.vercelignore` já exclui `supabase/`, este arquivo e a semente local). `vercel.json` manda `noindex`, `no-store` e `no-referrer` para `/clientes/*`.
+
+## Entrada única do Embalo (`/embalo/`)
+
+- `/embalo/` é a landing e o login (Google ou código por e-mail). Cartões "Uso pessoal" e "Sou cliente da Cuida" (rótulos e tooltips em `js/embalo-entrada.js`, constante `PERFIS`). O cartão só orienta o aviso; quem decide o destino é o perfil do banco, `cuida.meu_perfil()` (`supabase/perfil.sql`, rodar depois do `clientes.sql`).
+- Destino: admin em `/clientes/#/bm/inicio`; empresa cliente em `/clientes/` (portal, nunca o BM); pessoa em `/embalo/casa/` (o Ether). Quem marca "cliente" mas não está em `membros_cliente` entra como pessoa, com aviso.
+- Cliente com `status = 'ativo'` tem acesso total. Com `status = 'encerrado'` e `encerrado_em` preenchido, o portal vira só leitura (faixa "Contrato encerrado em...") e o banco barra a escrita. Para encerrar: `update cuida.clientes set status = 'encerrado', encerrado_em = '2026-12-31' where slug = '...';`
+- O Ether roda em `/embalo/casa/` por rewrite do `vercel.json` para `https://ether-origem.vercel.app` (provisório: criar esse alias no projeto Vercel do Ether, ou trocar o destino). Sessão compartilhada: mesma chave `sb-<ref>-auth-token`, PKCE nos dois. Redirect URLs do Supabase: acrescentar `https://DOMINIO/embalo/` e `https://DOMINIO/embalo/casa/`. O login com Google precisa estar ligado em Authentication → Providers.
+- Sair (no portal, no BM ou no Ether) volta para `/embalo/`.
 
 ## Banco da Cuida inteira: demandas
 
@@ -131,8 +139,10 @@ js/clientes-app.js                   telas: login, clientes, painel (apps, quest
 js/vendor/supabase.js                supabase-js 2.120.1 (UMD, MIT), sem CDN
 supabase/clientes.sql                schema cuida: tabelas (incluindo cuida.sistemas), RLS, gatilhos, bucket cuida-clientes
 supabase/demandas.sql                cuida.demandas (admin-only), roda depois do clientes.sql
+supabase/perfil.sql                  status do cliente, cuida.meu_perfil(), regra de cliente encerrado só lê (depois do clientes.sql)
+embalo/index.html, css/embalo-entrada.css, js/embalo-entrada.js   entrada única do Embalo (landing + login)
 tools/importar-demandas.mjs          vault (demandas/) para cuida.demandas
-supabase/testes/                     rls.sql, stub-supabase.sql, rodar-local.sh
+supabase/testes/                     rls.sql, perfil-teste.sql, stub-supabase.sql, rodar-local.sh
 tools/semear-cliente.mjs             semente genérica por manifesto JSON (clientes/<slug>.json, com sistemas)
 tools/semear-kira.mjs                semente da KIRA (Supabase ou --local)
 ```
