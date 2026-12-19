@@ -49,14 +49,32 @@
   <main id="conteudo">
 
     <!-- 1. ABERTURA -->
-    <section class="abre" aria-labelledby="nome">
+    <section class="abre" data-tom="vermelho" aria-labelledby="nome">
       <div class="abre__grade">
-        <img class="abre__sim" src="assets/img/logo/cuida-simbolo-vermelho.png" alt="Coração com um olho dentro, desenhado à mão" width="250" height="250">
-        <h1 id="nome">Você cria. Quem cuida <span class="ac">do resto?</span></h1>
-        <p class="abre__sub">A Cuida monta sistemas pra sua renda entrar com consistência sem custar a sua paz, a sua saúde e a sua espiritualidade.</p>
-        <p class="abre__acoes"><a class="cta cta--cheio" href="ajeita-meu-insta/">Começar por <span class="cta__preco">R$ 19,90</span></a> <a class="cta" href="quiz/">Faz o quiz de 2 minutos</a> <a class="abre__ver" href="#reel">ver o que a Cuida monta ↓</a></p>
+        <div class="abre__txt">
+          <p class="mono abre__selo"><span class="abre__ponto" aria-hidden="true"></span>Salvador, desde 2016</p>
+          <h1 id="nome">Você cria. Quem cuida <span class="ac">do resto?</span></h1>
+          <p class="abre__sub">A Cuida monta sistemas pra sua renda entrar com consistência sem custar a sua paz, a sua saúde e a sua espiritualidade.</p>
+          <p class="abre__preco"><span class="mono">kits a partir de</span> <strong>R$&nbsp;19,90</strong> <span class="abre__preco-nota">pagamento único,<br>sem assinatura</span></p>
+          <p class="abre__acoes"><a class="cta cta--branco" href="ajeita-meu-insta/">Começar por <span class="cta__preco">R$ 19,90</span></a> <a class="cta" href="quiz/">Faz o quiz de 2 minutos</a></p>
+          <p><a class="abre__ver" href="#reel">ver o que a Cuida monta ↓</a></p>
+        </div>
+        <div class="abre__palco" role="img" aria-label="Três fotos da Mozi, fundadora da Cuida, lado a lado sobre fundo vermelho">
+          <img class="abre__sim" src="assets/simbolo-branco.svg" alt="" width="520" height="520">
+          <picture class="abre__f abre__f--esq"><source srcset="assets/img/mozi/mozi-esq.webp" type="image/webp"><img src="assets/img/mozi/mozi-esq.webp" alt="" width="829" height="1100" decoding="async"></picture>
+          <picture class="abre__f abre__f--dir"><source srcset="assets/img/mozi/mozi-dir.webp" type="image/webp"><img src="assets/img/mozi/mozi-dir.webp" alt="" width="856" height="1100" decoding="async"></picture>
+          <picture class="abre__f abre__f--centro"><source srcset="assets/img/mozi/mozi-centro.webp" type="image/webp"><img src="assets/img/mozi/mozi-centro.webp" alt="" width="796" height="1100" fetchpriority="high"></picture>
+        </div>
       </div>
     </section>
+
+    <!-- 1a'. FAIXA DE PROVA -->
+    <ul class="prova" aria-label="em resumo">
+      <li><strong>R$ 19,90</strong><span>pra começar, pagamento único</span></li>
+      <li><strong>10 min</strong><span>do pagamento ao sistema rodando</span></li>
+      <li><strong>0</strong><span>assinatura, cancela quando quiser</span></li>
+      <li><strong>2016</strong><span>casa criativa de Salvador</span></li>
+    </ul>
 
     <!-- 1a. FAIXA DE PALAVRAS: anda com a rolagem (js/idv.js) -->
     <section class="reel" id="reel" aria-labelledby="h-reel">
