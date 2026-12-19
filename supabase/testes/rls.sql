@@ -25,7 +25,7 @@ insert into cuida.apps (id, cliente_id, titulo, tipo, caminho) values
   ('b2000000-0000-4000-8000-000000000001', 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'App B', 'html', 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb/app.html'),
   ('b2000000-0000-4000-8000-000000000002', 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'Doc interno B', 'md', 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb/doc.md');
 insert into cuida.sistemas (id, cliente_id, slug, nome, descricao, url, modo_abertura, status, icone, ordem) values
-  ('a3000000-0000-4000-8000-000000000001', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'ether', 'Ether', 'Painel de organização diária.', 'https://akasa-v1-app.vercel.app/', 'nova_aba', 'ativo', 'painel', 1),
+  ('a3000000-0000-4000-8000-000000000001', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'embalo-pro', 'Embalo Pro', 'Painel de organização diária.', '/embalo/app/', 'nova_aba', 'ativo', 'painel', 1),
   ('a3000000-0000-4000-8000-000000000002', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'painel-pausado', 'Agente WhatsApp', 'Atendimento automático.', 'https://exemplo.cuidacompany.com.br/wa', 'nova_aba', 'pausado', 'mensagens', 2),
   ('b3000000-0000-4000-8000-000000000001', 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'orbitas', 'Órbitas', 'Leitura de mapa astral.', 'https://orbitas.app.br', 'nova_aba', 'ativo', 'estrela', 1);
 insert into cuida.demandas (id, slug, titulo, projeto, corpo_md) values
