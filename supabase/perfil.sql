@@ -32,7 +32,9 @@ end $$;
 -- ============================================================
 create or replace function cuida.cliente_ativo(cliente uuid)
 returns boolean language sql stable security definer set search_path = cuida
-as $$ select exists (select 1 from cuida.clientes c where c.id = cliente and c.status = 'ativo') $$;
+as $$ select exists (select 1 from cuida.clientes c
+                    where c.id = cliente and c.status = 'ativo'
+                      and (cuida.eh_admin() or cuida.eh_membro(cliente))) $$;  -- só responde para quem é admin ou membro daquela conta
 
 revoke all on function cuida.cliente_ativo(uuid) from public, anon;
 grant execute on function cuida.cliente_ativo(uuid) to authenticated, service_role;
