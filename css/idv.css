@@ -99,8 +99,8 @@ h2.titulo-grande, .k-h { font-size: clamp(1.875rem, 4vw, 3.5rem); max-width: 22c
 .abre__palco { grid-column: 6 / span 7; position: relative; align-self: end; display: flex; justify-content: flex-end; }
 /* o preto da foto some no vermelho: "screen" soma a foto ao fundo, então preto vira o vermelho do banner e o claro fica */
 .abre__mix { display: block; margin-right: calc(var(--lateral) * -1); width: min(115%, 42vw, 40rem); mix-blend-mode: screen; z-index: 1;
-  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 30%), linear-gradient(to bottom, transparent 0, #000 6%); -webkit-mask-composite: source-in;
-  mask-image: linear-gradient(to right, transparent 0, #000 30%), linear-gradient(to bottom, transparent 0, #000 6%); mask-composite: intersect; }
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 30%), linear-gradient(to bottom, transparent 0, #000 16%); -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent 0, #000 30%), linear-gradient(to bottom, transparent 0, #000 16%); mask-composite: intersect; }
 .abre__mix img { display: block; width: 100%; height: auto; }
 
 /* faixa de prova logo abaixo do banner */
