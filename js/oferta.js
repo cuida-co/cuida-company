@@ -1,24 +1,26 @@
 /* cuida: banner de desconto depois de um tempo parado na home.
-   Aparece uma vez por sessão, depois de PARADO_MS sem mouse, rolagem, toque ou tecla. Fechou, não volta por 24 h.
+   Aparece depois de paradoMs sem mouse, rolagem, toque ou tecla. Fechou, espera outro período parado e volta, até maxPorSessao vezes por visita.
    Tudo o que muda (tempo, oferta, prazo, link) está em OFERTA. */
 (function () {
   "use strict";
   var OFERTA = {
-    ativa: false,                       // desligada até a Mozi confirmar desconto, prazo e link
+    ativa: true,
     paradoMs: 40000,
-    ate: "2026-12-25T23:59:00-03:00",
-    selo: "Só até 25/12",
+    maxPorSessao: 3,
+    ate: "2026-12-31T23:59:00-03:00",
+    selo: "Só até 31/12",
     titulo: "Antes de ir: tem desconto pra começar.",
-    texto: "Os kits da Cuida estão com preço de fim de ano até o dia 25. Pagamento único, sem assinatura.",
-    destaque: "XX% OFF",               // PREENCHER
+    texto: "10% de desconto nos kits da Cuida até o fim do ano. Pagamento único, sem assinatura.",
+    destaque: "10% OFF",
     cta: "Quero o desconto",
     href: "/ajeita-meu-insta/",
     volta: "Ver os kits",
     hrefVolta: "/kits/"
   };
   if (!OFERTA.ativa) return;
-  var CHAVE = "cuida-oferta-fechada";
-  try { if (sessionStorage.getItem("cuida-oferta-vista") || Date.now() - Number(localStorage.getItem(CHAVE) || 0) < 864e5) return; } catch (e) {}
+  var CHAVE = "cuida-oferta-vezes";
+  function vezes() { try { return Number(sessionStorage.getItem(CHAVE) || 0); } catch (e) { return 0; } }
+  if (vezes() >= OFERTA.maxPorSessao) return;
   var fim = Date.parse(OFERTA.ate);
   if (fim && fim < Date.now()) return;
 
@@ -32,7 +34,7 @@
   function mostra() {
     if (el) return;
     eventos.forEach(function (e) { removeEventListener(e, arma); });
-    try { sessionStorage.setItem("cuida-oferta-vista", "1"); } catch (e) {}
+    try { sessionStorage.setItem(CHAVE, String(vezes() + 1)); } catch (e) {}
     antes = document.activeElement;
     el = document.createElement("div");
     el.className = "oferta";
@@ -58,9 +60,9 @@
     if (t) { conta(); tick = setInterval(conta, 1000); }
     function fecha() {
       clearInterval(tick); el.classList.remove("is-aberta");
-      try { localStorage.setItem(CHAVE, String(Date.now())); } catch (e) {}
-      setTimeout(function () { el.remove(); if (antes && antes.focus) antes.focus(); }, 250);
+      setTimeout(function () { el.remove(); el = null; if (antes && antes.focus) antes.focus(); }, 250);
       removeEventListener("keydown", tecla);
+      if (vezes() < OFERTA.maxPorSessao && (!fim || fim > Date.now())) { eventos.forEach(function (e) { addEventListener(e, arma, { passive: true }); }); arma(); }
     }
     function tecla(ev) {
       if (ev.key === "Escape") return fecha();
