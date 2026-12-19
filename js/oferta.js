@@ -10,7 +10,8 @@
     ate: "2026-12-31T23:59:00-03:00",
     selo: "Só até 31/12",
     titulo: "Antes de ir: tem desconto pra começar.",
-    texto: "10% de desconto nos kits da Cuida até o fim do ano. Pagamento único, sem assinatura.",
+    texto: "Digita o cupom no pagamento e leva 10% nos kits da Cuida até o fim do ano. Pagamento único, sem assinatura.",
+    cupom: "NATAL",
     destaque: "10% OFF",
     cta: "Quero o desconto",
     href: "/ajeita-meu-insta/",
@@ -45,6 +46,7 @@
       '<p class="oferta__num" aria-hidden="true">' + OFERTA.destaque + '</p>' +
       '<h2 id="oferta-t">' + OFERTA.titulo + '</h2>' +
       '<p class="oferta__txt">' + OFERTA.texto + '</p>' +
+      '<p class="oferta__cupom mono">cupom <strong>' + OFERTA.cupom + '</strong></p>' +
       (fim ? '<p class="oferta__tempo mono" aria-live="off"><span data-t></span></p>' : '') +
       '<p class="oferta__acoes"><a class="cta cta--branco" href="' + OFERTA.href + '">' + OFERTA.cta + '</a> <a class="cta" href="' + OFERTA.hrefVolta + '">' + OFERTA.volta + '</a></p>' +
       '</div>';

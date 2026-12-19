@@ -222,3 +222,5 @@ h2.titulo-grande, .k-h { font-size: clamp(1.875rem, 4vw, 3.5rem); max-width: 22c
 .oferta__acoes { margin-top: 1.25rem; display: flex; flex-wrap: wrap; gap: .6rem; }
 .oferta .cta:not(.cta--branco):hover { background: var(--fg); color: var(--c); }
 @media (prefers-reduced-motion: reduce) { .oferta, .oferta__caixa { transition: none; } }
+.oferta__cupom { margin-top: 1rem; display: inline-flex; gap: .6rem; align-items: center; padding: .5rem .9rem; border: 1px dashed var(--cor-sobre-destaque); border-radius: var(--raio-botao); font-size: .8125rem; text-transform: uppercase; letter-spacing: .06em; }
+.oferta__cupom strong { font-size: 1.125rem; letter-spacing: .1em; }
