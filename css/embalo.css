@@ -1019,3 +1019,6 @@ body.emb-app .emb-cb-resp__in:focus, body.emb-app .emb-cb-resp__in:focus-visible
   .emb-cb-node { position: static; width: 100%; min-width: 0; max-width: 100%; cursor: pointer; touch-action: auto; }
   .emb-cb-resp__bt { width: 40px; height: 40px; }
 }
+
+/* contrato encerrado: faixa de aviso no topo do portal (só visualização) */
+body.emb-app .cl__encerrado { color: var(--emb-ink); font-weight: 700; background: var(--emb-red-soft); border: 1px solid var(--emb-red); border-left-width: 4px; border-radius: var(--emb-radius-sm); padding: .75rem 1rem; max-width: none; }

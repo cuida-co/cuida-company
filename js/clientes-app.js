@@ -7,6 +7,7 @@
   var raiz = document.getElementById("clientes-app");
   if (!raiz) return;
 
+  var ENTRADA = "/embalo/", CASA = "/embalo/casa/";
   var perfil = null, saida = null, rodada = 0, linkComErro = false, recado = "";
   var HORA = new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit" });
   var DATA = new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" });
@@ -16,7 +17,7 @@
   var MODOS_SISTEMA = { nova_aba: "Nova aba", mesma_aba: "Mesma aba", embutido: "Embutido aqui" };
   var PRESETS_SISTEMA = {
     embalo: { nome: "Embalo · Sistema Cuida", descricao: "Semana, projetos, conteúdo e caixa num lugar só.", url: "/embalo/", icone: "painel", modo_abertura: "nova_aba", status: "ativo" },
-    ether: { nome: "Ether", descricao: "Painel de organização diária e tarefas. Pra quem já usa; quem começa agora vai de Embalo.", url: "https://akasa-v1-app.vercel.app/", icone: "painel", modo_abertura: "nova_aba", status: "ativo" },
+    ether: { nome: "Ether", descricao: "Painel de organização diária e tarefas. Pra quem já usa; quem começa agora vai de Embalo.", url: "/embalo/casa/", icone: "painel", modo_abertura: "mesma_aba", status: "ativo" },
     orbitas: { nome: "Órbitas", descricao: "Leitura e acompanhamento de mapa astral.", url: "https://orbitas.app.br", icone: "estrela", modo_abertura: "nova_aba", status: "ativo" },
     laroia: { nome: "LARÔ.IA", descricao: "Agentes de IA para arquitetura, engenharia e interiores.", url: "https://cuidacompany.com.br/plataformas/#laroia", icone: "agentes", modo_abertura: "nova_aba", status: "ativo" }
   };
@@ -73,12 +74,25 @@
   }
   function toqueGrosso() { return !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches); }
 
+  // contrato encerrado: só visualização, dados travados na data do distrato (o banco também barra a escrita)
+  function somenteLeitura() { return !!perfil && !perfil.admin && perfil.acesso === "leitura"; }
+  function faixaEncerrado() {
+    var d = perfil.encerrado_em ? String(perfil.encerrado_em).slice(0, 10).split("-").reverse().join("/") : "";
+    return el("p", { class: "cl__nota cl__encerrado", role: "status", text: (d ? "Contrato encerrado em " + d + ". " : "Contrato encerrado. ") + "Você só pode visualizar os dados." });
+  }
+  // pessoa sem conta de cliente não tem o que fazer aqui: vai para o Ether (a "casa"). No modo local não redireciona.
+  function desvia() {
+    if (perfil && perfil.tipo === "pessoa" && API.modo === "supabase") { location.replace(CASA); return true; }
+    return false;
+  }
+
   function mostra(titulo, filhos, o) {
     o = o || {};
     if (window.CUIDA_BM && window.CUIDA_BM.desmontar) window.CUIDA_BM.desmontar();
     document.title = titulo + " · Área de clientes · Cuida";
     pintaTopo(o.voltar);
     var blocos = [], quadro = null;
+    if (somenteLeitura() && !o.login) blocos.push(faixaEncerrado());
     if (recado) { quadro = msg("cl__recado"); blocos.push(quadro); }
     var corpo = blocos.concat(filhos);
     if (API.modo === "local") { if (o.login) corpo.push(avisoLocal()); else corpo.splice(blocos.length, 0, avisoLocal()); }
@@ -115,6 +129,7 @@
     if (perfil && perfil.admin && /^#\/(c|q|s|a|clientes-lista)(\/|$)/.test(location.hash)) dir.push(el("a", { class: "emb-btn emb-btn--ghost emb-btn--sm", href: "#/bm/inicio", text: "← voltar ao Embalo" }));
     else if (voltar) dir.push(el("a", { class: "emb-btn emb-btn--ghost emb-btn--sm", href: voltar.href, text: "← " + voltar.texto }));
     if (perfil) {
+      dir.push(el("a", { class: "emb-btn emb-btn--ghost emb-btn--sm", href: CASA, text: "Casa" }));
       dir.push(el("span", { class: "emb-conta", title: perfil.email }, [el("span", { class: "sr", text: "entrou como " }), perfil.email]));
       var bs = el("button", { type: "button", class: "emb-btn emb-btn--sm", text: "Sair" });
       bs.addEventListener("click", sair);
@@ -127,7 +142,9 @@
   async function sair() {
     // grava o que ainda está na fila (questionário) antes de derrubar a sessão
     if (saida) { var s = saida; saida = null; try { await s(); } catch (e) { /* sem o que fazer */ } }
-    API.sair();
+    try { await API.sair(); } catch (e) { /* sem o que fazer */ }
+    // no Supabase a saída leva à entrada única; no modo local a própria troca de sessão redesenha a tela
+    if (API.modo === "supabase") location.replace(ENTRADA);
   }
 
   function avisoLocal() {
@@ -552,7 +569,7 @@
     })) : el("p", { class: "cl__vazio", text: admin ? "Nenhum app nesta conta. Vincula um lá embaixo." : "Ainda não tem nenhum app liberado aqui. Quando a Cuida ativar o seu, ele aparece nesta tela." });
 
     var listaQ = qs.length ? el("ul", { class: "cartoes" }, qs.map(function (q) {
-      var rot = admin ? "Abrir" : q.status === "enviado" ? "Ver respostas" : q.status === "em_andamento" ? "Continuar" : "Responder";
+      var rot = admin ? "Abrir" : (q.status === "enviado" || somenteLeitura()) ? "Ver respostas" : q.status === "em_andamento" ? "Continuar" : "Responder";
       var acoes = [el("a", { class: "cta", href: "#/q/" + q.id }, [rot, el("span", { class: "sr", text: ": " + q.titulo })])];
       if (admin) acoes.push(botao("Excluir", "cta--sem-seta cta--pequeno", async function () {
         if (!window.confirm("Excluir “" + q.titulo + "” e todas as respostas? Não tem como desfazer.")) return;
@@ -680,7 +697,7 @@
     if (!def) throw new Error("As perguntas desse questionário não estão no site (código " + q.codigo + "). Avisa a Cuida.");
     var cli = await API.obterCliente(q.cliente_id);
     if (r !== rodada) return;
-    var admin = perfil.admin, status = q.status, travado = !admin && status === "enviado";
+    var admin = perfil.admin, status = q.status, leitura = somenteLeitura(), travado = !admin && (status === "enviado" || leitura);
     var pend = {}, timer = 0, voando = null, falhou = false;
     // o texto de estado é só visual (muda a cada tecla); o leitor de tela recebe só o que importa, pela "voz"
     var estadoP = el("p", { class: "cl__salvo mono" }), voz = msg("sr"), anunciarSalvo = false;
@@ -728,7 +745,7 @@
     };
 
     var ultima = Object.keys(dado.respostas).map(function (k) { return dado.respostas[k].atualizado_em; }).sort().pop();
-    estado(travado ? "Enviado" + (q.enviado_em ? " em " + quando(q.enviado_em) : "") + ". Pra mudar alguma coisa, reabre." : ultima ? "Última gravação em " + quando(ultima) : "Salva sozinho enquanto você escreve.");
+    estado(leitura ? "Só visualização: contrato encerrado." : travado ? "Enviado" + (q.enviado_em ? " em " + quando(q.enviado_em) : "") + ". Pra mudar alguma coisa, reabre." : ultima ? "Última gravação em " + quando(ultima) : "Salva sozinho enquanto você escreve.");
 
     var secoes = def.secoes.map(function (s, si) {
       var campos = s.campos.map(function (c) {
@@ -763,6 +780,7 @@
       });
     }
 
+    if (leitura) principal.disabled = true;
     var filhos = [
       el("h1", { class: "titulo-grande cl__titulo", text: def.titulo }),
       el("p", { class: "mono cl__meta" }, [cli ? el("span", { "data-grafia": "fixa", text: cli.nome }) : "", " · ", chipBox]),
@@ -879,8 +897,9 @@
     if (/error_code=|error=access_denied|error_description=/.test(alvo)) {
       linkComErro = true; history.replaceState(null, "", location.pathname);
     }
-    API.aoMudarSessao(async function () { try { perfil = await API.sessao(); } catch (e) { perfil = null; } linkComErro = false; if (!perfil) location.hash = ""; rota(); });
+    API.aoMudarSessao(async function () { try { perfil = await API.sessao(); } catch (e) { perfil = null; } linkComErro = false; if (desvia()) return; if (!perfil) location.hash = ""; rota(); });
     try { perfil = await API.sessao(); } catch (e) { perfil = null; }
+    if (desvia()) return;
     // ?auto=1 (só no modo local): entra direto como a primeira admin de teste e tira o auto da URL,
     // assim recarregar ou sair volta ao comportamento normal.
     var q = new URLSearchParams(location.search);

@@ -6,7 +6,7 @@
   "use strict";
 
   /* ============================================================ Navegação (4 blocos) */
-  // [secao, nome, svg paths]. "href" opcional sobrescreve #/bm/<secao>. Itens sem tela ainda ficam fora.
+  // [secao, nome, svg paths]. "href" opcional sobrescreve #/bm/<secao> (e o item abre na mesma aba, sem secao). Itens sem tela ainda ficam fora.
   var I = {
     inicio: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1v-9.5Z"/>',
     semana: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 15h3"/>',
@@ -20,6 +20,7 @@
     visao: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
     dados: '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
     config: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
+    casa: '<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>',
     whiteboard: '<path d="M4 20c3-1 4-4 6-6s5-3 7-6l2-3"/><path d="M14 4l6 6"/><rect x="2" y="2" width="20" height="20" rx="3" opacity=".35"/>'
   };
   var NAV = [
@@ -27,7 +28,8 @@
       { secao: "inicio", nome: "Início", icone: I.inicio, alias: ["mesa"] },
       { secao: "semana", nome: "Sua Semana", icone: I.semana },
       { secao: "demandas", nome: "Tarefas", icone: I.demandas },
-      { secao: "agenda", nome: "Agenda", icone: I.agenda }
+      { secao: "agenda", nome: "Agenda", icone: I.agenda },
+      { nome: "Casa", icone: I.casa, href: "/embalo/casa/" } // o Ether: mesma aba, fora do #/bm
     ] },
     { id: "trabalho", rotulo: "embalo · trabalho", itens: [
       { secao: "projetos", nome: "Projetos", icone: I.projetos },
