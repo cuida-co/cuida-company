@@ -123,9 +123,11 @@
           var base = null, r = await cliente().rpc("meu_perfil");
           if (!r.error && r.data && r.data.tipo) base = r.data;
           else {
-            // banco ainda sem supabase/perfil.sql: cai no comportamento antigo (admin ou cliente, sem encerramento)
+            // meu_perfil indisponível (sem supabase/perfil.sql ou erro de rede): nunca presume "empresa".
+            // admin só se eh_admin confirmar; se confirmar que não é, vira pessoa (a RLS segue valendo); se nem isso responder, erro.
             var a = await cliente().rpc("eh_admin");
-            base = { tipo: !a.error && a.data === true ? "admin" : "empresa", acesso: "total", encerrado_em: null, clientes: [] };
+            if (a.error) throw erro(traduz(a.error));
+            base = { tipo: a.data === true ? "admin" : "pessoa", acesso: "total", encerrado_em: null, clientes: [] };
           }
           perfilCache = montaPerfil(email, base);
         }
